@@ -3,6 +3,7 @@
 *.pem
 *.key
 course-exports/
+/.course-batch/
 course-library.html
 *.log
 *.jsonl

@@ -1,0 +1,25 @@
+# 批次新增講義
+
+觸發：新增、續跑講義或 compact 後接手。讀者：執行 Agent。以本文件管生成與續跑，匯入與驗收依 [既有程序](procedures/add-course-entry-workflow.txt)。禁止開 Astra 子代理。
+
+## 接手
+
+在原工作副本執行 `node tools/course-batch.cjs status`（Node 24，內建 SQLite）。依 next、item、rev 接手。只有需要時查 `status 1`、`list` 或 `event 版本號`。不要把整批原文載入上下文。Codex SessionStart 的 resume 只注入一行提醒，未啟用 hook 時依 STATE.md 手動查。查狀態不代表授權。
+
+同時只讓一名操作者控制瀏覽器。停機先停外部動作。只在所有程序退出後備份整個私有 .course-batch/（含 SQLite、附件與證據），不得提交或公開。換工作副本須帶最新備份。資料缺失、版本不符、外部狀態不明時停手；禁止刪紀錄、改庫、另開批次重置次數。
+
+## 操作
+
+所有命令前綴為 `node tools/course-batch.cjs`。寫入用 `apply 路徑`，傳 UTF-8 JSON，每筆必填最新 rev、action、proof（簡短證據位置或確認原話）。單元另填數字 id。首筆放系統暫存目錄，之後放 .course-batch/。出錯重查 status，禁止盲目重放。時間為 Unix 毫秒。
+
+1. 連上 Agent with ChatGPT，確認完整取回路徑、目標專案、新對話、附件及額度授權。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
+2. 用 `prompt A` 取得課綱訊息，附指定資料。outline-send 填輸入框實際 text，成功才送一次；outline-link 填已送 text 與 url。使用者親自調整並確認完整定稿。
+3. plan 填 outline（定稿的完整課程區塊原文）、targets（依序每單元一個 {"project":"正式專案ID"}，沿用者加 reuse 對話網址）。比對內容、分類及既有目錄，不用編號判重，不用 mixed。課程格式為 ## 大標、### 1. 單元、簡介、涵蓋內容：、- 條列。來源註記另存，格式不符請使用者確認，不能省略單元或自行改寫。
+4. 展示 list 與 `prompt 1`、`prompt 2` 的完整 B（僅一單元就展示一份）。確認目標、篇數、驗收與重試額度後 approve。只有使用者可改 [固定模板](course-prompts.json)。A 只替換需求，B 只替換課程大標與單元原文。用程式直接搬運 stdout，勿加前綴、改標點、換行或續寫。
+5. 依序新開真實科目對話。send 填輸入框 text，成功才按送出；link 填已送 text、url、anchor（原 user 訊息 ID，取不到時記可唯一辨識的序號）。等 nextSend（30–60 秒）或更長服務限制，再送下一篇。
+6. 首輪逐篇讀原對話。生成中先等。result 填 branch（回覆 ID 或可辨識的分支序號）、result（complete、failed、partial、scope）。停等學生回答、缺章或缺章末習題屬 partial；超綱或課綱有誤屬 scope，交使用者。complete 前獨立核對學科、驗算、記錄訊息順序、題目、資產與互動。取回暫時失敗用 read-error，等 after 再讀，最多額外兩次。限流遵守較長等待，共通故障暫停。
+7. 首輪整理完，對 retry 單元核對 url、anchor、branch、text，四欄送 regenerate。成功後僅在原對話上一則原始提問對應的回覆按「重新生成」一次。禁止新對話、代答、改 prompt 或追加訊息。clicked 填同樣四欄但 branch 換新分支，clicked=true。回步驟 6。每篇最多額外三次，預留即計數，跨 session 不退還。
+8. sendingA、sending、clicking 表示可能已操作。先查看原畫面，成功只補登。確證未送才用 unsent（confirmed=true），確證未點才用 clicked=false 與原四欄。兩者都需 userApproval 原話、evidence 私有目錄下唯一 PNG 檔名，保留原檔。無法辨識分支或結果就停止該篇。blocked 由使用者處理後 resolve（confirmed=true）僅准重讀，不重置生成次數。
+9. 依既有程序保護基線、登記真實 ID、隔離建置，對照原始基準核對匯出確為最新通過分支。stage 填 branch 與候選證據。逐篇核對公開欄位、公式、圖片、互動、作答保存及桌面／窄版，verify 記畫面證據。保留舊題組、前導題、版本及註記。完整對帳、重跑零新增、舊教材與全站稽核、使用者驗收後 finish。未完成逐篇回報原因，禁止跳過。公開規格及發布依專案授權。
+
+CLI 限制登記順序、文字、分支、版本與次數。它不控制瀏覽器，也無法判讀截圖或代替人工驗收。

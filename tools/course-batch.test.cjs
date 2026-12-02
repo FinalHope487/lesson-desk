@@ -1,0 +1,103 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawnSync}=require('node:child_process');
+const {change,prompt}=require('./course-batch.cjs');
+const project='g-p-'+'a'.repeat(32);
+const url=n=>'https://chatgpt.com/g/'+project+'-test/c/00000000-0000-0000-0000-00000000000'+n;
+const start={action:'start',scope:'物理 $&',project,proof:'example',rev:0};
+const range=i=>'### '+i+'. 名稱\n簡介\n涵蓋內容：\n- 測量 $&';
+const plan=n=>({outline:'## 物理\n'+Array.from({length:n},(_,i)=>range(i+1)).join('\n\n'),targets:Array(n).fill({project})});
+function fixture(n) {
+  let s=change(null,start),now=0;
+  const act=(action,p={})=>change(s,{action,proof:'example',id:1,...p},now+=61000,30000);
+  const text=prompt(s);
+  act('outline-send',{text}); act('outline-link',{text,url:url(0)});
+  act('plan',plan(n)); act('approve');
+  const send=id=>{
+    const p={id,url:url(id),anchor:'user1',text:prompt(s,s.units[id-1])};
+    act('send',p);act('link',p);return p;
+  };
+  return {s,act,send};
+}
+test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
+  const {s,act,send}=fixture(2);
+  const p={...send(1),branch:'b1'};
+  assert.ok(p.text.endsWith(range(1)));
+  act('result',{result:'partial',branch:'b1'});
+  assert.throws(()=>act('regenerate',p));
+  send(2);
+  assert.throws(()=>act('regenerate',p));
+  act('result',{id:2,result:'complete',branch:'b2'});
+  for (const k of ['url','text','anchor','branch']) assert.throws(()=>act('regenerate',{...p,[k]:'wrong'}));
+  act('regenerate',p);
+  assert.throws(()=>act('regenerate',p));
+  assert.throws(()=>act('clicked',{clicked:false}));
+  assert.throws(()=>act('clicked',{...p,clicked:true}));
+  act('clicked',{...p,clicked:true,branch:'b3'});
+  assert.throws(()=>act('result',{result:'complete',branch:'b1'}));
+  act('result',{result:'complete',branch:'b3'});
+  assert.throws(()=>act('stage',{branch:'b1'}));
+  for(const u of s.units){act('stage',{id:u.id,branch:u.branch});act('verify',{id:u.id});}
+  act('finish');assert.equal(s.phase,'done');
+});
+test('讀取錯誤不觸發重生，人工處理不重置三次上限',()=>{
+  const {s,act,send}=fixture(1),p=send(1);
+  for(let i=0;i<3;i++)act('read-error');
+  assert.throws(()=>act('regenerate',p));
+  act('resolve',{confirmed:true});
+  for(let i=0;i<3;i++){
+    act('result',{result:'failed',branch:String(i)});
+    act('regenerate',{...p,branch:String(i)});
+    act('clicked',{...p,clicked:true,branch:String(i+1)});
+  }
+  act('result',{result:'partial',branch:'3'});
+  act('resolve',{confirmed:true});
+  act('result',{result:'failed',branch:'3'});
+  assert.equal(s.units[0].tries,3);
+  assert.throws(()=>act('regenerate',{...p,branch:'3'}));
+  assert.throws(()=>act('finish'));
+});
+test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料',t=>{
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-'));
+  t.after(()=>fs.rmSync(tmp,{recursive:true}));
+  for(const folder of ['docs','tools'])fs.mkdirSync(path.join(tmp,folder));
+  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs'])
+    fs.copyFileSync(path.join(__dirname,'..',f),path.join(tmp,f));
+  const run=(...args)=>{
+    const r=spawnSync(process.execPath,['tools/course-batch.cjs',...args],{cwd:tmp,encoding:'utf8'});
+    if(r.status!==0) throw Error(r.stderr||String(r.error));
+    return r.stdout;
+  };
+  let rev=0;
+  const apply=(action,p={})=>{
+    fs.writeFileSync(path.join(tmp,'input'),JSON.stringify({rev,action,proof:'test',...p}));
+    rev=JSON.parse(run('apply','input')).rev;
+  };
+  apply('start',start);
+  const text=run('prompt','A');
+  assert.ok(text.includes(start.scope));
+  apply('outline-send',{text});
+  assert.throws(()=>apply('unsent',{confirmed:true}));
+  assert.throws(()=>apply('outline-link',{rev:1,text,url:url(0)}),/進度已變動/);
+  apply('outline-link',{text,url:url(0)});
+  apply('plan',plan(1));apply('approve');
+  const p={id:1,text:run('prompt','1'),url:url(1),anchor:'user1',branch:'b'};
+  apply('send',p);apply('link',p);
+  apply('result',{...p,result:'partial'});apply('regenerate',p);
+  assert.equal(spawnSync('git',['init','-q'],{cwd:tmp}).status,0);
+  const config=require('../.codex/hooks.json').hooks.SessionStart;
+  const entry=config.find(x=>x.matcher.includes('compact'));
+  const hook=entry.hooks.find(x=>x.command.includes('course-batch'));
+  const reminder=spawnSync(hook.command,{cwd:path.join(tmp,'tools'),shell:true,encoding:'utf8'});
+  assert.equal(reminder.status,0,reminder.stderr);
+  assert.match(reminder.stdout,/重試=1\/3.*勿再按/);
+  for(let i=0;i<3;i++){
+    const {item}=JSON.parse(run('status'));
+    assert.equal(item.state,'clicking');assert.equal(item.tries,1);assert.equal(item.url,p.url);
+  }
+  assert.throws(()=>apply('regenerate',p));
+  fs.writeFileSync(path.join(tmp,'.course-batch','checkpoint.sqlite'),'bad');
+  assert.throws(()=>run('status'));
+});
