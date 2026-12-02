@@ -10,6 +10,8 @@
 
 ## 操作
 
+branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支序號（如 "2"）。同篇不可切換識別方式。無法核對時停手。
+
 所有命令前綴為 `node tools/course-batch.cjs`。寫入用 `apply 路徑`，傳 UTF-8 JSON，每筆必填最新 rev、action、proof（簡短證據位置或確認原話）。單元另填數字 id。首筆放系統暫存目錄，之後放 .course-batch/。出錯重查 status，禁止盲目重放。時間為 Unix 毫秒。
 
 1. 連上 Agent with ChatGPT，確認完整取回路徑、目標專案、新對話、附件及額度授權。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
