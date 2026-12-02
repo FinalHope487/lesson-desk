@@ -25,3 +25,7 @@ branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支�
 9. 依既有程序保護基線、登記真實 ID、隔離建置，對照原始基準核對匯出確為最新通過分支。stage 填 branch 與候選證據。逐篇核對公開欄位、公式、圖片、互動、作答保存及桌面／窄版，verify 記畫面證據。保留舊題組、前導題、版本及註記。完整對帳、重跑零新增、舊教材與全站稽核、使用者驗收後 finish。未完成逐篇回報原因，禁止跳過。公開規格及發布依專案授權。
 
 CLI 限制登記順序、文字、分支、版本與次數。它不控制瀏覽器，也無法判讀截圖或代替人工驗收。
+
+## 不推送的私有講義
+
+不公開的講義放在 `local-handouts/`（獨立 git 倉庫，無 remote，上層 `.gitignore` 已排除）。步驟 1 至 8 照常，步驟 9 起改走私有路徑：清單、原始匯出、媒體都放 `local-handouts/` 下，格式與根目錄相同（`chatgpt-course-export-manifest.json`、`course-exports/<科目>/<專案> [<專案ID>]/<對話ID>.json`、`course-media/`）。執行 `node build-course-library.js --private`，輸出 `local-handouts/library.html`、`course-content/`、`reports/`，直接開啟 `library.html` 閱讀。此模式不讀寫根目錄的清單、`index.html`、`course-library.html` 與 `reports/`，不需隔離副本，但需要本機的 `.course-local/index.template.html`（已被 gitignore，新機器要先備齊）。科目由專案名稱推導：「選修物理」開頭歸物理、「選修化學」開頭歸化學，其餘歸數學，資料夾名稱照此放。專案 ID 與對話 ID 仍須是 ChatGPT 格式（見 ROADMAP 的 Gemini 條目）。在 `local-handouts/` 內 commit，不要加 remote。步驟 9 的公開稽核與 `--pages` 不適用於私有講義。

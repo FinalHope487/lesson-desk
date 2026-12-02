@@ -9,6 +9,24 @@ const localDirectory = path.join(root, '.course-local');
 const localTemplate = path.join(localDirectory, 'index.template.html');
 const output = path.join(localDirectory, 'course-library-export.html');
 const releasePage = path.join(root, 'index.html');
+// 公開站與本機私有站各自的輸入與輸出位置；私有站完全不碰根目錄的發布檔與報告。
+const privateRoot = path.join(root, 'local-handouts');
+const publicSite = {
+  manifest: path.join(root, 'chatgpt-course-export-manifest.json'),
+  exports: path.join(root, 'course-exports'),
+  mediaRoot: root,
+  reportDir: path.join(root, 'reports'),
+  keepsLegacyMedia: true,
+  syncsLocalPage: true
+};
+const privateSite = {
+  manifest: path.join(privateRoot, 'chatgpt-course-export-manifest.json'),
+  exports: path.join(privateRoot, 'course-exports'),
+  mediaRoot: privateRoot,
+  reportDir: path.join(privateRoot, 'reports'),
+  keepsLegacyMedia: false,
+  syncsLocalPage: false
+};
 const catalogMarker = '<!-- course-catalog -->';
 const catalogScript = /<script id="course-catalog" type="application\/json">[\s\S]*?<\/script>/g;
 const readerAsset = /((?:href|src)=")(?:github-pages-release\/)?(reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|reader)\.js)(\?[^"]*)?"/g;
@@ -22,8 +40,8 @@ function tar(args, maxBuffer) {
   return result.stdout;
 }
 
-function loadManifest() {
-  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'chatgpt-course-export-manifest.json'), 'utf8'));
+function loadManifest(site = publicSite) {
+  const manifest = JSON.parse(fs.readFileSync(site.manifest, 'utf8'));
   const targets = new Map();
   for (const project of manifest.projects) {
     if (project.kind !== 'subject') continue;
@@ -82,7 +100,7 @@ function build(zip) {
   return true;
 }
 
-function publish(targets, matches = new Map(), page = output) {
+function publish(targets, matches = new Map(), page = output, site = publicSite) {
   const isRelease = page === releasePage;
   const pageDirectory = path.dirname(page);
   const template = fs.readFileSync(isRelease ? releasePage : localTemplate, 'utf8');
@@ -100,7 +118,7 @@ function publish(targets, matches = new Map(), page = output) {
       : '?v=' + createHash('sha256').update(data).digest('hex').slice(0, 12);
     assetVersions.set(name, version);
   }
-  const directory = path.join(root, 'course-exports');
+  const directory = site.exports;
   const conversations = [];
   const missing = [];
   for (const [id, project] of targets) {
@@ -132,7 +150,7 @@ function publish(targets, matches = new Map(), page = output) {
           || media.split('/')[1] !== conversationId) throw new Error('教材圖片路徑無效');
       const saved = path.join(localDirectory, 'before-migration', media);
       const destination = path.join(pageDirectory, media);
-      const original = !isRelease && fs.existsSync(saved) ? saved : path.join(root, media);
+      const original = site.keepsLegacyMedia && !isRelease && fs.existsSync(saved) ? saved : path.join(site.mediaRoot, media);
       if (!fs.existsSync(original)) throw new Error(`找不到教材圖片：${media}`);
       if (original !== destination) {
         fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -156,11 +174,11 @@ function publish(targets, matches = new Map(), page = output) {
     .replace(readerAsset, (_, prefix, name) => prefix + name + assetVersions.get(name) + '"')
     .replace(catalogMarker, () => `<script id="course-catalog" type="application/json">${safeJson}</script>`));
   const report = { expected: targets.size, matched: conversations.length, missing };
-  const reportDir = path.join(root, 'reports');
+  const reportDir = site.reportDir;
   fs.mkdirSync(reportDir, { recursive: true });
   atomicWrite(path.join(reportDir, 'course-library-report.json'), JSON.stringify(report, null, 2) + '\n');
-  syncLocal();
-  console.log(`已整理 ${conversations.length}／${targets.size} 篇。缺少 ${missing.length} 篇，詳見 reports/course-library-report.json。`);
+  if (site.syncsLocalPage) syncLocal();
+  console.log(`已整理 ${conversations.length}／${targets.size} 篇。缺少 ${missing.length} 篇，詳見 ${path.relative(root, path.join(reportDir, 'course-library-report.json'))}。`);
 }
 
 function watch(folder) {
@@ -217,6 +235,7 @@ try {
   if (mode === '--watch') watch(path.resolve(customFolder ?? path.join(os.homedir(), 'Downloads')));
   else if (mode === '--local') publish(loadManifest());
   else if (mode === '--sync-local') syncLocal();
+  else if (mode === '--private') publish(loadManifest(privateSite), new Map(), path.join(privateRoot, 'library.html'), privateSite);
   else if (mode === '--pages') publish(loadManifest(), new Map(), releasePage);
   else if (!mode || !build(path.resolve(mode))) throw new Error('請提供 ChatGPT 匯出 ZIP，或使用 --watch');
 } catch (error) {
