@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-test("quiz-fill lists choice questions with omitted answers as unfilled", () => {
+test("quiz-fill lists choice questions with omitted title and answers without undefined text", () => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "quiz-fill-test-"));
   try {
     const lessons = path.join(scratch, "lessons");
@@ -13,7 +13,6 @@ test("quiz-fill lists choice questions with omitted answers as unfilled", () => 
     const record = {
       title: "fixture",
       quizGroups: [{ start: "check", questions: [{
-        title: "選擇題一",
         type: "choice",
         prompt: "P?",
         multiple: false,
@@ -25,7 +24,8 @@ test("quiz-fill lists choice questions with omitted answers as unfilled", () => 
     const result = spawnSync(process.execPath, [path.join(__dirname, "../quiz-fill.js"), "todo", "fixture", "--dir", lessons, "--text"], { encoding: "utf8" });
     assert.equal(result.status, 0, `exit=${result.status}\n${result.stderr}`);
     assert.match(result.stdout, /待填 1/);
-    assert.match(result.stdout, /選擇題一/);
+    assert.match(result.stdout, /P\?/);
+    assert.doesNotMatch(result.stdout, /undefined/);
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }
