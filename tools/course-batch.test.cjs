@@ -76,6 +76,11 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
     fs.writeFileSync(path.join(tmp,'input'),JSON.stringify({rev,action,proof:'test',...p}));
     rev=JSON.parse(run('apply','input')).rev;
   };
+  fs.writeFileSync(path.join(tmp,'input'),JSON.stringify(start));
+  const missing=spawnSync(process.execPath,['--no-experimental-sqlite','tools/course-batch.cjs','apply','input'],{cwd:tmp,encoding:'utf8'});
+  assert.equal(missing.status,1);
+  assert.equal(fs.existsSync(path.join(tmp,'.course-batch')),false);
+  assert.match(missing.stderr,/Node 24/);
   apply('start',start);
   const text=run('prompt','A');
   assert.ok(text.includes(start.scope));

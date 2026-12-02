@@ -166,6 +166,8 @@ function status(s,rev) {
 }
 function main([cmd,arg]) {
   if(cmd==='resume'&&!fs.existsSync(dir)) return;
+  const DatabaseSync=process.getBuiltinModule?.('node:sqlite')?.DatabaseSync;
+  check(DatabaseSync && Number(process.versions.node.split('.')[0])>=24,'需要 Node 24 以上並啟用內建 SQLite');
   check(hash(JSON.stringify(templates))===version,'模板變動，停止送出');
   const write=cmd==='apply';
   const e=write?JSON.parse(fs.readFileSync(arg,'utf8')):null;
@@ -176,7 +178,6 @@ function main([cmd,arg]) {
     change(null,e);
     fs.mkdirSync(dir);
   }
-  const {DatabaseSync}=require('node:sqlite');
   const db=new DatabaseSync(file,{readOnly:!write,timeout:3000});
   try {
     db.exec(write?'BEGIN IMMEDIATE':'BEGIN');
