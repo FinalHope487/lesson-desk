@@ -222,6 +222,14 @@
         "6af83a79-b7c8-83e8-b372-a1bb7aacd081",
         "6af89496-c33c-83ee-bb14-75fcae371bd8"
       ]
+    },
+    {
+      "name": "選修數學甲 I",
+      "projectId": "g-p-6b105da16d5c8191a80824a386343e53",
+      "kind": "subject",
+      "conversationIds": [
+        "6b105e39-37b8-83ee-b52d-69d0b1611217"
+      ]
     }
   ]
 }

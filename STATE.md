@@ -1,6 +1,6 @@
 # 現況
 
-最後更新：2026-12-02。只記目前生效的事；理由與沿革看 Git 與 `DECISIONS.md`。上限 6 KiB。
+最後更新：2026-12-03。只記目前生效的事；理由與沿革看 Git 與 `DECISIONS.md`。上限 6 KiB。
 
 啟動、換 session 或 compact 後，若根目錄有 名為 .course-batch 的資料夾，先跑 `node tools/course-batch.cjs status`。新增或續做講義必讀 `docs/course-batch.md`，依紀錄的下一步接手。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
 
@@ -14,14 +14,15 @@
 
 | 契約 | 內容 |
 |---|---|
-| 教材與註記 | README 記載課程資料庫目前有 103 篇教材；可匯入 JSON、Markdown 或純文字，加入註記／引導問題，並匯出含註記的 JSON。匯入檔在瀏覽器處理。 |
+| 教材與註記 | 網站目錄目前有 104 篇教材（`README.md` 與 `docs/spec.md` 仍寫 103）；可匯入 JSON、Markdown 或純文字，加入註記／引導問題，並匯出含註記的 JSON。匯入檔在瀏覽器處理。 |
 | 發布 | README 說明 GitHub Pages 使用 `main` 分支根目錄。這是發布設定說明，不代表已授權推送 `main`。 |
 
 公開契約與驗收條件在 `docs/spec.md`。
 
 ## 下一步
 
-- 等待 user 指定下一個課程資料或網站功能任務。
+- 高三選修數學甲 I：第 1 單元已匯入本機網站（`index.html`），尚未推送、待 user 驗收。第 2～6 單元未送出，等 user 決定。
+- 推送受阻：`4bd1831`、`3789e7d` 兩個程式 commit 尚未冷審查；`README.md`、`ROADMAP.md` 有非本任務的未提交修改。
 
 ## 停損訊號
 
