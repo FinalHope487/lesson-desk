@@ -65,6 +65,10 @@ function plan(outline, targets) {
 const firstPass = s=>s.units.some(u=>['ready','sending'].includes(u.state)||(u.state==='waiting'&&!u.tries));
 function change(s,e,now,delay) {
   const a=e.action;
+  if(['result','clicked'].includes(a)) {
+    check(/^(?:[1-9][0-9]*|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(str(e.branch)),
+      '需要回覆 UUID 或正整數分支序號');
+  }
   str(e.proof);
   if (a==='start') {
     check(!s||s.phase==='done','已有未完成批次');
@@ -122,6 +126,7 @@ function change(s,e,now,delay) {
       at('clicking'); match(u);
       check(e.url===u.url && e.anchor===u.anchor && typeof e.clicked==='boolean');
       if(e.clicked) {
+        check(e.branch.includes('-')===u.branch.includes('-'),'分支識別方式不可變更');
         const seen=u.previous??[];
         check(str(e.branch)!==u.branch&&!seen.includes(e.branch),'未見新分支，先核對畫面');
         u.previous=[...seen,u.branch];

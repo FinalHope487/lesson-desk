@@ -23,22 +23,23 @@ function fixture(n) {
 }
 test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
   const {s,act,send}=fixture(2);
-  const p={...send(1),branch:'b1'};
+  const p={...send(1),branch:'1'};
   assert.ok(p.text.endsWith(range(1)));
-  act('result',{result:'partial',branch:'b1'});
+  act('result',{result:'partial',branch:'1'});
   assert.throws(()=>act('regenerate',p));
   send(2);
   assert.throws(()=>act('regenerate',p));
-  act('result',{id:2,result:'complete',branch:'b2'});
+  act('result',{id:2,result:'complete',branch:'2'});
   for (const k of ['url','text','anchor','branch']) assert.throws(()=>act('regenerate',{...p,[k]:'wrong'}));
   act('regenerate',p);
   assert.throws(()=>act('regenerate',p));
   assert.throws(()=>act('clicked',{clicked:false}));
   assert.throws(()=>act('clicked',{...p,clicked:true}));
-  act('clicked',{...p,clicked:true,branch:'b3'});
-  assert.throws(()=>act('result',{result:'complete',branch:'b1'}));
-  act('result',{result:'complete',branch:'b3'});
-  assert.throws(()=>act('stage',{branch:'b1'}));
+  assert.throws(()=>act('clicked',{...p,clicked:true,branch:'unknown'}));
+  act('clicked',{...p,clicked:true,branch:'3'});
+  assert.throws(()=>act('result',{result:'complete',branch:'1'}));
+  act('result',{result:'complete',branch:'3'});
+  assert.throws(()=>act('stage',{branch:'1'}));
   for(const u of s.units){act('stage',{id:u.id,branch:u.branch});act('verify',{id:u.id});}
   act('finish');assert.equal(s.phase,'done');
 });
@@ -48,15 +49,15 @@ test('讀取錯誤不觸發重生，人工處理不重置三次上限',()=>{
   assert.throws(()=>act('regenerate',p));
   act('resolve',{confirmed:true});
   for(let i=0;i<3;i++){
-    act('result',{result:'failed',branch:String(i)});
-    act('regenerate',{...p,branch:String(i)});
-    act('clicked',{...p,clicked:true,branch:String(i+1)});
+    act('result',{result:'failed',branch:String(i+1)});
+    act('regenerate',{...p,branch:String(i+1)});
+    act('clicked',{...p,clicked:true,branch:String(i+2)});
   }
-  act('result',{result:'partial',branch:'3'});
+  act('result',{result:'partial',branch:'4'});
   act('resolve',{confirmed:true});
-  act('result',{result:'failed',branch:'3'});
+  act('result',{result:'failed',branch:'4'});
   assert.equal(s.units[0].tries,3);
-  assert.throws(()=>act('regenerate',{...p,branch:'3'}));
+  assert.throws(()=>act('regenerate',{...p,branch:'4'}));
   assert.throws(()=>act('finish'));
 });
 test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料',t=>{
@@ -83,7 +84,7 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.throws(()=>apply('outline-link',{rev:1,text,url:url(0)}),/進度已變動/);
   apply('outline-link',{text,url:url(0)});
   apply('plan',plan(1));apply('approve');
-  const p={id:1,text:run('prompt','1'),url:url(1),anchor:'user1',branch:'b'};
+  const p={id:1,text:run('prompt','1'),url:url(1),anchor:'user1',branch:'1'};
   apply('send',p);apply('link',p);
   apply('result',{...p,result:'partial'});apply('regenerate',p);
   assert.equal(spawnSync('git',['init','-q'],{cwd:tmp}).status,0);
@@ -100,4 +101,6 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.throws(()=>apply('regenerate',p));
   fs.writeFileSync(path.join(tmp,'.course-batch','checkpoint.sqlite'),'bad');
   assert.throws(()=>run('status'));
+  fs.unlinkSync(path.join(tmp,'.course-batch','checkpoint.sqlite'));
+  assert.throws(()=>run('resume'),/找不到進度/);
 });

@@ -2,7 +2,7 @@
 
 最後更新：2026-12-02。只記目前生效的事；理由與沿革看 Git 與 `DECISIONS.md`。上限 6 KiB。
 
-啟動、換 session 或 compact 後，若根目錄有 `.course-batch/`，先跑 `node tools/course-batch.cjs status`。新增或續做講義必讀 `docs/course-batch.md`，依紀錄的下一步接手。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
+啟動、換 session 或 compact 後，若根目錄有 名為 .course-batch 的資料夾，先跑 `node tools/course-batch.cjs status`。新增或續做講義必讀 `docs/course-batch.md`，依紀錄的下一步接手。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
 
 ## 目標
 
