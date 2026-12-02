@@ -1,9 +1,12 @@
 # collab-kit-init 安裝清單：kit 擁有、每次整份覆寫的檔（md5，去 CR）。專案不要改這個檔
-92979cc7a7c9962e076c7d232f57c750  .collab-kit-version
-9e139e70146779beb1a7463e2bbf992a  AGENTS.md
-23fe63d0c9f46c2df898144c1c8a7ee5  docs/procedures/chores.md
-7266d6fca3c3113e5b3f35d42c3ced1a  docs/procedures/close-round.md
+93a57033387628f6aed01b12b2d67c4d  .collab-kit-version
+583780bdd497447481114642527694ff  AGENTS.md
+bfdc85530122f6db3be077ff5b8b6d2b  docs/procedures/chores.md
+6f0473f2222e91183c2a71527a794871  docs/procedures/close-round.md
 761dfd91bdf09a3ae32b3149ad4775a1  docs/procedures/data-format.md
-0c0a62f5e8abfa996cd4b5b6fc5f083c  docs/procedures/delegation.md
-05fad54b327e082a656e1817338672cc  docs/procedures/questions.md
+158dd87d016d815528215a269db83d1f  docs/procedures/delegation.md
+9c1858ac5af33ff87af75df6cec035a8  docs/procedures/questions.md
 b0a822647e31c832eeba7dc4a159aada  docs/procedures/verification.md
+88195f1ccb5894315c395fd2ae5674e4  tools/hooks/collab_adapters.py
+866dd1f779ad80c453bed8d49f58c548  tools/hooks/collab_hook.py
+5614218b39d051411dbbee25396c519b  tools/hooks/doc_check.py
