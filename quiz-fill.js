@@ -99,7 +99,8 @@ if (command === "status") {
       let body = q.prompt;
       if (q.type === "choice") body += "\n" + q.options.map(o => o.label).join("\n");
       if (q.type === "fill") { let n = 0; body = q.parts.map(p => p.blank ? `［空${++n}:${p.blank.hint}${p.blank.unit ? " 單位" + p.blank.unit : ""}］` : p.text ?? "").join("\n"); }
-      lines.push(`#${index.get(q)} [${tag}${lacking.length < need[q.type].length ? " 缺" + lacking.join("/") : ""}] ${q.title}\n${body}`);
+      const title = typeof q.title === "string" && q.title.trim() ? " " + q.title.trim() : "";
+      lines.push(`#${index.get(q)} [${tag}${lacking.length < need[q.type].length ? " 缺" + lacking.join("/") : ""}]${title}\n${body}`);
     }
     console.log(lines.join("\n\n"));
   } else
