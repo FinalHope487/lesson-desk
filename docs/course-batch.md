@@ -14,7 +14,7 @@ branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支�
 
 所有命令前綴為 `node tools/course-batch.cjs`。寫入用 `apply 路徑`，傳 UTF-8 JSON，每筆必填最新 rev、action、proof（簡短證據位置或確認原話）。單元另填數字 id。首筆放系統暫存目錄，之後放 .course-batch/。出錯重查 status，禁止盲目重放。時間為 Unix 毫秒。
 
-1. 連上 Agent with ChatGPT，確認完整取回路徑、目標專案、新對話、附件及額度授權。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
+1. 預設使用網頁版 ChatGPT 或 Gemini。確認能從網頁取回完整對話與附件，也可由使用者交回完整內容與附件。先確認目標專案、新對話及額度授權。現行 CLI 與匯入程序只接受 ChatGPT 專案及對話 ID。可用 Gemini 整理教材或起草，正式生成、續跑與匯入仍使用網頁版 ChatGPT 的原對話。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
 2. 用 `prompt A` 取得課綱訊息，附指定資料。outline-send 填輸入框實際 text，成功才送一次；outline-link 填已送 text 與 url。使用者親自調整並確認完整定稿。
 3. plan 填 outline（定稿的完整課程區塊原文）、targets（依序每單元一個 {"project":"正式專案ID"}，沿用者加 reuse 對話網址）。比對內容、分類及既有目錄，不用編號判重，不用 mixed。課程格式為 ## 大標、### 1. 單元、簡介、涵蓋內容：、- 條列。來源註記另存，格式不符請使用者確認，不能省略單元或自行改寫。
 4. 展示 list 與 `prompt 1`、`prompt 2` 的完整 B（僅一單元就展示一份）。確認目標、篇數、驗收與重試額度後 approve。只有使用者可改 [固定模板](course-prompts.json)。A 只替換需求，B 只替換課程大標與單元原文。用程式直接搬運 stdout，勿加前綴、改標點、換行或續寫。
