@@ -1,0 +1,34 @@
+# 講義原頁擷取與重匯
+
+觸發：從 ChatGPT 網頁擷取講義，或重匯已收錄的講義。讀者：執行 Agent。對帳與正式整合依 [add-course-entry-workflow.txt](procedures/add-course-entry-workflow.txt) 第 15–23 步。
+
+## 擷取與保存
+
+1. 確認原對話 ID、回覆分支與該分支的可見助教訊息 UUID。先讀原頁並記下章節、公式、圖表、題卡與必要互動的來源位置。圖表要從資料表取得原值。操作可逆控制前後記下輸入與結果，完成後恢復原顯示。送出訊息、代答、重生須有另行授權。
+2. 執行 `node tools/course-import.cjs receive <對話UUID> <嘗試名稱> <分支>`。用同一登入瀏覽器另開工具印出的 loopback 頁面，先確認「擷取資料」表單可達。接收器使用隨機埠和路徑，表單必須同來源，成功存檔即關閉。
+3. 讀取 `tools/capture-course-page.js` 的函式。在原頁執行該函式，參數填 `{ conversationId, branch, assistantId, observations }`。`observations` 是原頁操作證據陣列，每筆記位置、操作、操作前後結果或未取得原因。使用 CUA 時，把函式直接作為 `sourceTab.playwright.evaluate(函式, 參數)` 的第一個參數，將結果留在同一個 REPL 變數。原頁顯示範圍有限時先展開或逐段比對。擷取到 HTML 或控制元素只證明當下可見狀態。以 `JSON.stringify(capture)` 將結果填進接收頁，核對欄位長度再按「保存」。確認 HTTP 201、終端輸出的 SHA-256 與 `status` 階段 `captured`。只回報訊息、公式、資產件數及缺口。
+4. 若瀏覽器到不了 loopback，先查接收器是否已在本機監聽及登入瀏覽器是否能到該頁。已持有完整本機 JSON 時改用 `node tools/course-import.cjs save <對話UUID> <嘗試名稱> <分支> <JSON 路徑>`。既有擷取符合上述格式就直接沿用。舊格式有完整證據時，在私有副本轉成同一格式，保留原檔。傳輸失敗保留已取得證據，依實際缺項記待辦。
+
+## 接手與驗收
+
+用 `node tools/course-import.cjs status` 找未結案紀錄，指定 `status <對話UUID> <嘗試名稱>` 時顯示該次雜湊。每次嘗試都有獨立的 `.course-batch/imports/<對話UUID>/<嘗試名稱>/`。嘗試名稱用小寫字母、數字與連字號，分支用原始回覆 UUID 或原頁的正整數序號。
+
+| 階段 | 接手動作 |
+|---|---|
+| `waiting-source` | 完成原頁擷取，或續用已保存的完整本機來源。 |
+| `captured` | 依 Reader 支援格式轉換，將隔離建置輸入存為 `candidate.json`。只將核准教材欄位放入候選，原頁 HTML 和擷取證據留在私有目錄。 |
+| `candidate` | 逐項對帳後，依匯入程序做隔離建置，保存目標教材 JS 副本和建置證據。允許先用隔離版定位來源缺漏或待還原互動。 |
+| `build` | 實測桌面、窄版、必要互動、作答保存與舊註記。重匯時先在舊版建立並匯出測試註記和作答，再載入候選確認仍落在原段或原題。訊息 ID、原句或段落位置有變時，把錨點差異加入對帳。 |
+| `browser` | 這次候選的瀏覽器驗收證據已登記，依匯入程序執行正式整合及使用者驗收。 |
+| `blocked` | 查單次 `status` 的錯誤及實際檔案。已有證據的內容改變時另開一次匯入，沿用已核對的原頁來源。 |
+
+保存建置結果及瀏覽器對帳後，分別執行 `node tools/course-import.cjs record <對話UUID> <嘗試名稱> build|browser <證據JSON路徑>`。證據 JSON 使用下列欄位。瀏覽器驗收前先保存實際稽核、操作和畫面證據。
+
+| 欄位 | 值 |
+|---|---|
+| `branch`、`sourceHash`、`candidateHash` | 讀取同次嘗試的 `status`。 |
+| `artifact`、`artifactHash` | 私有嘗試目錄內的建置教材 JS 檔名及 SHA-256。兩個階段須指向相同內容。 |
+| `proof` | 紀錄實際命令、結束碼、案例數、對帳、截圖及其他證據的位置。 |
+| `checks`、`pending` | `browser` 必填。逐項驗證後填 `{"sourceMatch":true,"desktop":true,"narrow":true,"interactions":true,"savedWork":true}`。確認必要項皆有結果後填 `pending: []`。仍缺資料或互動行為時留在 `build` 並保存待辦。 |
+
+工具核對檔案、階段和雜湊。操作者負責查閱對帳與實測證據。

@@ -6,6 +6,8 @@
 
 在原工作副本執行 `node tools/course-batch.cjs status`（Node 24，內建 SQLite）。依 next、item、rev 接手。只有需要時查 `status 1`、`list` 或 `event 版本號`。不要把整批原文載入上下文。Codex SessionStart 的 resume 只注入一行提醒，未啟用 hook 時依 STATE.md 手動查。查狀態不代表授權。
 
+接手匯入或重匯時，先另外跑 `node tools/course-import.cjs status`。重匯以獨立紀錄的最新階段為準。舊版的 `verified` 保留在批次紀錄供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。
+
 同時只讓一名操作者控制瀏覽器。停機先停外部動作。只在所有程序退出後備份整個私有 .course-batch/（含 SQLite、附件與證據），不得提交或公開。換工作副本須帶最新備份。資料缺失、版本不符、外部狀態不明時停手；禁止刪紀錄、改庫、另開批次重置次數。
 
 ## 操作
