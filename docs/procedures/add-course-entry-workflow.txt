@@ -33,6 +33,7 @@
     B. 官方帳號 ZIP：有完整且合法取得的 ZIP、tar.exe 及足夠空間時，先在隔離副本執行 node build-course-library.js "<ZIP 完整路徑>"。此模式依 manifest 匹配 ID，建置 .course-local 與報告（亦同步現有根目錄 HTML），不直接重建正式 course-content/ 或 index.html；匹配 ZIP 紀錄優先於既有 course-exports JSON，可能覆蓋已復原資料，即使既有檔較新。核對差異，只採用核准的完整原始資料；不得把整批候選覆蓋正式工作樹。ZIP 內同 ID 多筆時選較新 update_time；不等於與本機比較新舊。
     C. 瀏覽器單篇接收器：先取得完整 transcript（現有腳本不提供網頁擷取）；確認目標在 manifest 與最新 missing、目標檔不存在、受保護工作副本具備同目錄 hard link 支援，再執行 node import-chatgpt-page.js。使用腳本輸出的本機隨機表單網址（127.0.0.1:48173，需可用），同來源表單送出 record JSON；只提交核准目標，不對外暴露接收器。接收器啟動時讀目標清單，清單變更需重新啟動；本輪接收結束停止服務。HTTP 201 只代表已寫檔；重建及核對報告後才算收錄。
        網頁擷取：開既有對話並定位已核對的回覆分支。逐則按原序擷取 user／assistant 訊息，保留原訊息 ID；介面取不到 ID 時記錄可獨立回查的序號。逐區展開並查閱渲染結果，公式從渲染節點保留 TeX，圖片及圖表逐項保存，題卡與互動逐項記下題幹、選項、操作及原頁已提供的回饋或行為。以第 6 步的原頁清單逐項核對輸出。全頁複製或 `.md` 攤平文字可供預覽。遇到只有標題、控制文字、圖表刻度或無法驗證的截斷時，對該項記缺漏並轉等待來源。
+       擷取腳本、本機接收與重匯接手命令見 docs/course-import.md。原頁擷取先存私有資料；候選只有通過第 15 步對帳才進正式整合。
     D. 完整單篇 JSON：使用者已持有可驗證的完整匯出檔時，不需重抓或使用接收器；核對實際 ID、格式與來源完整性後直接保存至第 13 步路徑，再重建。
     網站「匯入對話」只加入 Reader 記憶體，可預覽但不寫入正式資料庫，不能取代以上路徑。
 13. Agent｜來源 JSON、ID 對照與資產 → 保存至 course-exports/<subject>/<project> [<projectId>]/<conversationId>.json（必要目錄須存在或建立），核對 ID、標題、科目及專案，保留原始資料 → 可建置紀錄；不得未授權覆蓋。直接匯出／單篇 transcript 使用 messages（id、role、text）；接收器要求 conversationId、字串 title、至少一則 assistant、每則 user／assistant 訊息有字串 ID 與非空文字、ID 不重複、HTTP 請求不超過 8 MiB。官方 ZIP 或完整單篇匯出可用 conversationId／conversation_id／id，可能為 mapping＋current_node 或其他 Reader 支援格式；按格式核對可見分支與訊息。標準路徑內的紀錄保留實際小寫 conversationId，以符合 exporter 與章節稽核的 ID 契約；若需轉換保留未改原始資料。
