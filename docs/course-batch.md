@@ -24,6 +24,8 @@ branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支�
 8. sendingA、sending、clicking 表示可能已操作。先查看原畫面，成功只補登。確證未送才用 unsent（confirmed=true），確證未點才用 clicked=false 與原四欄。兩者都需 userApproval 原話、evidence 私有目錄下唯一 PNG 檔名，保留原檔。無法辨識分支或結果就停止該篇。blocked 由使用者處理後 resolve（confirmed=true）僅准重讀，不重置生成次數。
 9. 依既有程序保護基線、登記真實 ID、隔離建置，對照原始基準核對匯出確為最新通過分支。stage 填 branch 與候選證據。逐篇核對公開欄位、公式、圖片、互動、作答保存及桌面／窄版，verify 記畫面證據。保留舊題組、前導題、版本及註記。完整對帳、重跑零新增、舊教材與全站稽核、使用者驗收後 finish。未完成逐篇回報原因，禁止跳過。公開規格及發布依專案授權。
 
+使用者明示整批停做時才用 abort（confirmed=true、userApproval 原話）。中止前先照〈接手〉備份 .course-batch/，下一次 start 會覆寫目前狀態。中止後不得用來重做同一範圍以重置次數。
+
 CLI 限制登記順序、文字、分支、版本與次數。它不控制瀏覽器，也無法判讀截圖或代替人工驗收。
 
 ## 不推送的私有講義
