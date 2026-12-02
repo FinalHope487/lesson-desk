@@ -6,6 +6,12 @@
         "hooks": [
           {
             "type": "command",
+            "command": "node -e \"const root=require('child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();require('child_process').execFileSync(process.execPath,['tools/course-batch.cjs','resume'],{cwd:root,stdio:'inherit'})\"",
+            "timeout": 10,
+            "statusMessage": "檢查講義斷點"
+          },
+          {
+            "type": "command",
             "command": "sh -c 'f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/hooks/collab_hook.py\"; [ -f \"$f\" ] || { echo \"collab hook: 找不到 $f\" >&2; exit 1; }; exec python3 \"$f\" --agent codex --allow-push-main'",
             "timeout": 10,
             "statusMessage": "載入 STATE.md",
