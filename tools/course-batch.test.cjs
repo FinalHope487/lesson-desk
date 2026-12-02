@@ -60,6 +60,20 @@ test('讀取錯誤不觸發重生，人工處理不重置三次上限',()=>{
   assert.throws(()=>act('regenerate',{...p,branch:'4'}));
   assert.throws(()=>act('finish'));
 });
+test('中止須附使用者原話，中止後才能開新批次',()=>{
+  const {s}=fixture(1);
+  const abort=p=>change(s,{action:'abort',proof:'example',...p});
+  const restart=()=>change(s,{...start,scope:'數學'});
+  assert.throws(restart,/已有未完成批次/);
+  assert.throws(()=>abort({userApproval:'停掉'}));
+  assert.throws(()=>abort({confirmed:true}));
+  assert.equal(s.phase,'batch');
+  abort({confirmed:true,userApproval:'停掉'});
+  assert.equal(s.phase,'done');
+  assert.equal(s.aborted,'batch');
+  assert.throws(()=>abort({confirmed:true,userApproval:'停掉'}));
+  assert.equal(restart().phase,'draft');
+});
 test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料',t=>{
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true}));

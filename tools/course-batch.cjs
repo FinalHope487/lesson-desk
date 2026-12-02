@@ -144,6 +144,9 @@ function change(s,e,now,delay) {
     case 'finish':
       phase('batch'); check(s.units.every(v=>['verified','reuse'].includes(v.state)));
       s.phase='done'; break;
+    case 'abort':
+      check(e.confirmed===true && str(e.userApproval));
+      s.aborted=s.phase; s.phase='done'; break;
     default: throw Error('未知操作');
   }
   if(u) u.last=e.proof;
