@@ -60,8 +60,11 @@ function findFile(prefix) {
   return hits[0];
 }
 
+const answerValues = question => Array.isArray(question.answers) ? question.answers : [];
 const filled = (question, field) => field !== "answers" ? Boolean(question[field])
-  : question.type === "fill" ? question.answers.length > 0 && question.answers.every(a => a.length) : question.answers.length > 0;
+  : question.type === "fill" ? answerValues(question).length > 0 && answerValues(question).every(a =>
+    typeof a === "string" ? Boolean(a.trim()) : Array.isArray(a) && a.some(value => typeof value === "string" && value.trim()))
+  : answerValues(question).length > 0;
 const missing = question => requiredFields(question).filter(field => !filled(question, field));
 
 if (command === "status") {
