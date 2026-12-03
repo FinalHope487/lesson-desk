@@ -2010,7 +2010,7 @@ function loadCourseCatalog(source) {
   status.hidden = false;
   try {
     const catalog = JSON.parse(source.textContent);
-    if (!Array.isArray(catalog.conversations) || !Number.isSafeInteger(catalog.expected)) {
+    if (!Array.isArray(catalog.conversations)) {
       throw new Error("課程資料庫格式錯誤");
     }
     if (Array.isArray(catalog.projects)) catalogProjects.push(...catalog.projects);
