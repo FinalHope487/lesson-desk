@@ -22,7 +22,6 @@
 ## 下一步
 
 - 高三選修數學甲 I：六篇已完成第 1～22 步並登記 `verified`（batch rev48）；正式目錄、manifest、教材檔均為 109 篇且缺少 0 篇。五篇新增教材章節稽核、指定教材、全站及 all-media 稽核均 exit 0、issues 空；五篇桌面／窄版、互動與作答匯出重匯證據見 `.course-batch/private-build-unit6-v4-20261204/reports/manual-acceptance/`。剩第 23 步交付給 user 最終驗收；接受後執行 `finish`。Reader 篇數及視覺化盤點都依目錄動態讀取；repo 沒有固定篇數測試。數學歸納法手冊目標待後續單元核對。
-- 推送受阻：`4bd1831`、`3789e7d` 與其他先前 commits 未經獨立審查；第一單元本輪程式差異由 ChatGPT 第 3 輪獨立複審通過。工作樹仍有非本任務的 `README.md`、`ROADMAP.md` 未提交修改，推送前須先清理或由 user 決定處理。
 
 ## 停損訊號
 
