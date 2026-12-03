@@ -1,14 +1,17 @@
 {
   "edition": "pages",
   "checks": {
-    "catalog": 103,
+    "catalog": 109,
     "lessons": 1,
     "chartsExpected": 0,
     "rasterExpected": 0,
     "svgExpected": 8,
     "svgRendered": 8,
+    "lightForegroundSvgsExpected": 0,
+    "lightForegroundSvgsStyled": 0,
     "unresolvedImageGroups": 0,
     "visibleImageGroupMarkers": 0,
+    "groupSubmitDisabledWhenUnanswered": 4,
     "groupQuestions": 8,
     "groupSubmissions": 8,
     "leadInQuestions": 1,
@@ -17,5 +20,5 @@
     "formulas": 149
   },
   "issues": [],
-  "version": "a9201fa03d51c141bc204165cc13ea422b5188d6f604993a053914b40bc2a583"
+  "version": "fe61fe285e8944d122ba6308c60d6330b3c61265ac30c09eb77cd9f342808666"
 }

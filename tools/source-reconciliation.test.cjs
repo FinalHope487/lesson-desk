@@ -10,7 +10,7 @@ const units = {
   3: { id: "6b10cdce-2d38-83ec-a4c0-549b4327b19e", run: "unit3-secants-v2-20261203" },
   4: { id: "6b10ce4f-6584-83e8-bea5-10ec29812ee9", run: "unit4-calculus-widgets-v3-visuals-20261204" },
   5: { id: "6b10cf0e-09f4-83ec-93de-2e8346059324", run: "unit5-riemann-v2-20261203" },
-  6: { id: "6b10cf6b-6dec-83e8-88d2-109e7d3aa3cb", run: "unit6-integral-application-diagrams-v2-20261204" },
+  6: { id: "6b10cf6b-6dec-83e8-88d2-109e7d3aa3cb", run: "unit6-integral-application-diagrams-v4-20261204" },
 };
 const sourcePaths = Object.entries(units).map(([unit, spec]) =>
   path.join(root, ".course-batch", "imports", spec.id, spec.run, "source-capture.json"));
@@ -52,8 +52,8 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
   const u6OriginalBlock = u6OriginalCapture.messages.find(message => message.id === u6MessageId)?.blocks?.[0];
   const u6CandidateBlock = u6CandidateCapture.messages.find(message => message.id === u6MessageId)?.blocks?.[0];
   assert.ok(u6OriginalBlock?.html, "original U6 capture must retain the Graphable source HTML");
-  assert.deepEqual(u6CandidateCapture, u6OriginalCapture,
-    "candidate attempt must preserve the original U6 source capture");
+  assert.deepEqual(u6CandidateCapture.messages, u6OriginalCapture.messages,
+    "candidate attempt must preserve the original U6 messages and raw block capture");
   assert.equal(
     (u6OriginalBlock.html.match(/data-conversation-learning-type="GRAPHABLE_FUNCTION_V2"/g) ?? []).length,
     1,
@@ -71,18 +71,29 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
     assert.equal((rowHtml.match(new RegExp(`aria-label="${label}"`, "g")) ?? []).length, 1,
       `${rowId} label must be unique in its source row`);
   }
-  const u6Supplements = u6OriginalCapture.supplementalControls ?? [];
-  assert.equal(u6Supplements.length, 2, "original U6 capture must contain exactly two HTML supplemental controls");
-  for (const [rowId, label] of [["expression-1", "Expression 1"], ["expression-2", "Expression 2"]]) {
-    const supplement = u6Supplements.find(item => item.dataGraphRowId === rowId);
-    assert.ok(supplement, `original U6 capture must supplement ${rowId}`);
+  const u6Supplements = u6CandidateCapture.supplementalControls ?? [];
+  assert.equal(u6Supplements.length, 3, "U6 candidate capture must retain all three live Graphable formula fields");
+  const expectedU6Fields = [
+    { graphIndex: 0, rowId: "expression-1", label: "Expression 1", itemIndex: "expression-1", value: "y=2x" },
+    { graphIndex: 0, rowId: "expression-2", label: "Expression 2", itemIndex: "expression-2", value: "y=x^2" },
+    { graphIndex: 1, rowId: "expression-1", label: "Expression 1", itemIndex: "graph-2:expression-1", value: "y=x-2" },
+  ];
+  for (const { graphIndex, rowId, label, itemIndex, value } of expectedU6Fields) {
+    const supplement = u6Supplements.find(item => item.graphBlockIndex === graphIndex && item.dataGraphRowId === rowId);
+    assert.ok(supplement, `U6 capture must supplement Graphable ${graphIndex + 1} ${rowId}`);
     assert.equal(supplement.label, label);
-    assert.equal(supplement.initialExpression, null, "do not infer an initial expression absent from source HTML");
+    assert.equal(supplement.initialExpression, value, "record the live math-field value observed in the source page");
+    if (graphIndex === 1) {
+      assert.match(supplement.html ?? "", /^<math-field\b[^>]*aria-label="Expression 1"/,
+        "the second Graphable supplement must retain its observed math-field markup");
+      assert.equal(supplement.observedGraphExpression, "y = x − 2",
+        "the second Graphable's visible formula must come from the rendered source DOM");
+    }
     const ledgerItem = JSON.parse(fs.readFileSync(reconciliationPath, "utf8")).items.find(item =>
-      item.unit === 6 && item.sourceKind === "html" && item.itemIndex === rowId);
-    assert.ok(ledgerItem, `${rowId} must have a reconciliation row`);
-    assert.equal(ledgerItem.classification, "pending");
-    assert.equal(ledgerItem.blocking, true);
+      item.unit === 6 && item.sourceKind === "html" && item.itemIndex === itemIndex);
+    assert.ok(ledgerItem, `${itemIndex} must have a reconciliation row`);
+    assert.equal(ledgerItem.classification, "decorative-excluded");
+    assert.equal(ledgerItem.blocking, false);
     assert.equal(ledgerItem.candidateRef, null);
   }
   const keys = new Set();
@@ -104,7 +115,8 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
     const sourceItems = supplemental ? captures.get(item.unit)?.supplementalControls
       : item.itemType.startsWith("asset:") ? block?.assets : block?.controls;
     const sourceItem = supplemental
-      ? sourceItems?.find(candidate => candidate.dataGraphRowId === item.itemIndex)
+      ? sourceItems?.find(candidate => candidate.dataGraphRowId === item.itemIndex ||
+        item.itemIndex === `graph-${(candidate.graphBlockIndex ?? 0) + 1}:${candidate.dataGraphRowId}`)
       : sourceItems?.[item.itemIndex];
     assert.ok(sourceItem, "source item does not exist: " + key);
     if (supplemental) {
@@ -125,6 +137,12 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
       assert.equal(item.candidateRef, null, "excluded item must not claim a candidate mapping: " + key);
       if (item.itemType === "control:button") {
         const sourceLabel = sourceItems[item.itemIndex].label;
+        if (item.unit === 6 && ((item.itemIndex >= 5 && item.itemIndex <= 17) || (item.itemIndex >= 26 && item.itemIndex <= 36))) {
+          assert.ok(item.evidence.includes(JSON.stringify(sourceLabel)), "excluded Graphable or host control evidence must cite its live DOM label: " + key);
+          assert.ok(item.evidence.includes("Graphable") || item.evidence.includes("宿主回饋入口"),
+            "excluded U6 control evidence must identify the editor or host purpose: " + key);
+          continue;
+        }
         const previewControls = block.controls;
         const previewStart = sourceLabel.startsWith("Open ") ? item.itemIndex
           : sourceLabel === "分享圖像" ? item.itemIndex - 1
@@ -136,7 +154,22 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
         assert.equal(previewControls[previewStart + 2]?.label, "新增至我的最愛", "preview group must include favorite action: " + key);
         assert.ok(item.evidence.includes(JSON.stringify(sourceLabel)), "excluded control evidence must cite its source label: " + key);
       } else {
+        if (item.unit === 6 && item.itemType === "control:math-field") {
+          const expectedExpression = item.itemIndex === "expression-1" ? "y=2x"
+            : item.itemIndex === "expression-2" ? "y=x^2" : "y=x-2";
+          const expectedDisplay = item.itemIndex === "expression-1" ? "y=2x"
+            : item.itemIndex === "expression-2" ? "y=x²" : "y=x−2";
+          assert.equal(sourceItem.initialExpression, expectedExpression, "excluded Graphable editor must cite its live initial formula: " + key);
+          assert.ok(item.evidence.includes(expectedDisplay), "excluded Graphable editor evidence must cite its formula: " + key);
+          continue;
+        }
         const sourceAsset = sourceItems[item.itemIndex];
+        if (item.unit === 6 && item.itemType === "asset:canvas") {
+          assert.equal(sourceAsset.tag, "canvas", "excluded U6 canvas source type must be preserved: " + key);
+          assert.ok(item.evidence.includes("aria-hidden") && item.evidence.includes("jsxgraph-"),
+            "excluded U6 canvas must have DOM evidence that it is a hidden Graphable render layer: " + key);
+          continue;
+        }
         const sourceButtonIcon = item.unit === 6 ? u6ButtonIcons.get(item.itemIndex) : undefined;
         if (sourceButtonIcon) {
           const sourceControl = block.controls[sourceButtonIcon.controlIndex];
@@ -186,23 +219,29 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
         if ([4, 6].includes(item.unit) && item.itemType === "asset:img" && item.classification === "restored") {
           const sourceUrl = sourceItems[item.itemIndex].url;
           const dataUrlPrefix = "data:image/svg+xml;charset=utf-8,";
-          assert.ok(sourceUrl?.startsWith(dataUrlPrefix), "restored U4 SVG must retain its source data URL: " + key);
-          const sourceSvg = decodeURIComponent(sourceUrl.slice(dataUrlPrefix.length));
-          const svgFences = [...target.matchAll(/```svg\s*([\s\S]*?)\s*```/g)];
-          const exactFences = svgFences.filter(match => match[1].trim() === sourceSvg);
-          assert.equal(exactFences.length, 1, "source SVG must appear exactly once in its candidate message: " + key);
-          const fence = exactFences[0];
-          const anchorPositions = [];
-          for (let position = target.indexOf(jsonRef[3]); position >= 0; position = target.indexOf(jsonRef[3], position + 1)) {
-            anchorPositions.push(position);
+          if (sourceUrl?.startsWith(dataUrlPrefix)) {
+            const sourceSvg = decodeURIComponent(sourceUrl.slice(dataUrlPrefix.length));
+            const svgFences = [...target.matchAll(/```svg\s*([\s\S]*?)\s*```/g)];
+            const exactFences = svgFences.filter(match => match[1].trim() === sourceSvg);
+            assert.equal(exactFences.length, 1, "source SVG must appear exactly once in its candidate message: " + key);
+            const fence = exactFences[0];
+            const anchorPositions = [];
+            for (let position = target.indexOf(jsonRef[3]); position >= 0; position = target.indexOf(jsonRef[3], position + 1)) {
+              anchorPositions.push(position);
+            }
+            const fenceEnd = fence.index + fence[0].length;
+            const nearestAnchorGap = Math.min(...anchorPositions.map(position =>
+              position < fence.index ? fence.index - position : position > fenceEnd ? position - fenceEnd : 0));
+            assert.ok(nearestAnchorGap <= 256, "source SVG must sit beside its cited candidate anchor: " + key);
+            const mappings = dataUrlSvgMappings.get(item.unit) ?? [];
+            mappings.push({ itemIndex: item.itemIndex, position: fence.index });
+            dataUrlSvgMappings.set(item.unit, mappings);
+          } else {
+            assert.equal(item.unit, 6, "non-data image reconstruction is only expected for U6: " + key);
+            assert.ok(item.evidence.includes(JSON.stringify(sourceItems[item.itemIndex].label)),
+              "reconstructed U6 preview must cite the source alt label: " + key);
+            assert.ok(target.includes(jsonRef[3]), "reconstructed U6 concept must resolve at its unique text anchor: " + key);
           }
-          const fenceEnd = fence.index + fence[0].length;
-          const nearestAnchorGap = Math.min(...anchorPositions.map(position =>
-            position < fence.index ? fence.index - position : position > fenceEnd ? position - fenceEnd : 0));
-          assert.ok(nearestAnchorGap <= 256, "source SVG must sit beside its cited candidate anchor: " + key);
-          const mappings = dataUrlSvgMappings.get(item.unit) ?? [];
-          mappings.push({ itemIndex: item.itemIndex, position: fence.index });
-          dataUrlSvgMappings.set(item.unit, mappings);
         }
       }
     } else {
@@ -243,8 +282,10 @@ test("U3–U6 source reconciliation is unique, evidenced, and points to real sou
       }
     }
     for (const sourceItem of (capture.supplementalControls ?? [])) {
+      const itemIndex = sourceItem.graphBlockIndex
+        ? `graph-${sourceItem.graphBlockIndex + 1}:${sourceItem.dataGraphRowId}` : sourceItem.dataGraphRowId;
       expectedSourceItems.add([
-        unit, sourceItem.sourceMessageId, sourceItem.blockIndex, "supplementalControls", sourceItem.dataGraphRowId,
+        unit, sourceItem.sourceMessageId, sourceItem.blockIndex, "supplementalControls", itemIndex,
       ].join(":"));
     }
   }

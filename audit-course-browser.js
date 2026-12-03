@@ -463,7 +463,8 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
         issue("question-render", at);
         return;
       }
-      const controls = [...item.querySelectorAll("input, textarea")];
+      const controls = [...item.querySelectorAll("input, textarea")]
+        .filter(input => !input.closest(".quiz-completion"));
       if (checkMedia && (!item.querySelector(".quiz-prompt")?.innerText.trim() ||
           (type === "choice" && controls.some(input => !input.closest("label")?.innerText.trim())))) issue("question-text-render", at);
       if (question.hint) {
