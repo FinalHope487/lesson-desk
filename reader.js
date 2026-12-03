@@ -122,6 +122,9 @@ function normalize(data, fileName) {
   const heading = firstAnswer?.text.match(/^#\s+(.+)$/m)?.[1];
   const title = typeof data.title === "string" && data.title.trim() ? data.title : heading || fileName;
   const id = data.conversationId ?? data.conversation_id ?? data.id;
+  const answers = normalizeResponses(data.responses);
+  const annotationAliases = normalizeAnnotationAliases(data.annotationAliases);
+  const annotationAliasConflicts = normalizeAnnotationAliasConflicts(data.annotationAliasConflicts);
   const annotations = new Map(Object.entries(data.annotations ?? {}).filter(([, entry]) =>
     entry && typeof entry === "object").map(([key, entry]) => [key, {
       note: typeof entry.note === "string" ? entry.note : "",
@@ -144,15 +147,96 @@ function normalize(data, fileName) {
     subject: typeof data.subject === "string" ? data.subject : undefined,
     sourceUrl: typeof data.sourceUrl === "string" && /^https?:\/\//i.test(data.sourceUrl) ? data.sourceUrl : "",
     messages,
+    annotationAliases,
+    annotationAliasConflicts,
     questions: (Array.isArray(data.questions) ? data.questions : []).map(normalizeQuestion).filter(Boolean),
     annotations,
     leadIns,
     quizGroups: normalizeQuizGroups(data.quizGroups),
     savedAnnotations: new Map(annotations),
+    savedAnnotationAliasConflicts: new Set(annotationAliasConflicts),
+    savedAnswers: new Map(answers),
     dirty: false,
-    answers: new Map(),
+    answers,
     scroll: 0
   };
+}
+
+function normalizeResponses(raw) {
+  if (raw === undefined) return new Map();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    console.warn("忽略格式不正確的作答資料");
+    return new Map();
+  }
+  const responses = new Map();
+  let invalid = 0;
+  for (const [key, values] of Object.entries(raw)) {
+    if (!Array.isArray(values) || !values.every(value => typeof value === "string")) {
+      invalid++;
+      continue;
+    }
+    if (!values.some(value => value.trim())) continue;
+    const numericKey = Number(key);
+    responses.set(/^(?:0|[1-9]\d*)$/.test(key) && Number.isSafeInteger(numericKey) ? numericKey : key, values);
+  }
+  if (invalid) console.warn(`忽略 ${invalid} 筆格式不正確的作答資料`);
+  return responses;
+}
+
+function parseAnnotationAnchor(key) {
+  const match = /^(.+):([0-9a-z]+):([1-9]\d*)$/.exec(key);
+  if (!match) return null;
+  const occurrence = Number(match[3]);
+  if (!Number.isSafeInteger(occurrence)) return null;
+  return { messageId: match[1], fingerprint: match[2], occurrence };
+}
+
+function normalizeAnnotationAliases(raw) {
+  if (raw === undefined) return new Map();
+  if (!Array.isArray(raw) || raw.length > 2000) {
+    console.warn("忽略格式不正確的註記錨點別名");
+    return new Map();
+  }
+  const candidates = raw.filter(alias => alias && typeof alias.from === "string" && alias.from.length <= 512 &&
+    typeof alias.to === "string" && alias.to.length <= 512 && alias.from !== alias.to &&
+    Object.hasOwn(sourceLabel, alias.role) && typeof alias.text === "string" && alias.text.trim() && alias.text.length <= 30000)
+    .map(alias => ({ from: alias.from, to: alias.to, role: alias.role, text: alias.text }))
+    .filter(alias => {
+      const from = parseAnnotationAnchor(alias.from);
+      const to = parseAnnotationAnchor(alias.to);
+      const print = fingerprint(alias.text);
+      return from?.occurrence === 1 && to?.occurrence === 1 &&
+        from.fingerprint === print && to.fingerprint === print;
+    });
+  const fromCounts = new Map();
+  const toCounts = new Map();
+  for (const alias of candidates) {
+    fromCounts.set(alias.from, (fromCounts.get(alias.from) ?? 0) + 1);
+    toCounts.set(alias.to, (toCounts.get(alias.to) ?? 0) + 1);
+  }
+  const aliases = new Map();
+  let rejected = raw.length - candidates.length;
+  for (const alias of candidates) {
+    if (fromCounts.get(alias.from) !== 1 || toCounts.get(alias.to) !== 1) {
+      rejected++;
+      continue;
+    }
+    aliases.set(alias.to, alias);
+  }
+  if (rejected) console.warn(`忽略 ${rejected} 筆格式不正確或有歧義的註記錨點別名`);
+  return aliases;
+}
+
+function normalizeAnnotationAliasConflicts(raw) {
+  if (raw === undefined) return new Set();
+  if (!Array.isArray(raw) || raw.length > 2000) {
+    console.warn("忽略格式不正確的註記錨點衝突記錄");
+    return new Set();
+  }
+  const conflicts = new Set(raw.filter(key => typeof key === "string" && key.length <= 512 &&
+    parseAnnotationAnchor(key)?.occurrence === 1));
+  if (conflicts.size !== raw.length) console.warn("忽略格式不正確或不再使用的註記錨點衝突記錄");
+  return conflicts;
 }
 
 // 題組：資料只提供結構，正解、詳解、引導與參考答案可留空，之後再手動補上。
@@ -560,6 +644,7 @@ function chartDomain(low, high, fixedLow, fixedHigh) {
 }
 
 const chartNumber = value => String(+value.toPrecision(10)).replace("-", "−");
+const chartDataNumber = value => String(value).replace("-", "−");
 
 function chartMarkerShape(index, x, y, r) {
   const n = value => +value.toFixed(2);
@@ -591,6 +676,83 @@ function chartFigure(text) {
     figure.replaceChildren(element("figcaption", "這張圖表的資料無法顯示。"));
   }
   return figure;
+}
+
+function chartPngBlob(svg, figure) {
+  const width = svg.viewBox.baseVal.width;
+  const height = svg.viewBox.baseVal.height;
+  if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) {
+    return Promise.reject(new Error("圖表尺寸無效"));
+  }
+
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(width));
+  clone.setAttribute("height", String(height));
+  clone.removeAttribute("hidden");
+  clone.style.setProperty("display", "block");
+  const background = getComputedStyle(figure).backgroundColor;
+
+  const sourceNodes = [svg, ...svg.querySelectorAll("*")];
+  const targetNodes = [clone, ...clone.querySelectorAll("*")];
+  const styleProperties = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin",
+    "font-family", "font-size", "font-weight", "font-style", "text-anchor", "opacity", "fill-opacity", "stroke-opacity"];
+  sourceNodes.forEach((source, index) => {
+    const style = getComputedStyle(source);
+    for (const property of styleProperties) {
+      const value = style.getPropertyValue(property);
+      if (value) targetNodes[index].style.setProperty(property, value);
+    }
+    if (index > 0 && source.hasAttribute("hidden")) targetNodes[index].style.setProperty("display", "none");
+  });
+  const backdrop = svgNode("rect", { x: 0, y: 0, width, height, fill: background });
+  clone.insertBefore(backdrop, clone.firstChild);
+
+  const source = new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" });
+  const sourceUrl = URL.createObjectURL(source);
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const output = document.createElement("canvas");
+        output.width = width;
+        output.height = height;
+        const context = output.getContext("2d");
+        if (!context) throw new Error("無法建立圖像畫布");
+        context.drawImage(image, 0, 0, width, height);
+        output.toBlob(blob => {
+          URL.revokeObjectURL(sourceUrl);
+          if (blob) resolve(blob);
+          else reject(new Error("瀏覽器無法產生 PNG"));
+        }, "image/png");
+      } catch (error) {
+        URL.revokeObjectURL(sourceUrl);
+        reject(error);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(sourceUrl);
+      reject(new Error("無法讀取圖表影像"));
+    };
+    image.src = sourceUrl;
+  });
+}
+
+function chartTableText(table) {
+  return [...table.rows].map(row => [...row.cells].map(cell => cell.textContent.trim()).join("\t")).join("\n");
+}
+
+function svgNeedsDarkSurface(source) {
+  const root = source.match(/<svg\b[^>]*>/i)?.[0] ?? "";
+  if (!root || !/\bcurrentColor\b/i.test(source)) return false;
+  const style = root.match(/\bstyle\s*=\s*(["'])(.*?)\1/i)?.[2] ?? "";
+  const color = style.match(/\bcolor\s*:\s*rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
+  if (!color) return false;
+  const luminance = color.slice(1).map(value => {
+    const channel = Number(value) / 255;
+    return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+  }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  return 1.05 / (luminance + .05) < 4.5;
 }
 
 function drawChart(figure, spec) {
@@ -625,6 +787,7 @@ function drawChart(figure, spec) {
   const n = value => +value.toFixed(2);
 
   const canvas = svgNode("svg", { viewBox: `0 0 ${width} ${height}`, role: "img" });
+  canvas.classList.add("chart-plot");
   const title = meta.title || series.map(item => item.label).join("、");
   canvas.setAttribute("aria-label", [title, meta.description].filter(Boolean).join("：") || "圖表");
   canvas.append(svgNode("title", {}, title));
@@ -658,9 +821,10 @@ function drawChart(figure, spec) {
   canvas.append(grid);
 
   const marks = svgNode("g", { class: "chart-marks" });
-  const describe = (item, index, value) => `${item.label}｜${String(xs[index])}：${chartNumber(value)}${suffix}`;
+  const describe = (item, index, value) => `${item.label}｜${String(xs[index])}：${chartDataNumber(value)}${suffix}`;
   series.forEach((item, seriesIndex) => {
     const colour = `s${seriesIndex % 4}`;
+    const seriesMarks = svgNode("g", { class: `chart-series ${colour}` });
     if (kind === "bar") {
       const band = plot.w / rows.length;
       const group = band * .68;
@@ -672,15 +836,16 @@ function drawChart(figure, spec) {
         const top = py(value);
         const rect = svgNode("rect", {
           x: n(px(index) - group / 2 + seriesIndex * bar), y: n(Math.min(top, base)), width: n(bar - 2),
-          height: n(Math.max(1, Math.abs(base - top))), class: `chart-bar ${colour}`
+          height: n(Math.max(1, Math.abs(base - top))), class: "chart-bar"
         });
         rect.append(svgNode("title", {}, describe(item, index, value)));
-        marks.append(rect);
-        marks.append(svgNode("text", {
+        seriesMarks.append(rect);
+        seriesMarks.append(svgNode("text", {
           x: n(px(index) - group / 2 + seriesIndex * bar + (bar - 2) / 2), y: n(value >= 0 ? top - 5 : top + 14),
           "text-anchor": "middle", class: "chart-value"
         }, chartNumber(value) + suffix));
       });
+      marks.append(seriesMarks);
       return;
     }
     if (kind === "line") {
@@ -692,16 +857,17 @@ function drawChart(figure, spec) {
         path += `${pen ? "L" : "M"}${n(px(index))} ${n(py(value))}`;
         pen = true;
       });
-      if (path) marks.append(svgNode("path", { d: path, class: `chart-line ${colour}` }));
+      if (path) seriesMarks.append(svgNode("path", { d: path, class: "chart-line" }));
     }
     rows.forEach((row, index) => {
       const value = number(row, item.key);
       if (!Number.isFinite(value) || (kind === "line" && rows.length > 24)) return;
       const dot = chartMarkerShape(seriesIndex, px(index), py(value), kind === "scatter" ? 5 : 3.4);
-      dot.setAttribute("class", `chart-dot ${colour}`);
+      dot.setAttribute("class", "chart-dot");
       dot.append(svgNode("title", {}, describe(item, index, value)));
-      marks.append(dot);
+      seriesMarks.append(dot);
     });
+    marks.append(seriesMarks);
   });
   canvas.append(marks, labels);
 
@@ -709,7 +875,18 @@ function drawChart(figure, spec) {
   if (meta.title) caption.append(element("strong", meta.title, "chart-name"));
   if (meta.description) caption.append(element("span", meta.description, "chart-description"));
   if (caption.childNodes.length) figure.append(caption);
-  figure.append(canvas);
+  figure.dataset.mode = "chart";
+
+  const status = element("span", undefined, "chart-status");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  const viewToggle = element("button", "以表格形式查看", "chart-view-toggle");
+  viewToggle.type = "button";
+  const download = element("button", "下載為圖像", "chart-download");
+  download.type = "button";
+  const toolbar = element("div", undefined, "chart-toolbar");
+  toolbar.append(viewToggle, download, status);
+  figure.append(toolbar, canvas);
 
   const legend = element("ul", undefined, "chart-legend");
   series.forEach((item, seriesIndex) => {
@@ -722,7 +899,18 @@ function drawChart(figure, spec) {
       key.append(dot);
     }
     const entry = element("li");
-    entry.append(key, element("span", item.label));
+    const toggle = element("button", undefined, "chart-series-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-pressed", "true");
+    toggle.setAttribute("aria-label", `${item.label} 系列`);
+    toggle.append(key, element("span", item.label));
+    const marksForSeries = marks.children[seriesIndex];
+    toggle.addEventListener("click", () => {
+      const visible = toggle.getAttribute("aria-pressed") !== "true";
+      toggle.setAttribute("aria-pressed", String(visible));
+      marksForSeries.toggleAttribute("hidden", !visible);
+    });
+    entry.append(toggle);
     legend.append(entry);
   });
   figure.append(legend);
@@ -730,6 +918,9 @@ function drawChart(figure, spec) {
 
   const details = element("details", undefined, "chart-data");
   details.append(element("summary", "查看資料表"));
+  const copy = element("button", "複製資料表", "chart-copy");
+  copy.type = "button";
+  details.append(copy);
   const table = element("table");
   const head = table.createTHead().insertRow();
   for (const text of [xLabel || "x", ...series.map(item => item.label)]) head.append(element("th", text));
@@ -739,13 +930,59 @@ function drawChart(figure, spec) {
     line.insertCell().textContent = String(xs[index]);
     for (const item of series) {
       const value = number(row, item.key);
-      line.insertCell().textContent = Number.isFinite(value) ? chartNumber(value) + suffix : "—";
+      line.insertCell().textContent = Number.isFinite(value) ? chartDataNumber(value) + suffix : "—";
     }
   });
   const wrap = element("div", undefined, "table-wrap");
   wrap.append(table);
   details.append(wrap);
   figure.append(details);
+
+  const setMode = mode => {
+    const tableMode = mode === "table";
+    figure.dataset.mode = tableMode ? "table" : "chart";
+    canvas.toggleAttribute("hidden", tableMode);
+    legend.hidden = tableMode;
+    details.open = tableMode;
+    viewToggle.textContent = tableMode ? "以圖表形式查看" : "以表格形式查看";
+  };
+  viewToggle.addEventListener("click", () => setMode(figure.dataset.mode === "chart" ? "table" : "chart"));
+  download.addEventListener("click", async () => {
+    download.disabled = true;
+    status.textContent = "正在產生 PNG…";
+    try {
+      const image = await chartPngBlob(canvas, figure);
+      const url = URL.createObjectURL(image);
+      const link = element("a");
+      const safeTitle = String(meta.title || `chart-${kind}`).replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").trim().slice(0, 80) || `chart-${kind}`;
+      link.href = url;
+      link.download = `${safeTitle}.png`;
+      link.hidden = true;
+      document.body.append(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      status.textContent = "圖表 PNG 已下載。";
+    } catch (error) {
+      console.warn("無法下載圖表影像", error);
+      status.textContent = `圖表下載失敗：${error.message}`;
+    } finally {
+      download.disabled = false;
+    }
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      if (typeof navigator.clipboard?.writeText !== "function") throw new Error("此瀏覽器不支援剪貼簿");
+      await navigator.clipboard.writeText(chartTableText(table));
+      status.textContent = "圖表資料表已複製。";
+    } catch (error) {
+      console.warn("無法複製圖表資料表", error);
+      status.textContent = `資料表複製失敗：${error.message}`;
+    }
+  });
 }
 
 function markdownPresentation(raw, blocks, isBoundary) {
@@ -806,6 +1043,7 @@ function blockElement(block, display) {
       const image = element("img");
       image.alt = "教材插圖";
       image.loading = "lazy";
+      if (svgNeedsDarkSurface(block.text)) image.classList.add("diagram-dark-surface");
       image.src = URL.createObjectURL(new Blob([block.text], { type: "image/svg+xml" }));
       figureUrls.push(image.src);
       figure.append(image);
@@ -910,8 +1148,8 @@ function quiz(question, doc, key) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     const values = new FormData(form).getAll("answer").map(value => value.trim()).filter(Boolean);
-    if (values.length) doc.answers.set(key, values);
-    else fieldset.querySelector("input")?.focus();
+    updateAnswer(doc, key, values);
+    if (!values.length) fieldset.querySelector("input")?.focus();
     show(judge(question, values));
   });
   return form;
@@ -987,8 +1225,8 @@ function fillMatches(value, accepted, tolerance) {
   });
 }
 
-// 題組外觀沿用前導題卡片；整組一次提交，不記住作答，重新整理即重來。
-function quizGroup(group, headings, exercises) {
+// 題組答案留在教材作答資料，匯出 JSON 後可重新匯入。
+function quizGroup(group, doc, anchorKey, headings, exercises) {
   const kinds = new Set(group.questions.map(question => question.type));
   const label = kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
   const form = element("form", undefined, "annotation-copy is-guide lead-in quiz-group");
@@ -996,6 +1234,8 @@ function quizGroup(group, headings, exercises) {
   form.setAttribute("aria-label", label);
   form.append(element("p", label, "lead-in-label"));
   const items = group.questions.map((question, index) => {
+    const responseKey = `group:${anchorKey}:${index}`;
+    const remembered = doc.answers.get(responseKey) ?? [];
     const item = element("section", undefined, "quiz-item");
     const title = inline(element("h3"), question.title || `第 ${index + 1} 題`);
     title.id = `section-${headings.length + 1}`;
@@ -1032,6 +1272,7 @@ function quizGroup(group, headings, exercises) {
           input.type = "text";
           input.autocomplete = "off";
           input.placeholder = part.blank.hint || "填入答案";
+          input.value = remembered[inputs.length] ?? "";
           input.setAttribute("aria-label", `${label}（第 ${++blank} 格）`);
           inputs.push(input);
           row.append(input);
@@ -1041,6 +1282,7 @@ function quizGroup(group, headings, exercises) {
           const area = element("textarea");
           area.rows = 5;
           area.placeholder = part.area.hint || "在這裡寫下你的作答";
+          area.value = remembered[inputs.length] ?? "";
           area.setAttribute("aria-label", areaCount > 1 ? `${label}（第 ${++areaNumber} 小題）` : label);
           inputs.push(area);
           prompt.append(area);
@@ -1054,6 +1296,7 @@ function quizGroup(group, headings, exercises) {
       if (question.type === "essay") {
         field = element("textarea");
         field.rows = 6;
+        field.value = remembered[0] ?? "";
         field.setAttribute("aria-label", label);
         field.placeholder = question.placeholder || "在這裡寫下你的作答";
         inputs.push(field);
@@ -1067,6 +1310,7 @@ function quizGroup(group, headings, exercises) {
           input.type = question.multiple ? "checkbox" : "radio";
           input.name = `answer-${index}`;
           input.value = option.value;
+          input.checked = remembered.includes(option.value);
           row.append(input, appendMarkdown(element("div"), option.label, true));
           field.append(row);
         }
@@ -1078,11 +1322,21 @@ function quizGroup(group, headings, exercises) {
     slot.setAttribute("aria-live", "polite");
     item.append(slot);
     form.append(item);
-    return { question, field, inputs, slot };
+    return { question, field, inputs, slot, responseKey };
   }).filter(Boolean);
   if (!items.length) return form;
   const submit = element("button", "提交", "primary");
   submit.type = "submit";
+  const responseValues = ({ question, field, inputs }) => question.type === "choice"
+    ? [...field.querySelectorAll("input:checked")].map(input => input.value) : inputs.map(input => input.value);
+  const hasResponse = item => responseValues(item).some(value => value.trim());
+  const syncSubmitState = () => {
+    for (const item of items) updateAnswer(doc, item.responseKey, responseValues(item));
+    submit.disabled = !items.some(hasResponse);
+  };
+  syncSubmitState();
+  form.addEventListener("input", syncSubmitState);
+  form.addEventListener("change", syncSubmitState);
   const score = element("p", undefined, "quiz-score");
   score.setAttribute("role", "status");
   const actions = element("div", undefined, "quiz-actions");
@@ -1090,6 +1344,7 @@ function quizGroup(group, headings, exercises) {
   form.append(actions);
   form.addEventListener("submit", event => {
     event.preventDefault();
+    syncSubmitState();
     let graded = 0, correct = 0, gradable = 0;
     for (const { question, field, inputs, slot } of items) {
       let panel;
@@ -1175,6 +1430,77 @@ function widgetLeftover(source) {
   return "";
 }
 
+function indexAnnotationAnchors(messages) {
+  const byKey = new Map();
+  const paragraphCounts = new Map();
+  const fingerprintTexts = new Map();
+  for (const { message, blocks } of messages) {
+    const messageId = String(message.id ?? message.role);
+    const blockCounts = new Map();
+    const messageTexts = fingerprintTexts.get(messageId) ?? new Map();
+    for (const block of blocks) {
+      const print = fingerprint(block.text);
+      const texts = messageTexts.get(print) ?? new Set();
+      texts.add(block.text);
+      messageTexts.set(print, texts);
+      const occurrence = (blockCounts.get(print) ?? 0) + 1;
+      blockCounts.set(print, occurrence);
+      const key = `${messageId}:${print}:${occurrence}`;
+      const entries = byKey.get(key) ?? [];
+      entries.push({ role: message.role, kind: block.kind, text: block.text });
+      byKey.set(key, entries);
+      if (block.kind === "paragraph") {
+        const identity = JSON.stringify([message.role, block.text]);
+        paragraphCounts.set(identity, (paragraphCounts.get(identity) ?? 0) + 1);
+      }
+    }
+    fingerprintTexts.set(messageId, messageTexts);
+  }
+  const uniqueParagraphs = new Set([...paragraphCounts].filter(([, count]) => count === 1).map(([identity]) => identity));
+  return { byKey, uniqueParagraphs, fingerprintTexts };
+}
+
+function annotationForBlock(doc, key, role, block) {
+  const current = doc.annotations.get(key);
+  const alias = doc.annotationAliases?.get(key);
+  if (block.kind !== "paragraph" || !alias || alias.role !== role || alias.text !== block.text) return current;
+  const from = parseAnnotationAnchor(alias.from);
+  const to = parseAnnotationAnchor(key);
+  const print = fingerprint(block.text);
+  if (from?.occurrence !== 1 || to?.occurrence !== 1 || from.fingerprint !== print || to.fingerprint !== print) {
+    return current;
+  }
+  const index = doc.annotationAnchorIndex;
+  const target = index?.byKey.get(key);
+  const identity = JSON.stringify([role, block.text]);
+  const collidingTexts = index?.fingerprintTexts.get(to.messageId)?.get(print);
+  if (!target || target.length !== 1 || target[0].role !== role || target[0].kind !== "paragraph" ||
+      target[0].text !== block.text || !index.uniqueParagraphs.has(identity) || index.byKey.has(alias.from) ||
+      collidingTexts?.size !== 1 || !collidingTexts.has(block.text)) return current;
+
+  if (doc.annotationAliasConflicts.has(alias.from)) return current;
+  if (current) {
+    if (doc.annotations.has(alias.from)) {
+      doc.annotationAliasConflicts.add(alias.from);
+      doc.savedAnnotationAliasConflicts.add(alias.from);
+    }
+    return current;
+  }
+  if (!doc.annotations.has(alias.from) || doc.savedAnnotations.has(key)) return undefined;
+
+  const annotation = doc.annotations.get(alias.from);
+  doc.annotations.set(key, annotation);
+  doc.annotations.delete(alias.from);
+  if (doc.savedAnnotations.has(alias.from)) {
+    const saved = doc.savedAnnotations.get(alias.from);
+    doc.savedAnnotations.delete(alias.from);
+    if (!doc.savedAnnotations.has(key)) doc.savedAnnotations.set(key, saved);
+  }
+  updateDirty(doc);
+  updateDraftCount();
+  return annotation;
+}
+
 function renderMessage(message, doc, parent, pending, headings, exercises, blocks, explicitSlots) {
   const blockCounts = new Map();
   const chapterGaps = message.role === "assistant"
@@ -1203,7 +1529,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     if (legacyWidget) {
       const node = globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters);
       node.dataset.anchor = key;
-      const row = annotatableBlock(node, block, key, doc.annotations.get(key));
+      const row = annotatableBlock(node, block, key, annotationForBlock(doc, key, message.role, block));
       const leadIn = doc.leadIns.get(key);
       if (leadIn && row !== node) renderLeadIn(row, leadIn);
       parent.append(row);
@@ -1233,7 +1559,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     if (reconstructed) {
       const node = globalThis.LessonVisualization.renderReconstructed(reconstructed);
       node.dataset.anchor = key;
-      const row = annotatableBlock(node, block, key, doc.annotations.get(key));
+      const row = annotatableBlock(node, block, key, annotationForBlock(doc, key, message.role, block));
       const leadIn = doc.leadIns.get(key);
       if (leadIn && row !== node) renderLeadIn(row, leadIn);
       parent.append(row);
@@ -1259,7 +1585,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       ? doc.quizGroups.find(item => item.start === block.text.trim()) : undefined;
     if (group) {
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
-      parent.append(quizGroup(group, headings, exercises));
+      parent.append(quizGroup(group, doc, key, headings, exercises));
       let next = index + 1;
       const stop = group.count ? Math.min(blocks.length, index + group.count) : blocks.length;
       while (next < stop && (group.count || blocks[next].kind !== "rule") &&
@@ -1304,13 +1630,14 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       if (!node.id) node.id = "exercise-text-" + (exercises.length + 1);
       exercises.push({ id: node.id, text: isAssistantHeading && !display?.continuation ? node.textContent : title.split("\n")[0].slice(0, 88) });
     }
-    if (display?.continuation && !doc.annotations.has(key) && !doc.leadIns.has(key)) {
+    const annotation = block.kind === "rule" || node.hidden ? undefined : annotationForBlock(doc, key, message.role, block);
+    if (display?.continuation && !annotation && !doc.leadIns.has(key)) {
       node.className = "reading-anchor";
       node.setAttribute("aria-hidden", "true");
       parent.append(node);
       continue;
     }
-    const row = block.kind === "rule" || node.hidden ? node : annotatableBlock(node, block, key, doc.annotations.get(key));
+    const row = block.kind === "rule" || node.hidden ? node : annotatableBlock(node, block, key, annotation);
     const leadIn = doc.leadIns.get(key);
     if (leadIn && row !== node) renderLeadIn(row, leadIn);
     parent.append(row);
@@ -1432,6 +1759,7 @@ function render() {
   const exercises = [];
   const pending = doc.questions.map((question, index) => ({ question, index }));
   const messages = doc.messages.map(message => ({ message, blocks: markdownBlocks(message.text) }));
+  doc.annotationAnchorIndex = indexAnnotationAnchors(messages);
   const explicitSlots = new Set(messages.filter(({ message }) => message.role === "assistant")
     .flatMap(({ blocks }) => blocks.filter(block => block.kind === "code" && block.language === "lesson-quiz" &&
       /^\d+$/.test(block.text)).map(block => Number(block.text))));
@@ -1595,20 +1923,46 @@ function updateDraftCount() {
   $("draft-count").textContent = pending ? `未匯出 ${pending} 篇` : "";
 }
 
-function updateAnnotation(doc, key, entry) {
-  entry.side = entry.side === "left" ? "left" : "right";
-  if (entry.note || entry.guide) doc.annotations.set(key, entry);
-  else doc.annotations.delete(key);
-  doc.dirty = doc.annotations.size !== doc.savedAnnotations.size ||
+function updateDirty(doc) {
+  const annotationsChanged = doc.annotations.size !== doc.savedAnnotations.size ||
     [...doc.annotations].some(([id, annotation]) => {
       const previous = doc.savedAnnotations.get(id);
       return annotation.note !== previous?.note || annotation.guide !== previous?.guide ||
         annotation.side !== previous?.side;
     });
+  const answersChanged = doc.answers.size !== doc.savedAnswers.size ||
+    [...doc.answers].some(([id, values]) => {
+      const previous = doc.savedAnswers.get(id);
+      return !previous || values.length !== previous.length || values.some((value, index) => value !== previous[index]);
+    });
+  const aliasConflictsChanged = doc.annotationAliasConflicts.size !== doc.savedAnnotationAliasConflicts.size ||
+    [...doc.annotationAliasConflicts].some(key => !doc.savedAnnotationAliasConflicts.has(key));
+  doc.dirty = annotationsChanged || aliasConflictsChanged || answersChanged;
+}
+
+function updateAnswer(doc, key, values) {
+  const response = values.map(value => String(value));
+  const hasResponse = response.some(value => value.trim());
+  const previous = doc.answers.get(key);
+  const unchanged = previous && response.length === previous.length &&
+    response.every((value, index) => value === previous[index]);
+  const changed = hasResponse ? !unchanged : doc.answers.delete(key);
+  if (hasResponse && changed) doc.answers.set(key, response);
+  if (changed) {
+    updateDirty(doc);
+    updateDraftCount();
+  }
+}
+
+function updateAnnotation(doc, key, entry) {
+  entry.side = entry.side === "left" ? "left" : "right";
+  if (entry.note || entry.guide) doc.annotations.set(key, entry);
+  else doc.annotations.delete(key);
+  updateDirty(doc);
 }
 
 function closeLesson(doc) {
-  if (doc.dirty && !window.confirm("這篇有尚未匯出的註解。確定關閉？")) return;
+  if (doc.dirty && !window.confirm("這篇有尚未匯出的註解或作答。確定關閉？")) return;
   if (requestedLesson?.id === doc.id) requestedLesson = undefined;
   library.delete(doc.id);
   if (doc.id === activeId) {
@@ -1628,13 +1982,15 @@ function loadSample() {
   if (addLesson(doc)) select(doc.id);
 }
 
-function normalizeCatalogLesson(record) {
+function normalizeCatalogLesson(record, storage) {
   const doc = normalize(record, "未命名教材");
   doc.catalog = true;
-  const draft = readCatalogAnnotations(doc.id);
+  const draft = readCatalogAnnotations(doc.id, storage);
   if (draft) {
-    doc.annotations = new Map(draft);
-    doc.savedAnnotations = new Map(draft);
+    doc.annotations = new Map(draft.annotations);
+    doc.savedAnnotations = new Map(draft.annotations);
+    doc.annotationAliasConflicts = normalizeAnnotationAliasConflicts(draft.annotationAliasConflicts);
+    doc.savedAnnotationAliasConflicts = new Set(doc.annotationAliasConflicts);
   }
   return doc;
 }
@@ -1680,14 +2036,38 @@ function catalogAnnotationKey(id) {
   return `lesson-desk-catalog-annotations:${id}`;
 }
 
-function readCatalogAnnotations(id) {
+function readCatalogAnnotations(id, storage) {
   try {
-    const raw = window.localStorage.getItem(catalogAnnotationKey(id));
+    const raw = (storage ?? window.localStorage).getItem(catalogAnnotationKey(id));
     if (!raw) return;
     const entries = JSON.parse(raw);
-    if (Array.isArray(entries)) return entries;
+    if (Array.isArray(entries)) return { annotations: entries, annotationAliasConflicts: [] };
+    if (entries && typeof entries === "object" && Array.isArray(entries.annotations)) {
+      const annotationAliasConflicts = entries.annotationAliasConflicts ?? [];
+      if (!Array.isArray(annotationAliasConflicts)) {
+        console.warn("忽略格式不正確的本機註記錨點衝突記錄");
+        return { annotations: entries.annotations, annotationAliasConflicts: [] };
+      }
+      return { annotations: entries.annotations, annotationAliasConflicts };
+    }
   } catch (error) {
     console.warn("無法讀取本機課程註解", error.name);
+  }
+}
+
+function saveCatalogAnnotations(doc, storage) {
+  try {
+    (storage ?? window.localStorage).setItem(catalogAnnotationKey(doc.id), JSON.stringify({
+      annotations: [...doc.annotations],
+      annotationAliasConflicts: [...doc.annotationAliasConflicts]
+    }));
+    doc.savedAnnotations = new Map(doc.annotations);
+    doc.savedAnnotationAliasConflicts = new Set(doc.annotationAliasConflicts);
+    updateDirty(doc);
+    return true;
+  } catch (error) {
+    console.warn("無法保存本機課程註解", error.name);
+    return false;
   }
 }
 
@@ -1788,40 +2168,43 @@ $("annotation-form").addEventListener("submit", event => {
   updateAnnotation(doc, view.key, { note, guide, side });
   let persisted = true;
   if (doc.catalog) {
-    try {
-      window.localStorage.setItem(catalogAnnotationKey(doc.id), JSON.stringify([...doc.annotations]));
-      doc.savedAnnotations = new Map(doc.annotations);
-      doc.dirty = false;
-    } catch (error) {
-      persisted = false;
-      console.warn("無法保存本機課程註解", error.name);
-    }
+    persisted = saveCatalogAnnotations(doc);
   }
   renderAnnotation(view, doc.annotations.get(view.key));
   renderLibrary();
   annotationBlock.origin = view.trigger;
   $("annotation").close();
   window.scrollBy(0, view.content.getBoundingClientRect().top - top);
-  $("status").textContent = !persisted ? "瀏覽器無法保存註解，請匯出含註解的 JSON。"
+  $("status").textContent = !persisted ? "瀏覽器無法保存註解，請匯出含註解與作答的 JSON。"
     : note || guide ? "已儲存段落註解。" : "已移除段落註解。";
 });
-$("save").addEventListener("click", () => {
-  const doc = library.get(activeId);
+function lessonExportData(doc) {
   const data = {
     conversationId: doc.id, title: doc.title, project: doc.project, projectId: doc.projectId,
     subject: doc.subject, sourceUrl: doc.sourceUrl,
     messages: doc.messages, questions: doc.questions, annotations: Object.fromEntries(doc.annotations)
   };
+  if (doc.annotationAliases.size) data.annotationAliases = [...doc.annotationAliases.values()];
+  if (doc.annotationAliasConflicts.size) data.annotationAliasConflicts = [...doc.annotationAliasConflicts];
   if (doc.leadIns.size) data.leadIns = Object.fromEntries(doc.leadIns);
   if (doc.quizGroups.length) data.quizGroups = doc.quizGroups;
+  if (doc.answers.size) data.responses = Object.fromEntries(doc.answers);
+  return data;
+}
+
+$("save").addEventListener("click", () => {
+  const doc = library.get(activeId);
+  const data = lessonExportData(doc);
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   const link = element("a");
   link.href = url;
-  link.download = `${doc.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 90)}-含註解.json`;
+  link.download = doc.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 90) + "-含註解與作答.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   doc.savedAnnotations = new Map(doc.annotations);
-  doc.dirty = false;
+  doc.savedAnnotationAliasConflicts = new Set(doc.annotationAliasConflicts);
+  doc.savedAnswers = new Map(doc.answers);
+  updateDirty(doc);
   renderLibrary();
   $("status").textContent = "已送出 JSON 下載。";
 });

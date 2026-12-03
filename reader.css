@@ -21,6 +21,7 @@
   --grid: #aac5fa27;
   --trajectory: #b4d4ff65;
   --shade: #13294766;
+  --diagram-dark-surface: #101a27;
   --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   --serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
   --mono: "Cascadia Mono", Consolas, monospace;
@@ -127,7 +128,8 @@ code { font-family: var(--mono); font-size: .94em }
 .math-lines > mtr > mtd { padding: .17em .13em; vertical-align: baseline }
 figure { margin: 1rem 0; text-align: center }
 figure img { display: block; margin: auto; width: min(100%, 480px); height: auto }
-:root[data-theme="dark"] figure img { padding: .45rem; border-radius: .45rem; background: var(--diagram-paper) }
+:root[data-theme="dark"] figure img:not(.diagram-dark-surface) { padding: .45rem; border-radius: .45rem; background: var(--diagram-paper) }
+figure img.diagram-dark-surface { padding: .45rem; border-radius: .45rem; background: var(--diagram-dark-surface) }
 /* 圖表（reader.js drawChart）：色彩取自變數，並以形狀區分系列，不只靠顏色 */
 :root { --chart-0: #2449a5; --chart-1: #c2570c; --chart-2: #0b7a64; --chart-3: #8b3fae }
 :root[data-theme="dark"] { --chart-0: #8fb0ff; --chart-1: #ffa56b; --chart-2: #5fd9bb; --chart-3: #d9a6ff }
@@ -149,10 +151,19 @@ figure.chart { margin: 1.1rem 0; padding: .7rem .8rem .5rem; border: 1px solid v
 .chart .chart-bar { fill: var(--c) }
 .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem 1.1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .92rem }
 .chart-legend li { display: inline-flex; align-items: center; gap: .35rem }
+.chart-legend button { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: .3rem .45rem; border-color: transparent; background: transparent }
+.chart-legend button[aria-pressed="false"] { opacity: .55 }
+.chart-legend button:focus-visible, .chart-toolbar button:focus-visible, .chart-copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
 .chart-key { flex: none; overflow: visible }
+.chart-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem; margin-block: .2rem .45rem }
+.chart-toolbar button, .chart-copy { min-height: 2.75rem; padding: .35rem .65rem; font-size: .9rem }
+.chart-status { color: var(--muted); font-size: .84rem }
+.chart-status:empty { display: none }
+.chart .chart-plot[hidden], .chart .chart-legend[hidden], .chart .chart-series[hidden] { display: none }
 .widget-lost { margin: .4rem 0 1rem; padding: .35rem .7rem; border-left: 3px solid var(--line); color: var(--muted); font-size: .9rem }
 .chart-data { margin: .5rem 0 0; font-size: .9rem; text-align: left }
 .chart-data summary { color: var(--accent); width: max-content }
+.chart-copy { margin-block: .5rem }
 details { margin: .6rem 0 }
 summary { cursor: pointer }
 .user-turn, .annotation-copy, .quiz { border: 1px solid var(--line); border-radius: 9px; padding: .65rem .9rem; margin: .95rem 0 }

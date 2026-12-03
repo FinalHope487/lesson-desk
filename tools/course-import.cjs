@@ -150,7 +150,7 @@ function verifyEvidence(dir, gate, evidence, state) {
   const built = JSON.parse(JSON.parse(serialized[1]));
   const candidate = jsonFile(path.join(dir, 'candidate.json'));
   requireCondition(built.conversationId === candidate.conversationId &&
-    ['messages', 'quizGroups', 'questions', 'restoredAssets'].every(key =>
+    ['messages', 'quizGroups', 'questions', 'restoredAssets', 'annotationAliases'].every(key =>
       JSON.stringify(built[key]) === JSON.stringify(candidate[key])), '建置教材與候選正文或資產資料不符');
   if (gate === 'browser') {
     requireCondition(evidence.artifactHash === state.artifactHash && Array.isArray(evidence.pending) &&
