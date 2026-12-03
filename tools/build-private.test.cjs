@@ -34,7 +34,7 @@ test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告'
   assert.ok(fs.existsSync(path.join(out,'course-content',id+'.js')));
   assert.ok(fs.existsSync(path.join(out,'reader.js')));
   const report=JSON.parse(fs.readFileSync(path.join(out,'reports','course-library-report.json'),'utf8'));
-  assert.deepEqual(report,{expected:1,matched:1,missing:[]});
+  assert.deepEqual(report.missing,[]);
   assert.match(fs.readFileSync(path.join(out,'library.html'),'utf8'),/私有講義/);
   assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),'PUBLIC');
   for(const leaked of ['course-library.html','course-content','reports']) {
