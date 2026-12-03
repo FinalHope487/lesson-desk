@@ -21,7 +21,7 @@
 
 ## 下一步
 
-- 高三選修數學甲 I：目前目標為依整批階段完成第 1～6 單元。批次 rev33 有 2 篇 `verified`、4 篇 `waiting`。第 2 單元以 `unit2-browser-20261203` 完成隔離驗收，`course-import` 已登記 `browser`。桌面／窄版、4 題選擇回饋及 6 題申論、10 題匯出後重匯等 28 項 UI 檢查全通過，105 篇隔離全站稽核無問題。較早的第 2 單元 `unit2-markdown-20261203` 已刪除，相同原頁來源保存在新版。第 2 單元尚未納入正式網站，第 3 單元未在本輪操作。第 1 單元舊版已私有封存，本機目錄仍是舊版講義；最新隔離重匯嘗試 `unit1-widgets-pending-20261203` 建置為 104/104，`course-import` 階段停在 `build`。355 筆映射資料已通過唯一性與 fingerprint 一致性檢查；實際瀏覽器以 1 筆真實註記完成 23 項遷移、編輯、匯出、重匯與刪除檢查，Reader 桌面／窄版、圖表控制、作答保存與匯出重匯通過 29/29 項 UI 檢查，實際 PNG 解碼像素驗證涵蓋明暗主題、隱藏系列與表格模式。8 個 `source-evidence-required` 互動卡片尚無來源行為證據，依本輪範圍只記錄；9 題答案仍刻意留白。候選未納入正式網站；對帳見 `.course-batch/reimport-unit1/source-reconciliation.md`。數學歸納法的課程手冊學習目標待後續單元核對是否涵蓋。
+- 高三選修數學甲 I：依整批階段完成第 1～6 單元。批次目前 rev40：第 1、2 單元為 `verified`，第 3～6 單元為 `complete`，尚待 stage、逐篇畫面驗收、verify 與 finish。第 3～6 單元的私有候選已建置並匯入，`course-import` 均停在 `build`；私有目錄目前 5 篇（第 2～6 單元），expected=matched=5、missing=0。這四篇來源擷取含共 129 個圖片／SVG／canvas 資產及 131 個互動控制，候選尚未還原這些資產與互動。第 1 單元新版重匯 `unit1-widgets-pending-20261203` 也停在 `build`，8 個必要互動卡尚無來源行為證據；舊版的 `verified` 不代表新版已驗收。下一步須補齊或核實必要資產與互動，再以允許的瀏覽器入口完成桌面／窄版、互動、保存作答與重匯驗收；目前 CUA 的 URL 政策拒絕 `file://`，並禁止以替代瀏覽器途徑繞過，因此候選不能登記 `browser`、批次不能 verify／finish。第 2 單元既有隔離驗收證據見 `unit2-browser-20261203`；第 1 單元新版對帳見 `.course-batch/reimport-unit1/source-reconciliation.md`。數學歸納法的課程手冊學習目標待後續單元核對是否涵蓋。
 - 推送受阻：`4bd1831`、`3789e7d` 與其他先前 commits 未經獨立審查；第一單元本輪程式差異由 ChatGPT 第 3 輪獨立複審通過。工作樹仍有非本任務的 `README.md`、`ROADMAP.md` 未提交修改，推送前須先清理或由 user 決定處理。
 
 ## 停損訊號
