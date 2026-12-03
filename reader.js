@@ -262,22 +262,34 @@ function normalizeQuizGroups(raw) {
         });
         return { type: "fill", title: text(question.title), prompt: text(question.prompt), options: [], multiple: false,
           answers, parts, explanation: text(question.explanation), guidance: text(question.guidance), hint: text(question.hint),
+          trackCompletion: question.trackCompletion === true,
           tolerance: Number.isFinite(question.tolerance) && question.tolerance > 0 ? question.tolerance : 0,
           reference: "", placeholder: "" };
       }
       if (!text(question.prompt) && !parts.length) return null;
+      const rawAnswers = (Array.isArray(question.answers) ? question.answers : []).map(text).filter(Boolean);
       const options = question.type === "choice" && Array.isArray(question.options)
         ? question.options.filter(option => option && text(option.label) && text(option.value))
-          .map(option => ({ value: text(option.value), label: text(option.label) })) : [];
+          .map(option => {
+            let value = text(option.value);
+            if (value === "on") {
+              const letter = text(option.label).match(/^\s*([A-E])[.．、)）]\s*/)?.[1];
+              if (letter) {
+                const answer = rawAnswers.find(candidate => candidate.toLowerCase() === letter.toLowerCase());
+                value = answer ?? letter;
+              }
+            }
+            return { value, label: text(option.label) };
+          }) : [];
       if (question.type === "choice" && !options.length) return null;
       if (question.type === "essay" && !text(question.prompt) && !parts.some(part => part.text)) return null;
       if (question.type === "reveal" && (!text(question.prompt) || !text(question.reference))) return null;
-      const answers = (Array.isArray(question.answers) ? question.answers : [])
-        .map(text).filter(answer => options.some(option => option.value === answer));
+      const answers = rawAnswers.filter(answer => options.some(option => option.value === answer));
       return {
         type: question.type, title: text(question.title), prompt: text(question.prompt), options,
         multiple: question.multiple === true, answers, parts, explanation: text(question.explanation),
-        guidance: text(question.guidance), hint: text(question.hint), reference: text(question.reference), placeholder: text(question.placeholder)
+        guidance: text(question.guidance), hint: text(question.hint), reference: text(question.reference), placeholder: text(question.placeholder),
+        trackCompletion: question.trackCompletion === true
       };
     }).filter(Boolean);
     // start：被取代範圍的第一個區塊文字；until（選填）：不被取代的第一個區塊開頭，用於沒有分隔線的題組；
@@ -537,6 +549,7 @@ function markdownBlocks(raw) {
   const lines = raw.replace(/\r\n?/g, "\n").split("\n");
   const blocks = [];
   const special = /^(?:#{1,6}\s|```|~~~|\\\[|\$\$|(?:[-*+]|\d+[.)])\s|>\s?|\|)/;
+  const sectionBoundary = /^(?:[一二三四五六七八九十百]+、|第[一二三四五六七八九十]+部分[｜|：:]|本章(?:最後|最重要|公式|完成)|完成本章)/;
   for (let index = 0; index < lines.length;) {
     const startLine = index;
     const firstBlock = blocks.length;
@@ -592,6 +605,7 @@ function markdownBlocks(raw) {
     } else {
       let text = line;
       while (lines[index]?.trim() && !special.test(lines[index].trimStart()) &&
+        !sectionBoundary.test(lines[index].trimStart()) &&
         !lines[index].trimStart().startsWith(chartMarker) &&
         !/^([-*_])(?:\s*\1){2,}$/.test(lines[index].trim())) text += "\n" + lines[index++];
       blocks.push({ kind: "paragraph", text });
@@ -602,6 +616,35 @@ function markdownBlocks(raw) {
     }
   }
   return blocks;
+}
+
+function startsQuizGroupUntil(block, until) {
+  const text = typeof block?.text === "string" ? block.text.trim() : "";
+  const target = typeof until === "string" ? until.trim() : "";
+  if (!text || !target) return false;
+  const unnumberedTarget = target.replace(/^\d+[.)]\s*/, "");
+  return text.startsWith(target) || unnumberedTarget !== target && text.startsWith(unnumberedTarget);
+}
+
+function quizGroupStopIndex(blocks, start, group) {
+  if (group.count) return Math.min(blocks.length, start + group.count);
+  const boundary = blocks.findIndex((block, index) => index > start && group.until &&
+    startsQuizGroupUntil(block, group.until));
+  if (group.questions.length === 1) {
+    const submit = blocks.findIndex((block, index) => index > start &&
+      /(?:提交(?:多選)?答案|確認答案|檢查答案|查看答案並解析)/.test(block.text ?? ""));
+    if (submit > start && (boundary < 0 || submit < boundary)) return submit + 1;
+  }
+  return boundary < 0 ? blocks.length : boundary;
+}
+
+function ensureEssayAnswerArea(question) {
+  if (question.type !== "essay") return question.parts;
+  const parts = question.parts.some(part => part.text)
+    ? question.parts
+    : [...(question.prompt ? [{ text: question.prompt }] : []), ...question.parts];
+  if (parts.some(part => part.area)) return parts;
+  return [...parts, { area: { hint: question.placeholder || "在這裡寫下你的作答" } }];
 }
 
 function tableCells(row) {
@@ -1003,6 +1046,11 @@ function appendMarkdown(parent, raw, fragment = false) {
   return parent;
 }
 
+function svgImageSource(source) {
+  return source.replace(/^(\s*<svg\b[^>]*)(>)/i, (tag, opening, close) =>
+    /\bxmlns\s*=/.test(opening) ? tag : `${opening} xmlns="http://www.w3.org/2000/svg"${close}`);
+}
+
 function blockElement(block, display) {
   if (display?.source && !(block.kind === "rule" && /^[-*_\s]+$/.test(display.source))) {
     const container = element("div");
@@ -1044,7 +1092,7 @@ function blockElement(block, display) {
       image.alt = "教材插圖";
       image.loading = "lazy";
       if (svgNeedsDarkSurface(block.text)) image.classList.add("diagram-dark-surface");
-      image.src = URL.createObjectURL(new Blob([block.text], { type: "image/svg+xml" }));
+      image.src = URL.createObjectURL(new Blob([svgImageSource(block.text)], { type: "image/svg+xml" }));
       figureUrls.push(image.src);
       figure.append(image);
       return figure;
@@ -1259,12 +1307,13 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
       form.append(item);
       return null;
     }
-    if (question.parts.length) {
+    const parts = ensureEssayAnswerArea(question);
+    if (parts.length) {
       // 文字、填空格與作答區依原順序穿插
       let blank = 0;
       let areaNumber = 0;
-      const areaCount = question.parts.filter(part => part.area).length;
-      for (const part of question.parts) {
+      const areaCount = parts.filter(part => part.area).length;
+      for (const part of parts) {
         if (part.text) appendMarkdown(prompt, part.text);
         else if (part.blank) {
           const row = element("p", undefined, "quiz-blank");
@@ -1318,6 +1367,23 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
       }
     }
     if (hint) item.append(hint);
+    if (question.type === "essay" && question.trackCompletion) {
+      const completionKey = `${responseKey}:completed`;
+      const completion = element("label", undefined, "option quiz-completion");
+      const checkbox = element("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = (doc.answers.get(completionKey) ?? []).includes("done");
+      checkbox.setAttribute("aria-label", `${title.textContent} 已完成`);
+      checkbox.addEventListener("change", () => updateAnswer(doc, completionKey, checkbox.checked ? ["done"] : []));
+      completion.append(checkbox, element("span", "已完成"));
+      item.append(completion);
+    }
+    if (question.type === "essay" && question.guidance) {
+      const guided = element("details", undefined, "annotation-copy quiz-hint quiz-guidance");
+      guided.append(element("summary", "開始這題的引導式解題"),
+        appendMarkdown(element("div", undefined, "quiz-prompt"), question.guidance));
+      item.append(guided);
+    }
     const slot = element("div", undefined, "quiz-slot");
     slot.setAttribute("aria-live", "polite");
     item.append(slot);
@@ -1587,11 +1653,11 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
       parent.append(quizGroup(group, doc, key, headings, exercises));
       let next = index + 1;
-      const stop = group.count ? Math.min(blocks.length, index + group.count) : blocks.length;
+      const stop = quizGroupStopIndex(blocks, index, group);
       while (next < stop && (group.count || blocks[next].kind !== "rule") &&
           !(blocks[next].kind === "heading" && /(?:章末|本章).*(?:習題|練習|測驗|題組)/.test(blocks[next].text)) &&
           !(blocks[next].kind === "heading" && blocks[next].level < block.level) &&
-          !(group.until && blocks[next].text.trim().startsWith(group.until))) {
+          !(group.until && startsQuizGroupUntil(blocks[next], group.until))) {
         const skipped = fingerprint(blocks[next].text);
         blockCounts.set(skipped, (blockCounts.get(skipped) ?? 0) + 1);
         next++;

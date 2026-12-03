@@ -1,0 +1,40 @@
+{
+  "edition": "pages",
+  "checks": {
+    "catalog": 109,
+    "lessons": 1,
+    "chartsExpected": 0,
+    "rasterExpected": 0,
+    "svgExpected": 13,
+    "svgRendered": 13,
+    "lightForegroundSvgsExpected": 13,
+    "lightForegroundSvgsStyled": 13,
+    "unresolvedImageGroups": 0,
+    "visibleImageGroupMarkers": 0,
+    "groupSubmitDisabledWhenUnanswered": 5,
+    "groupQuestions": 10,
+    "groupSubmissions": 10,
+    "leadInQuestions": 0,
+    "leadInAnswers": 0,
+    "tables": 10,
+    "formulas": 338,
+    "staticExerciseLinks": 1
+  },
+  "issues": [],
+  "version": "fe61fe285e8944d122ba6308c60d6330b3c61265ac30c09eb77cd9f342808666",
+  "chapters": [
+    {
+      "id": "6b10ccba-0370-83ee-9f49-e3135aeecd4f",
+      "message": "394d1ead-568f-4597-8a73-6cbc11693539",
+      "line": 1184,
+      "anchor": "section-38",
+      "expected": 1,
+      "sourceNumbered": 1,
+      "progress": 0,
+      "structured": 6,
+      "rendered": 6,
+      "staticNumbered": 1,
+      "verified": 0
+    }
+  ]
+}

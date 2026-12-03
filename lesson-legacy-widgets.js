@@ -35,18 +35,199 @@
     { lessonId: "6afd74ed-dfc4-83ee-a861-4445ff890da3", messageId: "90856fba-88da-4e4b-8be8-de8637fb0257", title: "分子式與實驗式", type: "empirical", marker: "Compares a discrete molecule's actual atom counts", controls: [s("example", "分子範例", "glucose", [["glucose", "葡萄糖 C₆H₁₂O₆"], ["water", "水 H₂O"], ["carbon-dioxide", "二氧化碳 CO₂"], ["benzene", "苯 C₆H₆"]])] },
     { lessonId: "6afd79be-45d4-83ee-bcda-066079974065", messageId: "0f16d869-dbcb-46d1-a19d-66bcb8787b57", title: "食鹽或蔗糖的粒子溶解", type: "dissolution", marker: "Shows a salt or sugar crystal dissolving in water across three particle-level stages.", controls: [s("solute", "溶質", "salt", [["salt", "食鹽"], ["sugar", "蔗糖"]]), n("stage", "溶解過程", 0, 2, 1, 0)] },
     { lessonId: "6afd79be-45d4-83ee-bcda-066079974065", messageId: "0f16d869-dbcb-46d1-a19d-66bcb8787b57", title: "PM2.5 與 PM10 粒徑", type: "particulate", marker: "Compares the inclusive PM2.5 and PM10 particle-diameter cutoffs", controls: [n("diameter", "代表粒徑", 0.1, 100, 0.1, 2.5, "μm")] },
+    { lessonId: "6b10cdce-2d38-83ec-a4c0-549b4327b19e", messageId: "d6fda736-fb97-407f-98d1-56081dc5bc4b", title: "割線與切線", type: "secantTangent", marker: "割線與切線的斜率互動示意（依講義公式重建）", controls: [n("h", "水平距離 h", 0.1, 1.3, 0.1, 1)] },
+    { lessonId: "6b10ce4f-6584-83e8-bea5-10ec29812ee9", messageId: "44fed0d3-8bf8-4be9-a6b0-cb61f752d10b", title: "牛頓法近似方程式根", type: "newtonMethod", marker: "牛頓法迭代互動示意（依講義公式重建）", controls: [nInput("x0", "初值 x₀", 1.5), n("iterations", "迭代次數", 1, 8, 1, 5)] },
+    { lessonId: "6b10ce4f-6584-83e8-bea5-10ec29812ee9", messageId: "44fed0d3-8bf8-4be9-a6b0-cb61f752d10b", title: "固定周長矩形的最大面積", type: "rectangleOptimization", marker: "固定周長矩形面積互動示意（依講義公式重建）", controls: [n("length", "長度 L", 1, 19, 0.5, 10, "cm")] },
+    { lessonId: "6b10cf0e-09f4-83ec-93de-2e8346059324", messageId: "aa401177-bab4-4ecc-b7fc-ab999d5fc6a3", title: "右端點黎曼和", type: "riemannRight", marker: "右端點黎曼和互動示意（依來源公式重建）", controls: [n("n", "矩形數量 n", 2, 24, 1, 4)] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "數列的變化趨勢", type: "sequenceTrend", blockKind: "heading", marker: "互動觀察：數列的變化趨勢", controls: [s("series", "數列", "inverse", [["inverse", "aₙ = 1/n"], ["alternating", "aₙ = (−1)ⁿ/n"], ["oscillate", "aₙ = (−1)ⁿ"], ["approach", "aₙ = n/(n+1)"]]), n("terms", "顯示項數 n", 4, 100, 4, 20)] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "低次項對分式極限的影響", type: "lowOrderTerms", blockKind: "heading", marker: "觀察低次項如何逐漸失去影響", controls: [n("n", "項次 n", 2, 1000, 1, 10)] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "公比如何影響極限", type: "geometricRatio", blockKind: "heading", marker: "互動觀察：公比如何影響極限", controls: [n("ratio", "公比 r", -1.5, 1.5, 0.1, 0.5), s("preset", "常用公比", "0.5", [["custom", "自訂滑桿值"], ["-1.2", "−1.2"], ["-1", "−1"], ["-0.5", "−0.5"], ["0.5", "0.5"], ["1", "1"], ["1.2", "1.2"]]) ] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "夾擠定理的幾何意義", type: "squeezeSequence", blockKind: "heading", marker: "夾擠定理的幾何意義", controls: [n("terms", "顯示項數 n", 5, 60, 1, 20)] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "圓周率的內接與外切估計", type: "piPolygon", blockKind: "heading", marker: "互動觀察：圓周率的內接與外切估計", controls: [s("sides", "正多邊形邊數", "6", [["6", "6 邊"], ["12", "12 邊"], ["24", "24 邊"], ["48", "48 邊"], ["96", "96 邊"]])] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "無窮等比級數部分和", type: "partialGeometricSum", blockKind: "heading", marker: "無窮多項如何相加成有限值？", controls: [n("terms", "已加入的項數", 1, 12, 1, 4)] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "計息頻率與連續複利", type: "compoundInterest", blockKind: "heading", marker: "計息頻率與連續複利", controls: [n("rate", "名目年利率", 1, 100, 1, 10, "%"), s("frequency", "一年計息次數", "12", [["1", "1 次"], ["2", "2 次"], ["12", "12 次"], ["365", "365 次"], ["100000", "10 萬次"]])] },
+    { lessonId: "6b105e39-37b8-83ee-b52d-69d0b1611217", messageId: "a24f9c9d-481d-46fb-bcbf-616678d56c2d", title: "學習自我評量", type: "selfAssessment", blockKind: "heading", marker: "學習自我評量", controls: [
+      { key: "skill1", label: "能正確解釋極限，而不將無窮大視為普通數值。", input: "checkbox", initial: false },
+      { key: "skill2", label: "能區分收斂、發散、有界與振盪。", input: "checkbox", initial: false },
+      { key: "skill3", label: "能判斷極限四則運算的適用條件。", input: "checkbox", initial: false },
+      { key: "skill4", label: "能處理多項式、分式、根式及等比數列極限。", input: "checkbox", initial: false },
+      { key: "skill5", label: "能自行建立適當的不等式並使用夾擠定理。", input: "checkbox", initial: false },
+      { key: "skill6", label: "能區分一般項、部分和與無窮級數。", input: "checkbox", initial: false },
+      { key: "skill7", label: "能由有限等比級數推導無窮等比級數公式。", input: "checkbox", initial: false },
+      { key: "skill8", label: "能處理循環小數及幾何情境的級數問題。", input: "checkbox", initial: false },
+      { key: "skill9", label: "能說明自然常數 e 與連續複利的關係。", input: "checkbox", initial: false },
+      { key: "skill10", label: "能理解遞迴數列的數值逼近及其限制。", input: "checkbox", initial: false },
+    ] },
   ];
   let nextWidgetId = 0;
 
   function n(key, label, min, max, step, initial, unit = "") {
     return { key, label, min, max, step, initial, unit };
   }
+  function nInput(key, label, initial) {
+    return { key, label, initial, input: "number", step: "any" };
+  }
   function s(key, label, initial, options) { return { key, label, initial, options }; }
 
+  function calculateSecantTangent(h) {
+    if (!Number.isFinite(h) || h < 0.1 || h > 1.3 || Math.abs(h * 10 - Math.round(h * 10)) > 1e-8) {
+      throw new RangeError("水平距離 h 必須是 0.1 到 1.3 的 0.1 倍數。");
+    }
+    const x = 1 + h;
+    const y = x ** 2;
+    return { h, point: { x: 1, y: 1 }, movingPoint: { x, y }, secantSlope: (y - 1) / h, tangentSlope: 2 };
+  }
+
+  function calculateNewtonMethod(x0, iterations) {
+    if (!Number.isFinite(x0)) throw new RangeError("牛頓法初值必須是有限數值。");
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 8) {
+      throw new RangeError("牛頓法迭代次數必須是 1 到 8 的整數。");
+    }
+    const values = [x0];
+    for (let index = 0; index < iterations; index++) {
+      const x = values[index];
+      const derivative = 3 * x ** 2 - 1;
+      if (!Number.isFinite(derivative) || Math.abs(derivative) < 1e-10) {
+        throw new RangeError(`牛頓法在 x${index}=${x} 的導數過小，無法繼續。`);
+      }
+      const next = x - (x ** 3 - x - 1) / derivative;
+      if (!Number.isFinite(next)) throw new RangeError(`牛頓法在第 ${index + 1} 次迭代產生非有限結果。`);
+      values.push(next);
+    }
+    return values;
+  }
+
+  function describeNewtonMethodPlot(values) {
+    const xmin = 0.75, xmax = 2.05;
+    const visibleSegments = [];
+    let omittedCount = 0;
+    for (let index = 0; index < values.length - 1; index++) {
+      const x = values[index], next = values[index + 1];
+      if (x < xmin || x > xmax || next < xmin || next > xmax) omittedCount++;
+      else visibleSegments.push({ index, x, next });
+    }
+    return { visibleSegments, omittedCount, xmin, xmax };
+  }
+
+  function summarizeNewtonMethod(values, omittedCount) {
+    const subscripts = "₀₁₂₃₄₅₆₇₈₉";
+    const iterations = values.slice(1).map((value, index) =>
+      `x${subscripts[index + 1]} ≈ ${value.toFixed(8)}`).join("；");
+    const warning = omittedCount
+      ? `圖形有 ${omittedCount} 段迭代超出 x∈[0.75, 2.05]，未繪出。`
+      : "";
+    return [iterations + "。", warning].filter(Boolean).join(" ");
+  }
+
+  function evaluateNewtonStateSafely(calculate, render, onDomainError) {
+    let state;
+    try {
+      state = calculate();
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      onDomainError(error);
+      return null;
+    }
+    render(state);
+    return state;
+  }
+
+  function calculateRectangleOptimization(length) {
+    if (!Number.isFinite(length) || length < 1 || length > 19 ||
+        Math.abs((length - 1) / 0.5 - Math.round((length - 1) / 0.5)) > 1e-8) {
+      throw new RangeError("矩形長度 L 必須是 1 到 19 cm 的 0.5 倍數刻度。");
+    }
+    const width = 20 - length;
+    return { length, width, perimeter: 2 * (length + width), area: length * width, maxArea: 100 };
+  }
+
+  function calculateRightRiemann(n) {
+    if (!Number.isInteger(n) || n < 2 || n > 24) {
+      throw new RangeError("右端點黎曼和的 n 必須是 2 到 24 的整數。");
+    }
+    const dx = 1 / n;
+    const rectangles = Array.from({ length: n }, (_, index) => {
+      const left = index / n;
+      const right = (index + 1) / n;
+      const height = right ** 2;
+      return { left, right, height, area: height * dx };
+    });
+    const approximation = rectangles.reduce((sum, rectangle) => sum + rectangle.area, 0);
+    return { n, dx, rectangles, approximation, exact: 1 / 3, error: approximation - 1 / 3 };
+  }
+
+  function calculateSequenceTrend(series, terms) {
+    if (!["inverse", "alternating", "oscillate", "approach"].includes(series)) throw new RangeError("未知的數列類型。");
+    if (!Number.isInteger(terms) || terms < 4 || terms > 100 || (terms - 4) % 4 !== 0) throw new RangeError("顯示項數必須是 4 到 100 間、每次增加 4 的整數。");
+    const formula = { inverse: n => 1 / n, alternating: n => (-1) ** n / n,
+      oscillate: n => (-1) ** n, approach: n => n / (n + 1) }[series];
+    const values = Array.from({ length: terms }, (_, index) => ({ n: index + 1, value: formula(index + 1) }));
+    const limit = series === "oscillate" ? null : series === "approach" ? 1 : 0;
+    return { series, terms, values, last: values.at(-1).value, limit };
+  }
+
+  function calculateLowOrderTerms(n) {
+    if (!Number.isInteger(n) || n < 2 || n > 1000) throw new RangeError("項次 n 必須是 2 到 1000 的整數。");
+    const first = 3, low = 2 / n, lower = 1 / n ** 2, denominator = 2 - 5 / n ** 2;
+    if (denominator === 0) throw new RangeError("分母不可為 0。");
+    return { n, first, low, lower, second: 2, denominator, denominatorCorrection: 5 / n ** 2,
+      value: (first + low - lower) / denominator, limit: 1.5 };
+  }
+
+  function calculateGeometricRatio(ratio) {
+    if (!Number.isFinite(ratio) || ratio < -1.5 || ratio > 1.5) throw new RangeError("公比 r 必須介於 −1.5 到 1.5。");
+    const values = Array.from({ length: 17 }, (_, n) => ({ n, value: ratio ** n }));
+    const behavior = Math.abs(ratio) < 1 ? "收斂至 0" : ratio === 1 ? "恆為 1，收斂至 1"
+      : ratio === -1 ? "在 −1 與 1 間振盪，極限不存在"
+        : ratio < -1 ? "正負交替且絕對值增大，發散" : "正值增大且無界，發散";
+    return { ratio, values, behavior, limit: Math.abs(ratio) < 1 ? 0 : ratio === 1 ? 1 : null };
+  }
+
+  function calculateSqueezeSequence(terms) {
+    if (!Number.isInteger(terms) || terms < 5 || terms > 60) throw new RangeError("顯示項數必須是 5 到 60 的整數。");
+    const values = Array.from({ length: terms }, (_, index) => {
+      const n = index + 1;
+      return { n, lower: -1 / n, value: (-1) ** n / n, upper: 1 / n };
+    });
+    return { terms, values, limit: 0 };
+  }
+
+  function calculatePiBounds(sides) {
+    const n = Number(sides);
+    if (![6, 12, 24, 48, 96].includes(n)) throw new RangeError("正多邊形邊數須為 6、12、24、48 或 96。");
+    const inner = n * Math.sin(Math.PI / n), outer = n * Math.tan(Math.PI / n);
+    return { sides: n, inner, outer, width: outer - inner, pi: Math.PI };
+  }
+
+  function calculatePartialGeometricSum(terms) {
+    if (!Number.isInteger(terms) || terms < 1 || terms > 12) throw new RangeError("項數必須是 1 到 12 的整數。");
+    const values = Array.from({ length: terms }, (_, index) => 2 ** -(index + 1));
+    return { terms, values, sum: 1 - 2 ** -terms, remainder: 2 ** -terms };
+  }
+
+  function calculateCompoundInterest(ratePercent, frequency) {
+    const n = Number(frequency), rate = ratePercent / 100;
+    if (!Number.isFinite(ratePercent) || ratePercent < 1 || ratePercent > 100) throw new RangeError("年利率須介於 1% 到 100%。");
+    if (![1, 2, 12, 365, 100000].includes(n)) throw new RangeError("計息次數須為 1、2、12、365 或 10 萬次。");
+    const principal = 1000;
+    const amount = principal * (1 + rate / n) ** n;
+    const continuous = principal * Math.exp(rate);
+    const frequencies = [1, 2, 12, 365, 100000].map(count => ({ count,
+      amount: principal * (1 + rate / count) ** count }));
+    return { ratePercent, frequency: n, amount, continuous, frequencies };
+  }
+
+  function calculateSelfAssessment(values) {
+    const keys = Array.from({ length: 10 }, (_, index) => "skill" + (index + 1));
+    if (!values || keys.some(key => typeof values[key] !== "boolean")) throw new RangeError("自我評量須提供 10 個布林勾選狀態。");
+    const checked = keys.filter(key => values[key]).length;
+    return { checked, total: keys.length, summary: `${checked} / ${keys.length}` };
+  }
+
   function specFor(doc, message, block, blocks) {
-    if (!doc || !message || !block || message.role !== "assistant" || block.kind !== "paragraph") return null;
+    if (!doc || !message || !block || message.role !== "assistant") return null;
     const candidates = specs.filter(spec => spec.lessonId === doc.id && spec.messageId === message.id &&
-      block.text.trim().startsWith(spec.marker));
+      block.kind === (spec.blockKind ?? "paragraph") && block.text.trim().startsWith(spec.marker));
     if (!candidates.length) return null;
     const index = blocks?.indexOf(block) ?? -1;
     const occurrence = index < 0 ? 1 : 1 + blocks.slice(0, index).filter(previous =>
@@ -78,17 +259,20 @@
       if (!controls.has(key) && !parameters.has(key)) continue;
       let value;
       try {
-        value = /^".*"$/.test(raw) ? JSON.parse(raw) : Number.isFinite(Number(raw)) ? Number(raw) : raw;
+        value = /^".*"$/.test(raw) ? JSON.parse(raw) : controls.get(key)?.input === "checkbox"
+          ? raw === "true" ? true : raw === "false" ? false : raw
+          : Number.isFinite(Number(raw)) ? Number(raw) : raw;
       } catch (error) {
         throw new Error("互動講義元件初值格式錯誤（" + spec.lessonId + "／" + key + "）：" + error.message);
       }
       const control = controls.get(key);
       if (control) {
-        const inRange = control.options
+        const inRange = control.input === "checkbox" ? typeof value === "boolean"
+          : control.input === "number" ? Number.isFinite(value) : control.options
           ? control.options.some(([option]) => option === String(value))
           : Number.isFinite(value) && value >= control.min && value <= control.max;
-        const onStep = control.options || !inRange || Math.abs((value - control.min) / control.step -
-          Math.round((value - control.min) / control.step)) < 1e-8;
+        const onStep = control.input === "checkbox" || control.options || control.input === "number" || !inRange ||
+          Math.abs((value - control.min) / control.step - Math.round((value - control.min) / control.step)) < 1e-8;
         if (!inRange || !onStep) throw new RangeError("互動講義元件初值不符合控制範圍或刻度（" +
           spec.lessonId + "／" + key + "）：" + value);
         values[key] = value;
@@ -113,7 +297,11 @@
     return renderLegacyModel(spec, rawValues, sourceParameters);
   }
 
-  global.LessonLegacyWidgets = Object.freeze({ specFor, planMessage, render, specifications: specs });
+  global.LessonLegacyWidgets = Object.freeze({ specFor, planMessage, render, specifications: specs,
+    calculateRightRiemann, calculateSecantTangent, calculateNewtonMethod, describeNewtonMethodPlot,
+    summarizeNewtonMethod, evaluateNewtonStateSafely, calculateRectangleOptimization,
+    calculateSequenceTrend, calculateLowOrderTerms, calculateGeometricRatio, calculateSqueezeSequence,
+    calculatePiBounds, calculatePartialGeometricSum, calculateCompoundInterest, calculateSelfAssessment });
 
   function renderLegacyModel(spec, rawValues, sourceParameters) {
     const values = {};
@@ -128,6 +316,7 @@
     const caption = document.createElement("figcaption");
     caption.textContent = spec.title;
     const svg = createSvg("svg", { viewBox: "0 0 400 220", role: "img", "aria-label": spec.title });
+    if (spec.type === "selfAssessment") svg.hidden = true;
     const controlsNode = document.createElement("div");
     controlsNode.className = "visualization-controls";
     const widgetId = "legacy-control-" + (++nextWidgetId);
@@ -152,6 +341,33 @@
         group.append(label, select);
         controlsNode.append(group);
         return { control, select };
+      }
+      if (control.input === "checkbox") {
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = Boolean(values[control.key]);
+        checkbox.id = controlId;
+        const title = document.createElement("label");
+        title.className = "control-title";
+        title.htmlFor = controlId;
+        title.textContent = control.label;
+        group.append(checkbox, title);
+        controlsNode.append(group);
+        return { control, checkbox };
+      }
+      if (control.input === "number") {
+        const numberInput = document.createElement("input");
+        numberInput.type = "number";
+        numberInput.step = "any";
+        numberInput.value = String(values[control.key]);
+        numberInput.id = controlId + "-number";
+        const title = document.createElement("label");
+        title.className = "control-title";
+        title.htmlFor = numberInput.id;
+        title.textContent = control.label + (control.unit ? "（" + control.unit + "）" : "");
+        group.append(title, numberInput);
+        controlsNode.append(group);
+        return { control, numberInput };
       }
       const range = document.createElement("input");
       range.type = "range";
@@ -198,7 +414,21 @@
     const provenanceParts = ["初始值：" + sourceCount + " 項來自講義匯出，" + exampleControls.length + " 項使用示例值。"];
     if (exampleControls.length) provenanceParts.push("示例值：" + exampleControls.map(control =>
       control.label + " " + values[control.key] + (control.unit ? " " + control.unit : "")).join("、") + "。");
-    provenanceParts.push("控制範圍與刻度為互動示例設計。互動依講義描述重建。");
+    const provenanceByType = {
+      riemannRight: "依講義公式重建 f(x)=x² 在 [0,1] 的右端點和；整數步進、圖形樣式及誤差值為重建示意設計。",
+      secantTangent: "依講義中的 f(x)=x²、P=(1,1) 及割線公式重建；滑桿範圍與步進依原頁核對。",
+      newtonMethod: "依講義中的 f(x)=x³−x−1 及牛頓迭代公式重建；x₀ 的合法輸入範圍未由來源確認。",
+      rectangleOptimization: "依講義中的固定周長 40 cm 及面積公式重建；長度刻度依原頁核對。",
+      sequenceTrend: "四種數列公式、項數範圍與初值依原頁核對；數列以整數項顯示。",
+      lowOrderTerms: "依講義中的分式重建，項次範圍依原頁核對。",
+      geometricRatio: "公比滑桿範圍、步進與預設值依原頁核對；圖形顯示前 17 項。",
+      squeezeSequence: "依講義中的 −1/n、(−1)ⁿ/n、1/n 重建；項數範圍依原頁核對。",
+      piPolygon: "依半徑為 1 的圓、內接與外切正多邊形周長公式重建；邊數選項依原頁核對。",
+      partialGeometricSum: "依講義中的首項 1/2、公比 1/2 的部分和重建；項數範圍依原頁核對。",
+      compoundInterest: "依講義中的本金 1,000 元、一年期、年利率與計息頻率重建；控制範圍依原頁核對。",
+      selfAssessment: "十項自我評量核取方塊與完成計數依原頁核對。"
+    };
+    provenanceParts.push(provenanceByType[spec.type] ?? "控制範圍與刻度為互動示例設計。互動依講義描述重建。");
     if (spec.type === "solubility") provenanceParts.push("溶解度以 36 g／100 g 水作示例假設。");
     if (Object.keys(sourceParameters).length) {
       const parameterLabels = { dissolution_stoichiometry: "溶解化學計量式", ksp: "Ksp" };
@@ -209,6 +439,30 @@
     figure.append(caption, svg, controlsNode, output, provenance);
 
     function update() {
+      const showNewtonError = error => {
+        console.error("牛頓法計算失敗", error);
+        svg.replaceChildren();
+        output.textContent = "計算無法繼續：" + error.message;
+        svg.setAttribute("aria-label", output.textContent);
+      };
+      if (spec.type === "selfAssessment") {
+        const state = evaluate(spec.type, values, spec, sourceParameters);
+        output.textContent = state.summary;
+        return;
+      }
+      if (spec.type === "newtonMethod") {
+        evaluateNewtonStateSafely(
+          () => evaluate(spec.type, values, spec, sourceParameters),
+          state => {
+            svg.replaceChildren();
+            draw(spec.type, state, values, svg, spec);
+            output.textContent = state.summary;
+            svg.setAttribute("aria-label", `${spec.title}。${state.summary}`);
+          },
+          showNewtonError
+        );
+        return;
+      }
       const state = evaluate(spec.type, values, spec, sourceParameters);
       svg.replaceChildren();
       draw(spec.type, state, values, svg, spec);
@@ -219,19 +473,31 @@
       if (control.options) {
         if (!control.options.some(([key]) => key === String(value))) return;
         values[control.key] = String(value);
+        if (spec.type === "geometricRatio" && control.key === "preset" && value !== "custom") values.ratio = Number(value);
       } else {
-        const numeric = Number(value);
-        if (!Number.isFinite(numeric)) return;
-        const bounded = Math.min(control.max, Math.max(control.min, numeric));
-        const stepped = control.min + Math.round((bounded - control.min) / control.step) * control.step;
-        const exactControl = exact || spec.type === "criticalAngle" && control.key === "incidentAngle";
-        values[control.key] = Number((exactControl ? bounded : stepped).toPrecision(12));
+        if (control.input === "checkbox") values[control.key] = Boolean(value);
+        else {
+          const numeric = Number(value);
+          if (!Number.isFinite(numeric)) return;
+          if (control.input === "number") values[control.key] = numeric;
+          else {
+            const bounded = Math.min(control.max, Math.max(control.min, numeric));
+            const stepped = control.min + Math.round((bounded - control.min) / control.step) * control.step;
+            const exactControl = exact || spec.type === "criticalAngle" && control.key === "incidentAngle";
+            values[control.key] = Number((exactControl ? bounded : stepped).toPrecision(12));
+          }
+        }
       }
-      for (const binding of controls) if (binding.control === control) {
-        const current = String(values[control.key]);
-        if (binding.range) binding.range.value = current;
-        if (binding.numberInput) binding.numberInput.value = current;
-        if (binding.select) binding.select.value = current;
+      if (spec.type === "geometricRatio" && control.key === "ratio") {
+        const preset = spec.controls.find(item => item.key === "preset");
+        values.preset = preset.options.some(([key]) => Number(key) === values.ratio) ? String(values.ratio) : "custom";
+      }
+      for (const binding of controls) {
+        const value = String(values[binding.control.key]);
+        if (binding.range) binding.range.value = value;
+        if (binding.numberInput) binding.numberInput.value = value;
+        if (binding.select) binding.select.value = value;
+        if (binding.checkbox) binding.checkbox.checked = Boolean(values[binding.control.key]);
       }
       update();
     }
@@ -243,6 +509,19 @@
           const number = binding.numberInput.valueAsNumber;
           if (binding.numberInput.validity.valid && Number.isFinite(number) &&
               number >= control.min && number <= control.max) setValue(control, number);
+        });
+        const commit = () => {
+          if (!binding.numberInput.value.trim() || !Number.isFinite(binding.numberInput.valueAsNumber)) binding.numberInput.value = String(values[control.key]);
+          else setValue(control, binding.numberInput.valueAsNumber);
+        };
+        binding.numberInput.addEventListener("change", commit);
+        binding.numberInput.addEventListener("blur", commit);
+      } else if (binding.checkbox) {
+        binding.checkbox.addEventListener("change", () => setValue(control, binding.checkbox.checked));
+      } else if (binding.numberInput) {
+        binding.numberInput.addEventListener("input", () => {
+          const number = binding.numberInput.valueAsNumber;
+          if (binding.numberInput.validity.valid && Number.isFinite(number)) setValue(control, number);
         });
         const commit = () => {
           if (!binding.numberInput.value.trim() || !Number.isFinite(binding.numberInput.valueAsNumber)) binding.numberInput.value = String(values[control.key]);
@@ -265,6 +544,7 @@
         if (binding.range) binding.range.value = current;
         if (binding.numberInput) binding.numberInput.value = current;
         if (binding.select) binding.select.value = current;
+        if (binding.checkbox) binding.checkbox.checked = Boolean(initial);
       }
       update();
     });
@@ -281,6 +561,53 @@
 
   function evaluate(type, v, spec, sourceParameters) {
     switch (type) {
+      case "riemannRight": {
+        const result = calculateRightRiemann(v.n);
+        return { ...result, summary: `n = ${result.n}，Δx = 1/${result.n}；右端點黎曼和 ≈ ${result.approximation.toFixed(6)}，定積分值 = 1/3，誤差 ≈ ${result.error.toFixed(6)}。` };
+      }
+      case "secantTangent": {
+        const result = calculateSecantTangent(v.h);
+        return { ...result, summary: `Q = (${result.movingPoint.x.toFixed(2)}, ${result.movingPoint.y.toFixed(2)})；割線斜率 = ${result.secantSlope.toFixed(2)}，切線斜率 = ${result.tangentSlope.toFixed(2)}。` };
+      }
+      case "newtonMethod": {
+        const values = calculateNewtonMethod(v.x0, v.iterations);
+        const plot = describeNewtonMethodPlot(values);
+        return { values, plot, summary: summarizeNewtonMethod(values, plot.omittedCount) };
+      }
+      case "rectangleOptimization": {
+        const result = calculateRectangleOptimization(v.length);
+        return { ...result, summary: `周長 = ${result.perimeter} cm；寬 = ${result.width} cm；面積 = ${result.area} cm²；最大面積 = ${result.maxArea} cm²。` };
+      }
+      case "sequenceTrend": {
+        const result = calculateSequenceTrend(v.series, v.terms);
+        const limitText = result.limit === null ? "極限不存在" : `極限 ${result.limit}`;
+        return { ...result, summary: `顯示 ${result.terms} 項；最後一項 aₙ = ${result.last.toFixed(5)}；${limitText}。` };
+      }
+      case "lowOrderTerms": {
+        const result = calculateLowOrderTerms(v.n);
+        return { ...result, summary: `n = ${result.n}；3 = ${result.first.toFixed(6)}，2/n = ${result.low.toFixed(6)}，1/n² = ${result.lower.toFixed(6)}；分母 2−5/n² = ${result.denominator.toFixed(6)}；目前分式值 ${result.value.toFixed(6)}，極限 ${result.limit}。` };
+      }
+      case "geometricRatio": {
+        const result = calculateGeometricRatio(v.ratio);
+        return { ...result, summary: `公比 r = ${result.ratio.toFixed(1)}；${result.behavior}。縱軸範圍外的數值不顯示。` };
+      }
+      case "squeezeSequence": {
+        const result = calculateSqueezeSequence(v.terms);
+        return { ...result, summary: `顯示 ${result.terms} 項；−1/n ≤ (−1)ⁿ/n ≤ 1/n，兩側數列都趨近 0。` };
+      }
+      case "piPolygon": {
+        const result = calculatePiBounds(v.sides);
+        return { ...result, summary: `${result.sides} 邊：內接周長 ÷ 2 = ${result.inner.toFixed(6)}；π ≈ ${result.pi.toFixed(6)}；外切周長 ÷ 2 = ${result.outer.toFixed(6)}；估計範圍寬度 ${result.width.toFixed(6)}。` };
+      }
+      case "partialGeometricSum": {
+        const result = calculatePartialGeometricSum(v.terms);
+        return { ...result, summary: `已加入 ${result.terms} 項；部分和 Sₙ = ${result.sum.toFixed(6)}；與 1 的剩餘差距 ${result.remainder.toFixed(6)}。` };
+      }
+      case "compoundInterest": {
+        const result = calculateCompoundInterest(v.rate, v.frequency);
+        return { ...result, summary: `本金 1,000 元、年利率 ${result.ratePercent}%；${result.frequency.toLocaleString("zh-TW")} 次計息本利和 $${result.amount.toFixed(4)}；連續複利 $${result.continuous.toFixed(4)}。` };
+      }
+      case "selfAssessment": return calculateSelfAssessment(v);
       case "kinematics": {
         const { initialVelocityMetersPerSecond: vi, accelerationMetersPerSecondSquared: a, timeSeconds: t } = v;
         const domainEnd = Math.max(t, 0.5);
@@ -540,8 +867,222 @@
       case "electrochem": drawElectrochem(svg, state); break;
       case "empirical": drawEmpirical(svg, state); break;
       case "particulate": drawParticulate(svg, state); break;
+      case "riemannRight": drawRightRiemann(svg, state); break;
+      case "secantTangent": drawSecantTangent(svg, state); break;
+      case "newtonMethod": drawNewtonMethod(svg, state); break;
+      case "rectangleOptimization": drawRectangleOptimization(svg, state); break;
+      case "sequenceTrend": drawSequenceTrend(svg, state); break;
+      case "lowOrderTerms": drawGraph(svg, state.n, [{ name: "分式", color: 0,
+        fn: n => (3 + 2 / n - 1 / n ** 2) / (2 - 5 / n ** 2) }], [2, 100], [0, 2], ["n = 2", "n = 100"]); break;
+      case "geometricRatio": drawGeometricRatio(svg, state); break;
+      case "squeezeSequence": drawSqueezeSequence(svg, state); break;
+      case "piPolygon": drawPiPolygon(svg, state); break;
+      case "partialGeometricSum": drawPartialSum(svg, state); break;
+      case "compoundInterest": drawCompoundInterest(svg, state); break;
+      case "selfAssessment": break;
       default: throw new RangeError(`沒有圖形繪製器：${type}`);
     }
+  }
+
+  function drawSequenceTrend(svg, state) {
+    const x0 = 38, x1 = 380, y0 = 188, y1 = 20, ymin = -1.2, ymax = 1.2;
+    const px = n => x0 + (n - 1) / Math.max(1, state.terms - 1) * (x1 - x0);
+    const py = value => y0 - (Math.max(ymin, Math.min(ymax, value)) - ymin) / (ymax - ymin) * (y0 - y1);
+    for (const value of [-1, 0, 1]) {
+      const y = py(value);
+      svg.append(createSvg("line", { x1: x0, x2: x1, y1: y, y2: y,
+        class: value === 0 ? "visualization-axis" : "visualization-grid" }));
+      text(svg, x0 - 8, y + 3, String(value));
+    }
+    svg.append(createSvg("line", { x1: x0, x2: x1, y1: y0, y2: y0, class: "visualization-axis" }));
+    for (const point of state.values) svg.append(createSvg("circle", { cx: px(point.n), cy: py(point.value), r: 3,
+      class: "visualization-marker" }));
+    if (state.limit !== null) svg.append(createSvg("line", { x1: x0, x2: x1, y1: py(state.limit), y2: py(state.limit),
+      stroke: "var(--chart-1)", "stroke-width": 1.6, "stroke-dasharray": "5 4" }));
+    text(svg, x0, 210, "n = 1");
+    text(svg, x1, 210, `n = ${state.terms}`);
+  }
+
+  function drawGeometricRatio(svg, state) {
+    const x0 = 38, x1 = 380, y0 = 188, y1 = 20, ymin = -2, ymax = 2;
+    const px = n => x0 + n / 16 * (x1 - x0);
+    const py = value => y0 - (Math.max(ymin, Math.min(ymax, value)) - ymin) / (ymax - ymin) * (y0 - y1);
+    for (const value of [-2, -1, 0, 1, 2]) {
+      const y = py(value);
+      svg.append(createSvg("line", { x1: x0, x2: x1, y1: y, y2: y,
+        class: value === 0 ? "visualization-axis" : "visualization-grid" }));
+    }
+    for (const point of state.values) if (point.value >= ymin && point.value <= ymax) {
+      svg.append(createSvg("circle", { cx: px(point.n), cy: py(point.value), r: 3.2, class: "visualization-marker" }));
+    }
+    text(svg, x0, 210, "n = 0");
+    text(svg, x1, 210, "n = 16");
+  }
+
+  function drawSqueezeSequence(svg, state) {
+    const x0 = 38, x1 = 380, y0 = 188, y1 = 20;
+    const px = n => x0 + (n - 1) / Math.max(1, state.terms - 1) * (x1 - x0);
+    const py = value => y0 - (value + 1) / 2 * (y0 - y1);
+    const upper = state.values.map(point => `${px(point.n).toFixed(1)},${py(point.upper).toFixed(1)}`);
+    const lower = [...state.values].reverse().map(point => `${px(point.n).toFixed(1)},${py(point.lower).toFixed(1)}`);
+    svg.append(createSvg("line", { x1: x0, x2: x1, y1: py(0), y2: py(0), class: "visualization-axis" }),
+      createSvg("polygon", { points: upper.concat(lower).join(" "), fill: "var(--chart-0)", "fill-opacity": 0.12 }),
+      createSvg("polyline", { points: upper.join(" "), class: "visualization-curve c0", "stroke-dasharray": "4 3" }),
+      createSvg("polyline", { points: [...state.values].reverse().map(point => `${px(point.n).toFixed(1)},${py(point.lower).toFixed(1)}`).join(" "),
+        class: "visualization-curve c1", "stroke-dasharray": "4 3" }));
+    for (const point of state.values) svg.append(createSvg("circle", { cx: px(point.n), cy: py(point.value), r: 3,
+      class: "visualization-marker" }));
+    text(svg, x0, 210, "n = 1");
+    text(svg, x1, 210, `n = ${state.terms}`);
+  }
+
+  function drawPiPolygon(svg, state) {
+    const cx = 200, cy = 105, radius = 67;
+    const polygonPoints = distance => Array.from({ length: state.sides }, (_, index) => {
+      const angle = -Math.PI / 2 + 2 * Math.PI * index / state.sides;
+      return `${(cx + distance * Math.cos(angle)).toFixed(2)},${(cy + distance * Math.sin(angle)).toFixed(2)}`;
+    }).join(" ");
+    const outerRadius = radius / Math.cos(Math.PI / state.sides);
+    svg.append(createSvg("circle", { cx, cy, r: radius, fill: "none", class: "visualization-axis" }),
+      createSvg("polygon", { points: polygonPoints(outerRadius), fill: "var(--chart-1)", "fill-opacity": 0.08,
+        stroke: "var(--chart-1)", "stroke-width": 1.5 }),
+      createSvg("polygon", { points: polygonPoints(radius), fill: "var(--chart-0)", "fill-opacity": 0.14,
+        stroke: "var(--chart-0)", "stroke-width": 1.5 }));
+    text(svg, cx, 205, `${state.sides} 邊；內接周長 ≤ 圓周長 ≤ 外切周長`);
+  }
+
+  function drawPartialSum(svg, state) {
+    const x0 = 24, width = 352, top = 62, height = 54;
+    let cursor = x0;
+    const colors = ["var(--chart-0)", "var(--chart-1)", "var(--chart-2)"];
+    state.values.forEach((value, index) => {
+      const segmentWidth = width * value;
+      svg.append(createSvg("rect", { x: cursor, y: top, width: segmentWidth, height,
+        fill: colors[index % colors.length], "fill-opacity": 0.78, stroke: "var(--background)", "stroke-width": 1 }));
+      cursor += segmentWidth;
+    });
+    svg.append(createSvg("line", { x1: cursor, x2: cursor, y1: top - 20, y2: top + height + 8,
+      stroke: "var(--chart-1)", "stroke-dasharray": "4 3" }),
+      createSvg("line", { x1: x0, x2: x0 + width, y1: top + height, y2: top + height, class: "visualization-axis" }));
+    text(svg, x0, top + height + 24, "0");
+    text(svg, x0 + width, top + height + 24, "1");
+    text(svg, cursor, top - 6, `Sₙ = ${state.sum.toFixed(4)}`);
+    text(svg, x0 + width, 202, `剩餘 ${state.remainder.toFixed(4)}`);
+  }
+
+  function drawCompoundInterest(svg, state) {
+    const x0 = 34, x1 = 382, y0 = 172, y1 = 36;
+    const maxInterest = Math.max(1, state.continuous - 1000);
+    const values = [...state.frequencies, { count: "連續", amount: state.continuous }];
+    const slot = (x1 - x0) / values.length, barWidth = slot * 0.56;
+    svg.append(createSvg("line", { x1: x0, x2: x1, y1: y0, y2: y0, class: "visualization-axis" }));
+    values.forEach((item, index) => {
+      const interest = item.amount - 1000;
+      const height = Math.max(1, interest / maxInterest * (y0 - y1));
+      const x = x0 + index * slot + (slot - barWidth) / 2;
+      svg.append(createSvg("rect", { x, y: y0 - height, width: barWidth, height,
+        fill: item.count === state.frequency ? "var(--chart-0)" : "var(--chart-1)", "fill-opacity": 0.78 }));
+      text(svg, x + barWidth / 2, y0 + 18, typeof item.count === "number" ? item.count.toLocaleString("zh-TW") : item.count);
+    });
+    text(svg, x0, 20, "利息部分（本金 1,000 元除外）");
+  }
+
+  function drawRightRiemann(svg, state) {
+    const x0 = 42, x1 = 390, y0 = 184, y1 = 20;
+    const px = x => x0 + x * (x1 - x0);
+    const py = y => y0 - y * (y0 - y1);
+    svg.append(createSvg("line", { x1: x0, x2: x1, y1: y0, y2: y0, class: "visualization-axis" }),
+      createSvg("line", { x1: x0, x2: x0, y1: y1, y2: y0, class: "visualization-axis" }));
+    for (let i = 0; i <= 4; i++) {
+      const fraction = i / 4;
+      const x = px(fraction), y = py(fraction);
+      svg.append(createSvg("line", { x1: x, x2: x, y1, y2: y0, class: "visualization-grid" }),
+        createSvg("line", { x1: x0, x2: x1, y1: y, y2: y, class: "visualization-grid" }),
+        createSvg("text", { x: x0 - 7, y: y + 4, class: "visualization-label", "text-anchor": "end" }, String(fraction)));
+    }
+    for (const rectangle of state.rectangles) {
+      svg.append(createSvg("rect", { x: px(rectangle.left), y: py(rectangle.height),
+        width: px(rectangle.right) - px(rectangle.left), height: y0 - py(rectangle.height),
+        class: "visualization-bar", fill: "var(--chart-0)", "fill-opacity": 0.18,
+        stroke: "var(--chart-0)", "stroke-width": 1 }));
+    }
+    const points = Array.from({ length: 81 }, (_, index) => {
+      const x = index / 80;
+      return `${px(x).toFixed(1)},${py(x ** 2).toFixed(1)}`;
+    });
+    svg.append(createSvg("polyline", { points: points.join(" "), class: "visualization-curve c0" }));
+    svg.append(createSvg("text", { x: x0, y: 207, class: "visualization-label" }, "0"),
+      createSvg("text", { x: x1, y: 207, class: "visualization-label", "text-anchor": "end" }, "x = 1"),
+      createSvg("text", { x: x1, y: 15, class: "visualization-label", "text-anchor": "end" }, `f(x) = x²；右端點取樣 n = ${state.n}`));
+  }
+
+  function drawSecantTangent(svg, state) {
+    const x0 = 44, x1 = 380, y0 = 184, y1 = 32, ymax = 7;
+    const px = x => x0 + x / 2.6 * (x1 - x0);
+    const py = y => y0 - y / ymax * (y0 - y1);
+    svg.append(createSvg("line", { x1: x0, x2: x1, y1: y0, y2: y0, class: "visualization-axis" }));
+    for (const x of [0, 1, 2]) {
+      const position = px(x);
+      svg.append(createSvg("line", { x1: position, x2: position, y1, y2: y0, class: "visualization-grid" }),
+        createSvg("text", { x: position, y: y0 + 15, class: "visualization-label", "text-anchor": "middle" }, String(x)));
+    }
+    for (const y of [0, 2, 4, 6]) {
+      const position = py(y);
+      svg.append(createSvg("line", { x1: x0, x2: x1, y1: position, y2: position, class: "visualization-grid" }),
+        createSvg("text", { x: x0 - 7, y: position + 4, class: "visualization-label", "text-anchor": "end" }, String(y)));
+    }
+    const curve = Array.from({ length: 81 }, (_, index) => {
+      const x = index / 80 * 2.6;
+      return `${px(x).toFixed(1)},${py(x ** 2).toFixed(1)}`;
+    });
+    const tangentEnd = 2.6;
+    svg.append(createSvg("polyline", { points: curve.join(" "), class: "visualization-curve c0" }),
+      createSvg("line", { x1: px(1), y1: py(1), x2: px(tangentEnd), y2: py(1 + 2 * (tangentEnd - 1)), class: "visualization-curve c1", "stroke-dasharray": "6 3" }),
+      createSvg("line", { x1: px(1), y1: py(1), x2: px(state.movingPoint.x), y2: py(state.movingPoint.y), class: "visualization-curve c2", "stroke-dasharray": "2 3" }),
+      createSvg("circle", { cx: px(1), cy: py(1), r: 4, class: "visualization-marker" }),
+      createSvg("circle", { cx: px(state.movingPoint.x), cy: py(state.movingPoint.y), r: 4, class: "visualization-marker" }),
+      createSvg("text", { x: px(1), y: py(1) - 9, class: "visualization-label", "text-anchor": "end" }, "P(1,1)"),
+      createSvg("text", { x: px(state.movingPoint.x), y: py(state.movingPoint.y) - 9, class: "visualization-label", "text-anchor": "end" }, "Q"),
+      createSvg("text", { x: x0, y: 15, class: "visualization-label" }, "f(x)=x²"),
+      createSvg("text", { x: 158, y: 15, class: "visualization-label" }, "切線 m=2"),
+      createSvg("text", { x: 270, y: 15, class: "visualization-label" }, `割線 m=${state.secantSlope.toFixed(1)}`));
+  }
+
+  function drawNewtonMethod(svg, state) {
+    const x0 = 44, x1 = 380, y0 = 182, y1 = 30, xmin = 0.75, xmax = 2.05, ymin = -1.5, ymax = 6;
+    const px = x => x0 + (x - xmin) / (xmax - xmin) * (x1 - x0);
+    const py = y => y0 - (y - ymin) / (ymax - ymin) * (y0 - y1);
+    const f = x => x ** 3 - x - 1;
+    for (const x of [0.75, 1, 1.5, 2]) {
+      const position = px(x);
+      svg.append(createSvg("line", { x1: position, x2: position, y1: y1, y2: y0, class: "visualization-grid" }),
+        createSvg("text", { x: position, y: y0 + 15, class: "visualization-label", "text-anchor": "middle" }, String(x)));
+    }
+    for (const y of [-1, 0, 1, 2, 3, 4, 5]) {
+      const position = py(y);
+      svg.append(createSvg("line", { x1: x0, x2: x1, y1: position, y2: position,
+        class: y === 0 ? "visualization-axis" : "visualization-grid" }),
+      createSvg("text", { x: x0 - 7, y: position + 4, class: "visualization-label", "text-anchor": "end" }, String(y)));
+    }
+    const points = Array.from({ length: 101 }, (_, index) => {
+      const x = xmin + (xmax - xmin) * index / 100;
+      return `${px(x).toFixed(1)},${py(f(x)).toFixed(1)}`;
+    });
+    svg.append(createSvg("polyline", { points: points.join(" "), class: "visualization-curve c0" }),
+      createSvg("text", { x: x1, y: 16, class: "visualization-label", "text-anchor": "end" }, "f(x)=x³−x−1"));
+    for (const { index, x, next } of state.plot.visibleSegments) {
+      svg.append(createSvg("line", { x1: px(x), y1: py(0), x2: px(x), y2: py(f(x)), class: "visualization-grid" }),
+        createSvg("line", { x1: px(x), y1: py(f(x)), x2: px(next), y2: py(0), class: `visualization-curve c${(index % 3) + 1}` }),
+        createSvg("circle", { cx: px(x), cy: py(f(x)), r: 3.5, class: "visualization-marker" }));
+    }
+  }
+
+  function drawRectangleOptimization(svg, state) {
+    const scale = 4, left = 110, top = 28, width = state.length * scale, height = state.width * scale;
+    svg.append(createSvg("rect", { x: left, y: top, width, height, fill: "var(--chart-0)", "fill-opacity": 0.18,
+      stroke: "var(--chart-0)", "stroke-width": 2 }),
+      createSvg("text", { x: left + width / 2, y: top + height + 18, class: "visualization-label", "text-anchor": "middle" }, `長 ${state.length} cm`),
+      createSvg("text", { x: left + width / 2, y: top - 8, class: "visualization-label", "text-anchor": "middle" }, `寬 ${state.width} cm`));
   }
 
   function drawGraph(svg, marker, curves, domain, yDomain, labels, layout = {}) {

@@ -70,7 +70,7 @@
 
 - 既有專案沿用其 projectId；同科新專案用實際新 projectId。現行 exporter、builder、單篇接收器依專案名稱前綴「選修物理」→ 物理、「選修化學」→ 化學，其他正式專案預設數學；不符前綴的同科新專案也可能錯分。builder 以 manifest 推導 metadata 覆寫原始 JSON 的 subject，不能靠手填 subject 解除。
 - 全新科目分類：在生成及登記前確認相容工作與授權；匯入前須證明 exporter（若使用）、builder、單篇接收器（若使用）及必要復原路徑一致保留正確 subject。Reader 可動態建立未知 subject 的非空分組，但正式名稱、排序、空專案預分組依賴 courseSubjects；確認需求並實際驗收。未相容即停止該分支，不把新科目塞進數學。
-- runbook 舊基準為 14 subject 專案／103 篇，新增時以核准後 manifest 計算，不能沿用完成數字。一般 browser audit 動態讀 catalog；node audit-course-browser.js --visualization-audit 單獨執行，目前固定 103 篇，且只做靜態視覺化盤點，不是 live browser 驗收。若該專項為必要驗收，限制未解除即阻擋，不能自行停用；非必要才可明示不適用。該報告另含歷史觀察，不能算本次實測；核對 summary.catalogLessons、來源及 inventory 缺漏，並以實際互動驗收補足。
+- runbook 舊基準為 14 subject 專案／103 篇，新增時以核准後 manifest 計算，不能沿用完成數字。一般 browser audit 與 `node audit-course-browser.js --visualization-audit` 都動態讀 catalog；後者只做靜態視覺化盤點，不是 live browser 驗收。該報告另含歷史觀察，不能算本次實測；核對 `summary.catalogLessons` 是否等於當前目錄篇數、來源及 inventory 缺漏，並以實際互動驗收補足。
 - audit-course-rendering.js --all 曾因模擬 DOM 缺 document.currentScript 執行失敗（2026-11-26）；重查相容性，現行正式驗收以 browser audit＋真實瀏覽器為主，不以舊 VM 稽核代替。自動報告不證明學科事實及所有原始內容完整，仍須第 6、15、22 步獨立核對。
 
 來源索引（執行前重查行號）
