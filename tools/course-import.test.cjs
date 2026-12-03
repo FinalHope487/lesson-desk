@@ -147,3 +147,31 @@ test('瀏覽器擷取保留正文外的圖表、控制項與 TeX', {
   assert.equal(result.messages[1].blocks.flatMap(block => block.controls)[0].value, '6');
   await assert.rejects(page.evaluate(script + '(' + JSON.stringify({ ...options, assistantId: userId }) + ')'), /回覆在原頁不可見/);
 });
+
+test('新版 ChatGPT 訊息標記擷取 TeX，不混入排版後的 MathML 文字', {
+  timeout: 15000,
+  skip: !process.env.CHROME_PATH && '以 CHROME_PATH 指定已安裝的 Chrome 或 Chromium',
+}, async t => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route(sourceUrl, route => route.fulfill({
+    contentType: 'text/html',
+    body: '<!doctype html><html><body>' +
+      '<div data-chatgpt-search-message-ids="' + userId + '" data-content-search-unit-key="' + id + ':user">' +
+      '<div data-user-message-bubble="true">問題</div></div>' +
+      '<div data-chatgpt-assistant-response data-chatgpt-search-message-ids="' + assistantId + '">' +
+      '<div data-response-body><p>公式 <span class="katex"><span class="katex-mathml"><math><semantics><mi>x</mi>' +
+      '<annotation encoding="application/x-tex">x^2</annotation></semantics></math></span>' +
+      '<span class="katex-html" aria-hidden="true">x²</span></span></p></div></div>' +
+      '</body></html>',
+  }));
+  await page.goto(sourceUrl);
+  const script = fs.readFileSync(path.join(__dirname, 'capture-course-page.js'), 'utf8').trim();
+  const options = { conversationId: id, assistantId, branch: '1' };
+  const result = await page.evaluate(script + '(' + JSON.stringify(options) + ')');
+  assert.deepEqual(result.messages.map(message => message.role), ['user', 'assistant']);
+  assert.match(result.messages[1].text, /\\\(x\^2\\\)/);
+  assert.doesNotMatch(result.messages[1].text, /x²/);
+});

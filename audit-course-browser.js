@@ -456,7 +456,10 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       const answer = type === "essay" || type === "reveal" ? Boolean(question?.reference)
         : type === "fill" ? question?.answers.every(values => values.length > 0)
           : question?.answers.length && (question.multiple || question.answers.length === 1);
-      if (!answer) issue("missing-or-invalid-answer", at);
+      // Essay prompts may intentionally omit a reference answer. The Reader
+      // renders that state explicitly after submission; only other types need
+      // configured answers for this check.
+      if (!answer && type !== "essay") issue("missing-or-invalid-answer", at);
       if (!item || !question) {
         issue("question-render", at);
         return;
