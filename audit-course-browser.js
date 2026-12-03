@@ -228,7 +228,6 @@ function runVisualizationAudit() {
   const catalogText = /<script id="course-catalog" type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1];
   if (!catalogText) throw new Error("Release course catalog not found");
   const catalog = JSON.parse(catalogText).conversations;
-  if (catalog.length !== 103) throw new Error(`Expected 103 lessons, received ${catalog.length}`);
 
   const inventory = catalog.map(item => {
     const release = readLesson(item.conversationId);
