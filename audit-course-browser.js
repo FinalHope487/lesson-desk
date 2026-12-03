@@ -348,12 +348,29 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       const canvas = figure?.querySelector(':scope > svg[role="img"]');
       const details = figure?.querySelector("details.chart-data");
       details?.querySelector("summary")?.click();
-      let expectedRows;
-      try { expectedRows = chartSpec(block.text).data.filter(row => row && typeof row === "object").length; }
+      let spec;
+      try { spec = chartSpec(block.text); }
       catch (error) { issue("chart-source-invalid", { occurrence: i + 1, name: error.name }); }
+      const expectedData = spec?.data.filter(row => row && typeof row === "object") ?? [];
+      const expectedRows = expectedData.length;
       if (canvas?.getBoundingClientRect().width > 0 && canvas.querySelector(".chart-marks > *") && details?.open &&
         details.querySelectorAll("tbody tr").length === expectedRows) count("chartsRendered");
       else issue("chart-render", { occurrence: i + 1 });
+      const series = spec?.series.filter(item => item && typeof item.dataKey === "string") ?? [];
+      count("chartDataValuesChecked", expectedData.length * series.length);
+      const suffix = typeof spec?.valueSuffix === "string" ? spec.valueSuffix : "";
+      for (const [rowIndex, sourceRow] of expectedData.entries()) {
+        const cells = details?.querySelectorAll("tbody tr")[rowIndex]?.cells;
+        for (const [seriesIndex, item] of series.entries()) {
+          const sourceValue = sourceRow[item.dataKey];
+          const numeric = typeof sourceValue === "number" || (typeof sourceValue === "string" && sourceValue.trim())
+            ? Number(sourceValue) : NaN;
+          const expectedValue = Number.isFinite(numeric) ? String(numeric).replace("-", "−") + suffix : "—";
+          if (cells?.[seriesIndex + 1]?.textContent !== expectedValue) {
+            issue("chart-data-precision", { occurrence: i + 1, row: rowIndex + 1, series: seriesIndex + 1 });
+          }
+        }
+      }
     }
 
     const raster = sourceBlocks.filter(block => block.language === "lesson-image").length;
@@ -372,6 +389,14 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
         if (!img.naturalWidth || img.getBoundingClientRect().width === 0) throw new Error("Invisible image");
         count(`${kind}Rendered`);
       } catch (error) { issue("image-render", { occurrence: i + 1, kind, name: error.name }); }
+    }
+    const lightForegroundSvgs = sourceBlocks.filter(block => block.language === "svg" &&
+      /^\s*<svg[\s>]/i.test(block.text) && svgNeedsDarkSurface(block.text)).length;
+    const darkSurfaceSvgs = images.filter(img => img.classList.contains("diagram-dark-surface")).length;
+    count("lightForegroundSvgsExpected", lightForegroundSvgs);
+    count("lightForegroundSvgsStyled", darkSurfaceSvgs);
+    if (lightForegroundSvgs !== darkSurfaceSvgs) {
+      issue("svg-light-foreground-contrast", { expected: lightForegroundSvgs, styled: darkSurfaceSvgs });
     }
     const interactiveSvg = body.querySelectorAll("figure.interactive-triangle > svg").length;
     count("svgRendered", interactiveSvg);
@@ -415,7 +440,12 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     const items = form?.querySelectorAll(".quiz-item");
     const expected = normalizeQuizGroups([group])[0]?.questions ?? [];
     const states = [];
-    if (form?.querySelector('[type="submit"]')) form.requestSubmit();
+    const submit = form?.querySelector('button[type="submit"]');
+    if (expected.some(question => question.type !== "reveal")) {
+      count("groupSubmitDisabledWhenUnanswered");
+      if (!submit?.disabled) issue("quiz-submit-enabled-when-empty", location);
+    }
+    if (submit) form.requestSubmit();
     group.questions.forEach((rawQuestion, i) => {
       const at = { ...location, question: i + 1 };
       count("groupQuestions");
@@ -716,7 +746,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
   return { checks, issues, chapters };
 }
 
-function markdownFixtures() {
+async function markdownFixtures() {
   const raw = {
     id: "audit-fixtures",
     markdown: "# Audit\n\nText directly before\nName | Value\n--- | ---:\nExample | 42\n\n> | Name | Value |\n> | --- | --- |\n> | A | B |\n\n- Item\n\n  | Name | Value |\n  | --- | --- |\n  | A | B |\n\n*italic* _also_ ~~removed~~ **bold**\n\n- First\n  - Nested\n\nHeading\n=======\n\n```txt\n| Not | a table |\n| --- | --- |\n```\n\n## 本章綜合習題\n\n**作答進度** / 5 題",
@@ -763,6 +793,219 @@ function markdownFixtures() {
     }),
     "chapter-missing-widget-notice": Boolean(body.querySelector('.widget-lost[data-missing-questions="5"]'))
   };
+  const sourceSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style="color:rgb(237, 237, 237)"><text x="1" y="12">x</text></svg>';
+  const svgFixture = normalize({ id: "audit-svg-contrast", markdown: `## SVG\n\n\`\`\`svg\n${sourceSvg}\n\`\`\`` }, "Audit");
+  addLesson(svgFixture);
+  select(svgFixture.id);
+  const svgImage = body.querySelector("figure img");
+  const relativeLuminance = channels => channels.map(value => {
+    const channel = value / 255;
+    return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+  }).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  const contrastRatio = (first, second) => {
+    const a = relativeLuminance(first), b = relativeLuminance(second);
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  };
+  const cssColor = value => {
+    const parts = value.match(/[\d.]+/g)?.map(Number);
+    return parts?.length >= 3 ? { channels: parts.slice(0, 3), alpha: parts[3] ?? 1 } : null;
+  };
+  const svgContrastForTheme = theme => {
+    document.documentElement.dataset.theme = theme;
+    const imageBackground = cssColor(getComputedStyle(svgImage).backgroundColor);
+    const surface = cssColor(getComputedStyle(svgImage.closest("main")).backgroundColor);
+    const background = imageBackground && surface && imageBackground.channels.map((channel, index) =>
+      channel * imageBackground.alpha + surface.channels[index] * (1 - imageBackground.alpha));
+    return background && contrastRatio([237, 237, 237], background) >= 4.5;
+  };
+  expectations["light-foreground-svg-contrast-in-light-theme"] = Boolean(svgImage && svgContrastForTheme("light"));
+  expectations["light-foreground-svg-contrast-in-dark-theme"] = Boolean(svgImage && svgContrastForTheme("dark"));
+
+  const chartMarker = String.fromCharCode(0xE200) + "genui" + String.fromCharCode(0xE202);
+  const chartPayload = { charts_widget_v2: { content: {
+    chartType: "line", xKey: "N", series: [
+      { dataKey: "X", label: "X" }, { dataKey: "E", label: "e" }
+    ], data: [
+      { N: "4", X: 1.414213562375, E: 2.71 }, { N: "5", X: 1.414213562373, E: 2.718 }
+    ]
+  } } };
+  const chartFixture = normalize({ id: "audit-chart-precision", messages: [{ role: "assistant", id: "chart",
+    text: `${chartMarker}${JSON.stringify(chartPayload)}${String.fromCharCode(0xE201)}` }] }, "Audit");
+  addLesson(chartFixture);
+  select(chartFixture.id);
+  const chartValues = [...body.querySelectorAll("figure.chart tbody tr")].map(row => row.cells[1]?.textContent);
+  const chartPointTitles = [...body.querySelectorAll("figure.chart .chart-dot title")].map(title => title.textContent);
+  expectations["chart-data-table-preserves-source-precision"] = JSON.stringify(chartValues) ===
+    JSON.stringify(["1.414213562375", "1.414213562373"]);
+  expectations["chart-point-hints-preserve-source-precision"] = chartPointTitles.some(text => text.endsWith("1.414213562375")) &&
+    chartPointTitles.some(text => text.endsWith("1.414213562373"));
+  const chartFigureNode = body.querySelector("figure.chart");
+  const chartViewToggle = chartFigureNode?.querySelector(".chart-view-toggle");
+  const chartDownload = chartFigureNode?.querySelector(".chart-download");
+  const chartCopy = chartFigureNode?.querySelector(".chart-copy");
+  const chartPlotNode = chartFigureNode?.querySelector(".chart-plot");
+  const seriesToggle = chartFigureNode?.querySelector(".chart-series-toggle");
+  const seriesGroups = [...(chartFigureNode?.querySelectorAll(".chart-series") ?? [])];
+  const seriesMarks = seriesGroups[0];
+  const markerCenters = seriesGroups.map(group => {
+    const box = group.querySelector(".chart-dot")?.getBBox();
+    return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+  });
+  if (seriesToggle) seriesToggle.click();
+  expectations["chart-series-toggle-hides-only-its-marks"] = seriesToggle?.getAttribute("aria-pressed") === "false" &&
+    seriesMarks?.hasAttribute("hidden") === true && getComputedStyle(seriesMarks).display === "none" &&
+    getComputedStyle(seriesGroups[1]).display !== "none" && chartFigureNode.querySelectorAll("details.chart-data tbody tr").length === 2;
+  let hiddenSeriesPng;
+  let hiddenSeriesPixels;
+  if (chartPlotNode && seriesMarks) {
+    hiddenSeriesPng = await chartPngBlob(chartPlotNode, chartFigureNode);
+    const bitmap = await createImageBitmap(hiddenSeriesPng);
+    const probe = document.createElement("canvas");
+    probe.width = bitmap.width;
+    probe.height = bitmap.height;
+    const context = probe.getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    hiddenSeriesPixels = markerCenters[0];
+    const point = context.getImageData(Math.round(hiddenSeriesPixels.x), Math.round(hiddenSeriesPixels.y), 1, 1).data;
+    const hiddenDot = seriesGroups[0].querySelector(".chart-dot");
+    const hiddenColor = cssColor(getComputedStyle(hiddenDot).fill)?.channels ?? [];
+    expectations["chart-png-excludes-hidden-series"] = hiddenColor.length === 3 &&
+      !point.slice(0, 3).every((channel, index) => Math.abs(channel - hiddenColor[index]) < 28);
+    bitmap.close();
+  } else expectations["chart-png-excludes-hidden-series"] = false;
+  if (seriesToggle) seriesToggle.click();
+  expectations["chart-series-toggle-restores-marks"] = seriesToggle?.getAttribute("aria-pressed") === "true" &&
+    seriesMarks?.hasAttribute("hidden") === false && getComputedStyle(seriesMarks).display !== "none";
+  if (chartViewToggle) chartViewToggle.click();
+  expectations["chart-view-toggle-opens-table-mode"] = chartFigureNode?.dataset.mode === "table" &&
+    chartPlotNode?.hasAttribute("hidden") === true && getComputedStyle(chartPlotNode).display === "none" &&
+    chartFigureNode.querySelector("details.chart-data")?.open === true;
+  let tableModePng;
+  if (chartPlotNode) {
+    tableModePng = await chartPngBlob(chartPlotNode, chartFigureNode);
+    const bitmap = await createImageBitmap(tableModePng);
+    const probe = document.createElement("canvas");
+    probe.width = bitmap.width;
+    probe.height = bitmap.height;
+    const context = probe.getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    expectations["chart-table-mode-series-groups-remain-enabled"] = seriesGroups.every(group =>
+      getComputedStyle(group).display !== "none");
+    for (const [index, group] of seriesGroups.entries()) {
+      const dot = group.querySelector(".chart-dot");
+      const center = markerCenters[index];
+      const pixel = context.getImageData(Math.round(center.x), Math.round(center.y), 1, 1).data;
+      const color = cssColor(getComputedStyle(dot).fill)?.channels ?? [];
+      expectations[`chart-png-from-table-mode-series-${index + 1}-marker`] = color.length === 3 &&
+        color.every((channel, channelIndex) => Math.abs(channel - pixel[channelIndex]) < 28);
+    }
+    bitmap.close();
+  } else expectations["chart-table-mode-series-groups-remain-enabled"] = false;
+  if (chartViewToggle) chartViewToggle.click();
+  expectations["chart-view-toggle-restores-plot-mode"] = chartFigureNode?.dataset.mode === "chart" &&
+    chartPlotNode?.hasAttribute("hidden") === false && getComputedStyle(chartPlotNode).display !== "none";
+  expectations["chart-image-download-control-exists"] = chartDownload?.textContent.trim() === "下載為圖像";
+  expectations["chart-table-copy-control-exists"] = chartCopy?.textContent.trim() === "複製資料表";
+  expectations["chart-table-copy-text-keeps-all-series"] = chartTableText(chartFigureNode?.querySelector("table")) ===
+    "x\tX\te\n4\t1.414213562375\t2.71\n5\t1.414213562373\t2.718";
+  const inspectPng = async blob => {
+    const expectedBackground = cssColor(getComputedStyle(chartFigureNode).backgroundColor)?.channels;
+    const expectedDots = [...chartPlotNode.querySelectorAll(".chart-series .chart-dot")].map(dot => {
+      const box = dot.getBBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2,
+        color: cssColor(getComputedStyle(dot).fill)?.channels };
+    });
+    const axis = [...chartPlotNode.querySelectorAll(".chart-axis")].at(-1);
+    const x1 = Number(axis?.getAttribute("x1")), x2 = Number(axis?.getAttribute("x2"));
+    const y1 = Number(axis?.getAttribute("y1")), y2 = Number(axis?.getAttribute("y2"));
+    const expectedAxis = cssColor(getComputedStyle(axis).stroke)?.channels;
+    const bitmap = await createImageBitmap(blob);
+    const probe = document.createElement("canvas");
+    probe.width = bitmap.width;
+    probe.height = bitmap.height;
+    const context = probe.getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    const sample = (x, y) => [...context.getImageData(Math.max(0, Math.min(bitmap.width - 1, Math.round(x))),
+      Math.max(0, Math.min(bitmap.height - 1, Math.round(y))), 1, 1).data].slice(0, 3);
+    const close = (a, b, tolerance) => Boolean(a?.length === 3 && b?.length === 3 &&
+      a.every((channel, index) => Math.abs(channel - b[index]) <= tolerance));
+    const background = sample(1, 1);
+    const dots = expectedDots.map(dot => close(sample(dot.x, dot.y), dot.color, 28));
+    const axisPixel = sample((x1 + x2) / 2, (y1 + y2) / 2);
+    const labels = [...chartPlotNode.querySelectorAll(".chart-labels text")];
+    let textPixels = 0;
+    for (const label of labels) {
+      const box = label.getBBox();
+      for (let y = Math.max(0, Math.floor(box.y)); y < Math.min(bitmap.height, Math.ceil(box.y + box.height)); y++) {
+        for (let x = Math.max(0, Math.floor(box.x)); x < Math.min(bitmap.width, Math.ceil(box.x + box.width)); x++) {
+          if (sample(x, y).some((channel, index) => Math.abs(channel - background[index]) > 28)) textPixels++;
+        }
+      }
+    }
+    bitmap.close();
+    return { backgroundMatches: close(background, expectedBackground, 8), dotsMatch: dots.every(Boolean),
+      axisVisible: close(axisPixel, expectedAxis, 64) && !close(axisPixel, expectedBackground, 8), textVisible: textPixels > 0 };
+  };
+  const originalTheme = document.documentElement.dataset.theme;
+  document.documentElement.dataset.theme = "dark";
+  const darkPng = await chartPngBlob(chartPlotNode, chartFigureNode);
+  const darkPngChecks = await inspectPng(darkPng);
+  document.documentElement.dataset.theme = "light";
+  const lightPng = await chartPngBlob(chartPlotNode, chartFigureNode);
+  const lightPngChecks = await inspectPng(lightPng);
+  document.documentElement.dataset.theme = originalTheme;
+  const pngHeader = [...new Uint8Array(await darkPng.slice(0, 8).arrayBuffer())];
+  expectations["chart-image-download-builder-returns-png"] = darkPng.type === "image/png" &&
+    JSON.stringify(pngHeader) === JSON.stringify([137, 80, 78, 71, 13, 10, 26, 10]);
+  expectations["chart-png-dark-background-axes-series-and-text"] = darkPngChecks.backgroundMatches &&
+    darkPngChecks.dotsMatch && darkPngChecks.axisVisible && darkPngChecks.textVisible;
+  expectations["chart-png-light-theme-background-axes-series-and-text"] = lightPngChecks.backgroundMatches &&
+    lightPngChecks.dotsMatch && lightPngChecks.axisVisible && lightPngChecks.textVisible;
+
+  const responseFixture = normalize({ id: "audit-quiz-disabled", markdown: "## Audit\n\n[choices slot]",
+    quizGroups: [{ start: "[choices slot]", count: 1, questions: [
+      { type: "choice", prompt: "Choose one.", multiple: false,
+        options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] },
+      { type: "choice", prompt: "Choose any.", multiple: true,
+        options: [{ value: "x", label: "X" }, { value: "y", label: "Y" }] }
+    ] }] }, "Audit");
+  addLesson(responseFixture);
+  select(responseFixture.id);
+  const responseForm = body.querySelector(".quiz-group");
+  const responseButton = responseForm?.querySelector('button[type="submit"]');
+  const radio = responseForm?.querySelector('input[type="radio"]');
+  const checkbox = responseForm?.querySelector('input[type="checkbox"]');
+  expectations["quiz-group-submit-starts-disabled"] = responseButton?.disabled === true;
+  if (radio) {
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const responseDoc = library.get(responseFixture.id);
+  expectations["quiz-group-submit-enables-for-radio-answer"] = responseButton?.disabled === false;
+  expectations["quiz-group-records-response"] = [...(responseDoc?.answers.values() ?? [])].some(values => values.includes("a"));
+  expectations["quiz-group-response-marks-unsaved-work"] = responseDoc?.dirty === true;
+  expectations["quiz-group-response-updates-draft-count"] = document.getElementById("draft-count").textContent.includes("未匯出");
+  const exportedResponse = typeof lessonExportData === "function" && responseDoc ? lessonExportData(responseDoc) : null;
+  expectations["quiz-group-export-includes-response"] = Object.values(exportedResponse?.responses ?? {})
+    .some(values => values.includes("a"));
+  if (exportedResponse) {
+    const restoredDoc = normalize({ ...exportedResponse, conversationId: "audit-quiz-restored" }, "Audit");
+    addLesson(restoredDoc);
+    select(restoredDoc.id);
+    const restoredRadio = body.querySelector('.quiz-group input[type="radio"][value="a"]');
+    expectations["quiz-group-restores-exported-response"] = Boolean(restoredRadio?.checked &&
+      !body.querySelector('.quiz-group button[type="submit"]')?.disabled);
+  } else expectations["quiz-group-restores-exported-response"] = false;
+  if (radio) {
+    radio.checked = false;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  expectations["quiz-group-submit-disables-when-cleared"] = responseButton?.disabled === true;
+  if (checkbox) {
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  expectations["quiz-group-submit-enables-for-checkbox-answer"] = responseButton?.disabled === false;
   const revealFixture = normalize({ id: "audit-reveal", markdown: "## Audit\n\n[reveal slot]",
     quizGroups: [{ start: "[reveal slot]", count: 1, questions: [{ type: "reveal", title: "Reveal question",
       prompt: "Compute $2+2$.", hint: "Start with **2**.", reference: "The result is **4**." }] }] }, "Audit");
@@ -820,6 +1063,227 @@ function markdownFixtures() {
   addLesson(duplicate);
   select(duplicate.id);
   expectations["anchor-after-quiz-replacement"] = [...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Kept note"));
+
+  const aliasText = "An unchanged assistant paragraph.";
+  const oldAliasKey = `old-assistant:a:${fingerprint(aliasText)}:1`;
+  const currentAliasKey = `new-assistant:${fingerprint(aliasText)}:1`;
+  const aliasFixture = normalize({
+    id: "audit-annotation-alias",
+    messages: [{ role: "assistant", id: "new-assistant", text: aliasText }],
+    annotations: { [oldAliasKey]: { note: "Migrated note", side: "right" } },
+    annotationAliases: [{ from: oldAliasKey, to: currentAliasKey, role: "assistant", text: aliasText }]
+  }, "Audit");
+  addLesson(aliasFixture);
+  select(aliasFixture.id);
+  expectations["old-annotation-renders-on-unique-unchanged-paragraph"] =
+    [...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Migrated note"));
+  expectations["old-annotation-moves-to-current-key"] = aliasFixture.annotations.has(currentAliasKey) &&
+    !aliasFixture.annotations.has(oldAliasKey);
+  expectations["old-annotation-migration-keeps-clean-save-state"] = aliasFixture.dirty === false &&
+    aliasFixture.savedAnnotations.has(currentAliasKey) && !aliasFixture.savedAnnotations.has(oldAliasKey);
+  expectations["annotation-alias-survives-export"] = lessonExportData(aliasFixture).annotationAliases?.length === 1;
+
+  function mountAliasFixture(id, messages, annotations, annotationAliases) {
+    const doc = normalize({ id, messages, annotations, annotationAliases }, "Audit");
+    addLesson(doc);
+    select(id);
+    return doc;
+  }
+
+  const crossRoleText = "Cross-role target paragraph.";
+  const crossRoleFrom = `old-cross-role:${fingerprint(crossRoleText)}:1`;
+  const crossRoleTo = `target-cross-role:${fingerprint(crossRoleText)}:1`;
+  const crossRole = mountAliasFixture("audit-alias-cross-role",
+    [{ role: "assistant", id: "target-cross-role", text: crossRoleText }],
+    { [crossRoleFrom]: { note: "Cross role note" } },
+    [{ from: crossRoleFrom, to: crossRoleTo, role: "user", text: crossRoleText }]);
+  expectations["reject-cross-role-alias-independently"] = crossRole.annotations.has(crossRoleFrom) &&
+    !crossRole.annotations.has(crossRoleTo);
+
+  const editedSourceText = "Original source paragraph.";
+  const editedTargetText = "Edited candidate paragraph.";
+  const editedFrom = `old-edited:${fingerprint(editedSourceText)}:1`;
+  const editedTo = `target-edited:${fingerprint(editedSourceText)}:1`;
+  const edited = mountAliasFixture("audit-alias-edited-paragraph",
+    [{ role: "assistant", id: "target-edited", text: editedTargetText }],
+    { [editedFrom]: { note: "Edited text note" } },
+    [{ from: editedFrom, to: editedTo, role: "assistant", text: editedSourceText }]);
+  expectations["reject-edited-paragraph-alias-independently"] = edited.annotations.has(editedFrom) &&
+    !edited.annotations.has(editedTo);
+
+  const sourceFingerprintText = "Source fingerprint must match.";
+  const sourceFingerprintFrom = `old-source-mismatch:${fingerprint("Unrelated source key.")}:1`;
+  const sourceFingerprintTo = `target-source-mismatch:${fingerprint(sourceFingerprintText)}:1`;
+  const sourceFingerprint = mountAliasFixture("audit-alias-source-fingerprint",
+    [{ role: "assistant", id: "target-source-mismatch", text: sourceFingerprintText }],
+    { [sourceFingerprintFrom]: { note: "Fingerprint mismatch note" } },
+    [{ from: sourceFingerprintFrom, to: sourceFingerprintTo, role: "assistant", text: sourceFingerprintText }]);
+  expectations["reject-source-fingerprint-mismatch"] = sourceFingerprint.annotations.has(sourceFingerprintFrom) &&
+    !sourceFingerprint.annotations.has(sourceFingerprintTo);
+
+  const collisionA = "t9m2fl1mlvmn5";
+  const collisionB = "1fo1zmh19bwqa3";
+  const collisionFingerprint = fingerprint(collisionA);
+  const collisionFrom = `old-collision:${collisionFingerprint}:1`;
+  const collisionTo = `target-collision:${collisionFingerprint}:1`;
+  const collision = mountAliasFixture("audit-alias-target-collision",
+    [{ role: "assistant", id: "target-collision", text: `${collisionA}\n\n${collisionB}` }],
+    { [collisionFrom]: { note: "Collision note" } },
+    [{ from: collisionFrom, to: collisionTo, role: "assistant", text: collisionA }]);
+  expectations["fixture-strings-have-same-fingerprint"] = fingerprint(collisionA) === fingerprint(collisionB);
+  expectations["reject-target-fingerprint-collision"] = collision.annotations.has(collisionFrom) &&
+    !collision.annotations.has(collisionTo);
+
+  const duplicateText = "Repeated target paragraph.";
+  const duplicateFrom = `old-duplicate:${fingerprint(duplicateText)}:1`;
+  const duplicateTo = `target-duplicate:${fingerprint(duplicateText)}:1`;
+  const duplicateAlias = mountAliasFixture("audit-alias-duplicate-target",
+    [{ role: "assistant", id: "target-duplicate", text: `${duplicateText}\n\n${duplicateText}` }],
+    { [duplicateFrom]: { note: "Duplicate target note" } },
+    [{ from: duplicateFrom, to: duplicateTo, role: "assistant", text: duplicateText }]);
+  expectations["reject-duplicate-paragraph-alias"] = duplicateAlias.annotations.has(duplicateFrom) &&
+    !duplicateAlias.annotations.has(duplicateTo);
+
+  const changedTargetText = "A separate valid target paragraph.";
+  const oneToManyFrom = `old-one-to-many:${fingerprint(changedTargetText)}:1`;
+  const oneToManyFirst = `target-one-to-many-a:${fingerprint(changedTargetText)}:1`;
+  const oneToManySecond = `target-one-to-many-b:${fingerprint(changedTargetText)}:1`;
+  const oneToMany = normalize({
+    id: "audit-alias-one-to-many",
+    messages: [
+      { role: "assistant", id: "target-one-to-many-a", text: changedTargetText },
+      { role: "assistant", id: "target-one-to-many-b", text: changedTargetText }
+    ],
+    annotations: { [oneToManyFrom]: { note: "One to many note" } },
+    annotationAliases: [
+      { from: oneToManyFrom, to: oneToManyFirst, role: "assistant", text: changedTargetText },
+      { from: oneToManyFrom, to: oneToManySecond, role: "assistant", text: changedTargetText }
+    ]
+  }, "Audit");
+  expectations["reject-one-to-many-aliases"] = oneToMany.annotationAliases.size === 0 &&
+    oneToMany.annotations.has(oneToManyFrom);
+
+  const manyToOneText = "One target with two old keys.";
+  const manyToOneTarget = `target-many-to-one:${fingerprint(manyToOneText)}:1`;
+  const manyToOneFirst = `old-many-to-one-a:${fingerprint(manyToOneText)}:1`;
+  const manyToOneSecond = `old-many-to-one-b:${fingerprint(manyToOneText)}:1`;
+  const manyToOne = normalize({
+    id: "audit-alias-many-to-one",
+    messages: [{ role: "assistant", id: "target-many-to-one", text: manyToOneText }],
+    annotations: {
+      [manyToOneFirst]: { note: "First source note" },
+      [manyToOneSecond]: { note: "Second source note" }
+    },
+    annotationAliases: [
+      { from: manyToOneFirst, to: manyToOneTarget, role: "assistant", text: manyToOneText },
+      { from: manyToOneSecond, to: manyToOneTarget, role: "assistant", text: manyToOneText }
+    ]
+  }, "Audit");
+  expectations["reject-many-to-one-aliases"] = manyToOne.annotationAliases.size === 0 &&
+    manyToOne.annotations.has(manyToOneFirst) && manyToOne.annotations.has(manyToOneSecond);
+
+  const conflictText = "Current key must win and old key must remain.";
+  const conflictFrom = `old-conflict:a:${fingerprint(conflictText)}:1`;
+  const conflictTo = `target-conflict:${fingerprint(conflictText)}:1`;
+  const conflictRecord = {
+    id: "audit-alias-conflict",
+    messages: [{ role: "assistant", id: "target-conflict", text: conflictText }],
+    annotations: {
+      [conflictFrom]: { note: "Old note", side: "left" },
+      [conflictTo]: { note: "Current note", side: "right" }
+    },
+    annotationAliases: [{ from: conflictFrom, to: conflictTo, role: "assistant", text: conflictText }]
+  };
+  const conflict = normalize(conflictRecord, "Audit");
+  addLesson(conflict);
+  select(conflict.id);
+  expectations["conflicting-keys-preserve-both-and-render-current"] =
+    conflict.annotations.get(conflictFrom)?.note === "Old note" &&
+    conflict.annotations.get(conflictTo)?.note === "Current note" &&
+    [...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Current note")) &&
+    ![...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Old note"));
+  expectations["conflict-is-recorded-without-dirtying-the-lesson"] = conflict.annotationAliasConflicts?.has(conflictFrom) &&
+    conflict.dirty === false;
+  const archivedConflict = normalize({
+    id: "audit-alias-conflict-without-current-alias",
+    messages: [{ role: "assistant", id: "old-conflict:a", text: conflictText }],
+    annotations: { [conflictFrom]: { note: "Old note", side: "left" } },
+    annotationAliasConflicts: [conflictFrom]
+  }, "Audit");
+  expectations["valid-alias-conflict-survives-without-current-alias"] =
+    archivedConflict.annotationAliasConflicts.has(conflictFrom) &&
+    lessonExportData(archivedConflict).annotationAliasConflicts?.includes(conflictFrom) === true;
+  const malformedConflict = normalize({
+    id: "audit-alias-malformed-conflict",
+    messages: [{ role: "assistant", id: "old-conflict:a", text: conflictText }],
+    annotationAliasConflicts: ["not-an-anchor"]
+  }, "Audit");
+  expectations["reject-malformed-alias-conflict-key"] = malformedConflict.annotationAliasConflicts.size === 0;
+  updateAnnotation(conflict, conflictTo, { note: "", guide: "", side: "right" });
+  render();
+  expectations["deleted-current-note-does-not-fall-back-in-session"] = !conflict.annotations.has(conflictTo) &&
+    conflict.annotations.get(conflictFrom)?.note === "Old note" &&
+    ![...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Old note"));
+  const conflictExport = lessonExportData(conflict);
+  expectations["conflict-marker-survives-json-reimport"] = conflictExport.annotationAliasConflicts?.includes(conflictFrom) === true &&
+    (() => {
+      conflict.savedAnnotations = new Map(conflict.annotations);
+      conflict.savedAnnotationAliasConflicts = new Set(conflict.annotationAliasConflicts);
+      updateDirty(conflict);
+      closeLesson(conflict);
+      const reimported = normalize(JSON.parse(JSON.stringify(conflictExport)), "Audit");
+      const added = addLesson(reimported);
+      select(reimported.id);
+      return added && library.get(reimported.id) === reimported &&
+        reimported.annotationAliasConflicts.has(conflictFrom) &&
+        !reimported.annotations.has(conflictTo) && reimported.annotations.has(conflictFrom) &&
+        ![...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Old note"));
+    })();
+
+  const catalogConflictId = "audit-alias-catalog-conflict";
+  const catalogStorage = new Map([[catalogAnnotationKey(catalogConflictId), JSON.stringify(Object.entries(conflictRecord.annotations))]]);
+  const testStorage = {
+    getItem: key => catalogStorage.get(key) ?? null,
+    setItem: (key, value) => catalogStorage.set(key, String(value))
+  };
+  const catalogConflictRecord = { ...conflictRecord, id: catalogConflictId };
+  let catalogReloadPassed = false;
+  if (typeof saveCatalogAnnotations === "function") {
+    const catalogConflict = normalizeCatalogLesson(catalogConflictRecord, testStorage);
+    const candidateAdded = addLesson(catalogConflict);
+    select(catalogConflict.id);
+    updateAnnotation(catalogConflict, conflictTo, { note: "", guide: "", side: "right" });
+    const savedConflict = saveCatalogAnnotations(catalogConflict, testStorage);
+    const candidateClosed = !catalogConflict.dirty && (closeLesson(catalogConflict), !library.has(catalogConflictId));
+
+    const otherVersionText = "A note saved while viewing the old lesson version.";
+    const oldVersionRecord = {
+      id: catalogConflictId,
+      messages: [{ role: "assistant", id: "old-conflict:a", text: `${conflictText}\n\n${otherVersionText}` }],
+      annotations: {}
+    };
+    const oldVersion = normalizeCatalogLesson(oldVersionRecord, testStorage);
+    const oldVersionAdded = addLesson(oldVersion);
+    select(oldVersion.id);
+    const otherVersionKey = `old-conflict:a:${fingerprint(otherVersionText)}:1`;
+    const conflictRetainedOnOldVersion = oldVersion.annotationAliasConflicts.has(conflictFrom);
+    updateAnnotation(oldVersion, otherVersionKey, { note: "Saved during old version", guide: "", side: "right" });
+    const oldVersionSaved = saveCatalogAnnotations(oldVersion, testStorage);
+    const oldVersionClosed = !oldVersion.dirty && (closeLesson(oldVersion), !library.has(catalogConflictId));
+
+    const reloadedCatalog = normalizeCatalogLesson(catalogConflictRecord, testStorage);
+    const reloadedCatalogAdded = addLesson(reloadedCatalog);
+    select(reloadedCatalog.id);
+    const storedCatalogRecord = JSON.parse(catalogStorage.get(catalogAnnotationKey(catalogConflictId)) || "null");
+    catalogReloadPassed = candidateAdded && savedConflict && candidateClosed && oldVersionAdded &&
+      conflictRetainedOnOldVersion && oldVersionSaved && oldVersionClosed && reloadedCatalogAdded &&
+      library.get(catalogConflictId) === reloadedCatalog && Array.isArray(storedCatalogRecord?.annotationAliasConflicts) &&
+      storedCatalogRecord.annotationAliasConflicts.includes(conflictFrom) &&
+      !reloadedCatalog.annotations.has(conflictTo) && reloadedCatalog.annotations.get(conflictFrom)?.note === "Old note" &&
+      reloadedCatalog.annotationAliasConflicts.has(conflictFrom) &&
+      ![...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Old note"));
+  }
+  expectations["catalog-storage-preserves-alias-conflict-after-delete-and-reload"] = catalogReloadPassed;
   return Object.entries(expectations).filter(([, passed]) => !passed).map(([type]) => ({ id: raw.id, type }));
 }
 
