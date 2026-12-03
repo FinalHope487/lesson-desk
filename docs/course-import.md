@@ -11,6 +11,12 @@
 
 ## 接手與驗收
 
+**瀏覽器驗收與判定**
+
+開工先在當前環境確認驗收入口可用。ChatGPT 原頁使用已授權的網頁工具擷取。隔離候選預設從專案既有的本機 Node.js Playwright 啟動 Chrome／Chromium，開啟隔離副本的 `index.html`。對同一候選雜湊核對原頁與呈現結果、桌面與窄版、必要互動，以及作答匯出後重新匯入。保存操作結果和截圖，再登記 `browser`。章節稽核通過仍須完成這些操作。若入口受工具限制，記下實際錯誤，依工具規則採用可用的驗收入口或交接同一候選的實測證據。
+
+現有 Reader 能處理的可見錯誤，修正後重驗。使用者明示只需記錄的未知元件，須記原頁位置、候選呈現、無法解析的證據及影響，並列入對帳。`pending` 只列會阻擋本輪驗收的缺項。必要功能的證據不足時留在 `build`，不得把它歸為未知元件。只有本輪必要檢查全過，且 `browser` 證據對應同一個候選與建置檔，才可在批次登記 `verify`。候選變更後須重驗。
+
 用 `node tools/course-import.cjs status` 找未結案紀錄，指定 `status <對話UUID> <嘗試名稱>` 時顯示該次雜湊。每次嘗試都有獨立的 `.course-batch/imports/<對話UUID>/<嘗試名稱>/`。嘗試名稱用小寫字母、數字與連字號，分支用原始回覆 UUID 或原頁的正整數序號。
 
 | 階段 | 接手動作 |
@@ -29,6 +35,6 @@
 | `branch`、`sourceHash`、`candidateHash` | 讀取同次嘗試的 `status`。 |
 | `artifact`、`artifactHash` | 私有嘗試目錄內的建置教材 JS 檔名及 SHA-256。兩個階段須指向相同內容。 |
 | `proof` | 紀錄實際命令、結束碼、案例數、對帳、截圖及其他證據的位置。 |
-| `checks`、`pending` | `browser` 必填。逐項驗證後填 `{"sourceMatch":true,"desktop":true,"narrow":true,"interactions":true,"savedWork":true}`。確認必要項皆有結果後填 `pending: []`。仍缺資料或互動行為時留在 `build` 並保存待辦。 |
+| `checks`、`pending` | `browser` 必填。依本節的瀏覽器驗收條件逐項通過後填 `{"sourceMatch":true,"desktop":true,"narrow":true,"interactions":true,"savedWork":true}`，並填 `pending: []`。仍有阻擋本輪驗收的缺項時，留在 `build` 並保存待辦。 |
 
 工具核對檔案、階段和雜湊。操作者負責查閱對帳與實測證據。
