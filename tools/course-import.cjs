@@ -173,6 +173,23 @@ function status(dir, id) {
   return state;
 }
 
+function importAttempts(imports, id) {
+  requireCondition(!id || uuid.test(id), '匯入對話 ID 不符');
+  if (!fs.existsSync(imports)) return [];
+  requireCondition(path.relative(imports, fs.realpathSync(imports)) === '', '私有目錄不可經由連結指向別處');
+  return fs.readdirSync(imports, {withFileTypes:true}).filter(entry => entry.isDirectory() && uuid.test(entry.name) && (!id || entry.name===id))
+    .flatMap(({name}) => {
+      const directory=path.join(imports,name);
+      return fs.readdirSync(directory,{withFileTypes:true}).filter(entry => entry.isDirectory() && runName.test(entry.name))
+        .map(({name:run}) => {
+          const attempt=path.join(directory,run);
+          const startedAt=fs.statSync(attempt).birthtimeMs;
+          try { return {id:name,run,startedAt,...status(attempt,name)}; }
+          catch(error) { return {id:name,run,stage:'blocked',error:error.code??error.message}; }
+        });
+    });
+}
+
 function reportError(error) {
   console.error(error.code ?? error.message);
   process.exitCode = 1;
@@ -180,21 +197,7 @@ function reportError(error) {
 
 function main([command, id, run, argument, input, ...extra]) {
   if (command === 'status' && !id) {
-    const attempts = [];
-    if (fs.existsSync(root)) {
-      requireCondition(path.relative(root, fs.realpathSync(root)) === '', '私有目錄不可經由連結指向別處');
-      for (const conversation of fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && uuid.test(entry.name))) {
-        const parent = path.join(root, conversation.name);
-        for (const attempt of fs.readdirSync(parent, { withFileTypes: true }).filter(entry => entry.isDirectory() && runName.test(entry.name))) {
-          try {
-            attempts.push({ id: conversation.name, run: attempt.name, ...status(path.join(parent, attempt.name), conversation.name) });
-          } catch (error) {
-            attempts.push({ id: conversation.name, run: attempt.name, stage: 'blocked', error: error.code ?? error.message });
-          }
-        }
-      }
-    }
-    console.log(JSON.stringify(attempts));
+    console.log(JSON.stringify(importAttempts(root)));
     return;
   }
   requireCondition(uuid.test(id ?? '') && runName.test(run ?? '') && !extra.length,
@@ -227,8 +230,8 @@ function main([command, id, run, argument, input, ...extra]) {
   console.log(JSON.stringify(state));
 }
 
-try {
-  main(process.argv.slice(2));
-} catch (error) {
-  reportError(error);
+module.exports={importAttempts};
+if (require.main===module) {
+  try { main(process.argv.slice(2)); }
+  catch (error) { reportError(error); }
 }

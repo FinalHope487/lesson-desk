@@ -1,11 +1,11 @@
 // Usage: node audit-course-browser.js [--local | --online]
-//   [--fixtures-only | --sample | --batch=<number> | --all-media | --lesson=<ID>] [--chapter-audit]
+//   [--fixtures-only | --sample | --batch=<number> | --all-media | --lesson=<ID>] [--chapter-audit] [--batch-evidence]
 // Requires Playwright. Set PLAYWRIGHT_MODULE and CHROME_PATH for a custom installation.
 const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
-const { contentVersion } = require("./tools/course-release.cjs");
+const { contentVersion, releaseEvidence, writeBatchAudit } = require("./tools/course-release.cjs");
 let chromium;
 
 const local = process.argv.includes("--local");
@@ -14,6 +14,7 @@ const fixturesOnly = process.argv.includes("--fixtures-only");
 const sample = process.argv.includes("--sample");
 const allMedia = process.argv.includes("--all-media");
 const chapterAudit = process.argv.includes("--chapter-audit");
+const batchEvidence = process.argv.includes("--batch-evidence");
 const visualizationAudit = process.argv.includes("--visualization-audit");
 const batchArgument = process.argv.find(arg => arg.startsWith("--batch="));
 const batch = batchArgument === undefined ? null : Number(batchArgument.slice("--batch=".length));
@@ -33,6 +34,7 @@ const releaseHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const pageUrl = online ? onlinePage
   : pathToFileURL(local ? localPage : path.join(root, "index.html")).href;
 const report = { edition: online ? "online" : local ? "local" : "pages", checks: {}, issues: [] };
+let auditTarget;
 const chemistryChapter = "6afd5445-1e00-83e8-8dfa-b2637590b63b";
 // Counts verified in the original conversation, independently of the export.
 const verifiedChapterCounts = {
@@ -1295,6 +1297,12 @@ async function markdownFixtures() {
 }
 
 async function main() {
+  if (batchEvidence && (!(local || online) || visualizationAudit || fixturesOnly || sample || batch !== null || lessonOptions.length)) {
+    throw new Error("--batch-evidence requires a full --local or --online audit");
+  }
+  if (batchEvidence && !fs.existsSync(path.join(root, ".course-batch", "checkpoint.sqlite"))) {
+    throw new Error("--batch-evidence requires the checkout with the batch checkpoint");
+  }
   if (visualizationAudit) {
     if ([local, online, fixturesOnly, sample, batch !== null, lessonOptions.length > 0, allMedia, chapterAudit].some(Boolean)) {
       throw new Error("--visualization-audit runs by itself");
@@ -1308,6 +1316,10 @@ async function main() {
   if (new Set(lessonOptions).size !== lessonOptions.length) throw new Error("Duplicate lesson IDs");
   if (batch !== null && (!Number.isSafeInteger(batch) || batch < 1 || String(batch) !== batchArgument.slice(8))) {
     throw new Error("Expected a positive sample batch number");
+  }
+  if (batchEvidence) {
+    auditTarget = releaseEvidence(root).release("pages")?.version;
+    if (!auditTarget) throw new Error("Cannot verify a release without a catalog");
   }
   if (local || (!online && fs.existsSync(localPage))) {
     const offlineHtml = fs.readFileSync(localPage, "utf8");
@@ -1439,9 +1451,18 @@ async function main() {
     ? `-selected-${createHash("sha256").update(lessonOptions.join("\n")).digest("hex").slice(0, 8)}` : "";
   const suffix = fixturesOnly ? "-fixtures" : sample ? "-sample" : batch !== null ? `-batch-${batch}`
     : selectionSuffix || (allMedia ? "-all-media" : "");
-  const filename = path.join("reports", `course-browser-audit-${report.edition}${suffix}${chapterAudit ? "-chapters" : ""}.json`);
-  fs.mkdirSync(path.join(__dirname, "reports"), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, filename), JSON.stringify(report, null, 2) + "\n");
+  let filename;
+  if (batchEvidence) {
+    const evidence = releaseEvidence(root);
+    if (report.version !== auditTarget || report.version !== evidence.release("pages")?.version || local && !evidence.offlineMatches()) {
+      throw new Error("Release changed during the audit; run the audit again");
+    }
+    filename = writeBatchAudit(root, report);
+  } else {
+    filename = path.join("reports", `course-browser-audit-${report.edition}${suffix}${chapterAudit ? "-chapters" : ""}.json`);
+    fs.mkdirSync(path.join(root, "reports"), { recursive: true });
+    fs.writeFileSync(path.join(root, filename), JSON.stringify(report, null, 2) + "\n");
+  }
   const byType = {};
   for (const { type } of report.issues) byType[type] = (byType[type] ?? 0) + 1;
   const subjects = report.samples?.reduce((result, { subject }) => ({ ...result, [subject]: (result[subject] ?? 0) + 1 }), {});
@@ -1451,5 +1472,13 @@ async function main() {
 
 main().catch(error => {
   console.error("Browser audit failed:", error.message);
+  if (auditTarget) {
+    try {
+      writeBatchAudit(root, { ...report, version: auditTarget,
+        issues: [...report.issues, { type: "audit-error", message: error.message }] });
+    } catch (writeError) {
+      console.error("Could not record failed batch audit:", writeError.message);
+    }
+  }
   process.exitCode = 1;
 });

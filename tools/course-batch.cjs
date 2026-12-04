@@ -69,6 +69,122 @@ function currentState(unit,evidence) {
   if (unit.state!=='verified') return unit.state;
   return unit.lessonVersion && unit.lessonVersion===evidence?.lessonVersion(unit.edition,unit.cid) ? 'verified' : 'stale';
 }
+
+function deliveryEdition(s) {
+  const editions=[...new Set(s.units.map(u=>u.edition).filter(Boolean))];
+  return editions.length===1?editions[0]:s.deliveryEdition??'pages';
+}
+
+const deliveryKey=(edition,version)=>`${edition}:${version}`;
+
+function releaseChecks(s,edition,evidence) {
+  const pendingUnits=s.units.filter(u=>u.state!=='reuse' &&
+    (u.edition!==edition || currentState(u,evidence)!=='verified')).map(u=>u.id);
+  let release, releaseError;
+  try { release=evidence?.release(edition); }
+  catch(error) { releaseError=error.code??error.message; }
+  const missingUnits=release?s.units.filter(u=>!release.ids.includes(u.cid)).map(u=>u.id):[];
+  const mismatchedUnits=release?s.units.filter(u=>u.stageArtifactHash && !missingUnits.includes(u.id) &&
+    u.stageArtifactHash!==evidence.artifactHash(edition,u.cid)).map(u=>u.id):[];
+  const audits={};
+  if (edition==='pages' && release) for (const target of ['local','online']) {
+    const filename=`.course-batch/releases/${release.version}/course-browser-audit-${target}.json`;
+    let state='missing', detail;
+    try {
+      const report=evidence.browserAudit(target,release.version);
+      if (report) {
+        if (report.version!==release.version) state='stale';
+        else if (report.edition!==target || !Array.isArray(report.issues)) state='invalid';
+        else if (report.issues.length) { state='failed'; detail=`${report.issues.length} 個問題`; }
+        else if (report.checks?.catalog!==release.ids.length || report.checks?.lessons!==release.ids.length ||
+            target==='online' && report.verifiedOnlineLessons!==release.ids.length) state='incomplete';
+        else if (target==='local' && !evidence.offlineMatches()) state='offline_mismatch';
+        else state='passed';
+      }
+    } catch(error) { state='invalid'; detail=error.code??error.message; }
+    audits[target]={state,filename,...(state==='passed'?{lessons:release.ids.length}:{}),...(detail?{detail}:{})};
+  }
+  return {pendingUnits,release,releaseError,missingUnits,mismatchedUnits,audits};
+}
+
+function pendingImports(s,evidence) {
+  return s.units.filter(u=>u.stageRun && ['staged','verified'].includes(u.state)).flatMap(u=>{
+    try {
+      const matches=(evidence?.importAttempts?.(u.cid)??[]).filter(a=>a.branch===u.branch && a.run!==u.stageRun &&
+        a.startedAt>u.stageAt).map(({run,stage})=>({run,stage}));
+      return matches.length?[{unit:u.id,branch:u.branch,matches}]:[];
+    } catch(error) { return [{unit:u.id,branch:u.branch,invalid:[{error:error.code??error.message}]}]; }
+  });
+}
+
+function requireDeliveryReady(s,e,evidence) {
+  const edition=e.edition??deliveryEdition(s);
+  check(['pages','private'].includes(edition),'交付類型不符');
+  const {pendingUnits,release,missingUnits,mismatchedUnits,audits}=releaseChecks(s,edition,evidence);
+  check(!mismatchedUnits.length,`正式教材與對帳候選不符：${mismatchedUnits.join('、')}`);
+  check(!pendingImports(s,evidence).length,'仍有新開或無法確認的重匯，請先核對候選');
+  check(!pendingUnits.length,'仍有篇目缺少本次交付版本的驗證');
+  check(release && e.releaseVersion===release.version && !missingUnits.length,
+    '交付版本不符，或正式目錄缺少篇目');
+  if (edition==='pages') for (const [target,audit] of Object.entries(audits)) {
+    check(audit.state==='passed',`需要相同版本、涵蓋全站且通過的${target==='local'?'離線入口':'公開站'}稽核（${audit.state}，${audit.filename}）`);
+  }
+  return edition;
+}
+
+function workflowStatus(s,evidence,units,item,edition=deliveryEdition(s)) {
+  const gate=(step,state,next,details={})=>({step,totalSteps:23,state,next,...details});
+  if (s.phase==='done') return s.aborted?gate(null,'aborted','本批已中止'):gate(23,'done','本批已結案');
+  if (s.phase!=='batch') {
+    const waiting=s.phase==='outline'||s.phase==='plan';
+    return gate(null,waiting?'waiting_user':'unknown',hints[s.phase],{stepRange:[1,4]});
+  }
+  const pendingSource=units.filter(u=>['ready','sending','waiting','retry','clicking','blocked'].includes(u.state));
+  if (pendingSource.length) {
+    // The 23-step source workflow puts generation and its recovery in step 5.
+    const step=['ready','sending','retry','clicking'].includes(item.state)?5:6;
+    const retryAt=item.state==='ready'?s.nextSend:item.state==='waiting'?item.after:undefined;
+    const wait=retryAt>Date.now();
+    return gate(step,item.state==='blocked'?'blocked':wait?'waiting_time':'pending',
+      wait?`等 ${new Date(retryAt).toISOString()} 再${item.state==='ready'?'核對並送出':'讀取原對話'}`:hints[item.state],
+      {pendingUnits:pendingSource.map(u=>u.id),unit:item.id,...(wait?{retryAt}:{})});
+  }
+  const awaitingStage=units.filter(u=>u.state==='complete');
+  if (awaitingStage.length) {
+    const imports=awaitingStage.map(u=>{
+      try {
+        const attempts=evidence?.importAttempts?.(u.cid)??[];
+        return {unit:u.id,branch:u.branch,
+          matches:attempts.filter(a=>a.branch===u.branch).map(({run,stage})=>({run,stage})),
+          invalid:attempts.filter(a=>a.stage==='blocked').map(({run,error})=>({run,error}))};
+      } catch(error) { return {unit:u.id,branch:u.branch,matches:[],invalid:[{error:error.code??error.message}]}; }
+    });
+    return gate(null,'unknown',imports.some(u=>u.matches.length===0)
+      ? '核對缺少目前分支證據的篇目，再保存或恢復來源擷取'
+      : '核對目前分支的來源、匯出與候選，完成後登記 stage',
+    {stepRange:[7,15],pendingUnits:awaitingStage.map(u=>u.id),imports});
+  }
+  const {pendingUnits,release,releaseError,missingUnits,mismatchedUnits,audits}=releaseChecks(s,edition,evidence);
+  const details={edition,releaseVersion:release?.version,pendingUnits,audits,
+    verifiedUnits:s.units.length-pendingUnits.length,totalUnits:s.units.length};
+  const imports=pendingImports(s,evidence);
+  if (imports.length) return gate(null,'pending_reimport','核對新開重匯的候選及分支，確認採用後登記 stage',
+    {...details,stepRange:[12,15],pendingUnits:imports.map(u=>u.unit),imports});
+  if (!release || missingUnits.length) return gate(null,'unknown','核對正式入口與目錄，再確認候選已整合',
+    {...details,stepRange:[16,19],missingUnits,blocker:releaseError??'缺正式入口、教材目錄或本批篇目'});
+  if (mismatchedUnits.length) return gate(18,'blocked','核對並整合與對帳候選一致的教材',
+    {...details,pendingUnits:mismatchedUnits,blocker:'正式教材與對帳候選不符'});
+  const local=audits.local;
+  if (local?.state==='offline_mismatch') return gate(19,'blocked','同步離線入口，再執行離線稽核',details);
+  if (local && local.state!=='passed') return gate(21,'blocked','補做本版本的離線全站稽核',details);
+  if (pendingUnits.length) return gate(22,'pending','核對逐篇畫面證據並登記本版 verify',details);
+  if (audits.online && audits.online.state!=='passed') return gate(23,'blocked','核對公開部署並補做本版本的全站稽核',details);
+  const delivered=s.deliveries?.[deliveryKey(edition,release.version)];
+  if (!delivered) return gate(23,'ready_to_deliver','先查是否已交付本版本；尚未交付才送出，並登記 deliver',details);
+  if (delivered.withdrawn) return gate(23,'needs_revision','核對使用者指出的缺陷，修正後重新驗證與交付',details);
+  if (!delivered.accepted) return gate(23,'waiting_user','等使用者驗收本版本，有回覆才登記 accept',details);
+  return gate(23,'ready_to_finish','執行 finish 結案',details);
+}
 function change(s,e,now,delay,evidence) {
   const a=e.action;
   if(['result','clicked'].includes(a)) {
@@ -154,7 +270,7 @@ function change(s,e,now,delay,evidence) {
       check(audit?.branch===u.branch,'對帳分支與目前回覆不符');
       check(audit.artifactHash===e.artifactHash,'對帳與候選版本不符');
       check(!audit.issues.length,`來源對帳未通過：${JSON.stringify(audit.issues.slice(0,5))}（共 ${audit.issues.length} 項）`);
-      Object.assign(u,{state:'staged',stageArtifactHash:e.artifactHash,stageRun:e.run});
+      Object.assign(u,{state:'staged',stageArtifactHash:e.artifactHash,stageRun:e.run,stageAt:now});
       delete u.lessonVersion;
       delete u.edition;
       break;
@@ -171,27 +287,37 @@ function change(s,e,now,delay,evidence) {
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;
     }
+    case 'deliver':
+    case 'accept':
     case 'finish': {
       phase('batch');
-      const edition=e.edition??'pages';
-      check(['pages','private'].includes(edition),'交付類型不符');
-      check(s.units.every(v=>v.state==='reuse'||(v.edition===edition&&currentState(v,evidence)==='verified')),
-        '仍有篇目缺少本次交付版本的驗證');
-      check(typeof e.userApproval==='string' && e.userApproval.trim(),'需要使用者驗收原話');
-      const release=evidence?.release(edition);
-      const releaseIds=new Set(release?.ids);
-      check(release && e.releaseVersion===release.version && s.units.every(v=>releaseIds.has(v.cid)),
-        '交付版本與使用者驗收版本不符，或正式目錄缺少篇目');
-      if (edition==='pages') {
-        for (const target of ['local','online']) {
-          const report=evidence.browserAudit(target);
-          check(report?.edition===target && report.version===release.version && Array.isArray(report.issues) &&
-            !report.issues.length && report.checks?.catalog===releaseIds.size && report.checks?.lessons===releaseIds.size &&
-            (target==='online'?report.verifiedOnlineLessons===releaseIds.size:evidence.offlineMatches()),
-          '需要相同版本、涵蓋全站且通過的'+(target==='online'?'公開站':'離線入口')+'稽核');
+      const edition=requireDeliveryReady(s,e,evidence);
+      const key=deliveryKey(edition,e.releaseVersion);
+      const delivered=s.deliveries?.[key];
+      check(!delivered?.withdrawn,'這個版本已退回，請先修正並交付新版');
+      if (a==='deliver') {
+        check(!delivered,'本版本已交付，勿重複送出');
+        (s.deliveries??={})[key]={};
+        s.deliveryEdition=edition;
+      } else {
+        check(delivered,'需先登記本版本的交付');
+        if (a==='accept') {
+          check(!delivered.accepted,'本版本已登記驗收');
+          check(typeof e.userApproval==='string' && e.userApproval.trim(),'需要使用者驗收原話');
+          delivered.accepted=true;
+        } else {
+          check(delivered.accepted,'缺少本版本的使用者驗收，先登記 accept');
+          s.phase='done';
         }
       }
-      s.phase='done';
+      break;
+    }
+    case 'withdraw': {
+      phase('batch');
+      const delivered=s.deliveries?.[deliveryKey(e.edition??deliveryEdition(s),e.releaseVersion)];
+      check(delivered, '缺少可退回的交付版本');
+      check(!delivered.withdrawn,'此版本已退回');
+      delivered.withdrawn=true;
       break;
     }
     case 'abort':
@@ -209,16 +335,17 @@ function brief(u,evidence,active) {
   const state=active?currentState(u,evidence):u.state;
   return {...rest,state,next:hints[state]};
 }
-function status(s,rev,evidence) {
+function status(s,rev,evidence,edition) {
   if(!s) return {rev,next:'無批次；續跑時勿重新 start'};
   const counts={};
   const active=s.phase==='batch';
   const units=s.units.map(u=>brief(u,evidence,active));
   for(const u of units) counts[u.state]=(counts[u.state]||0)+1;
-  const order=['sending','clicking','ready','waiting','retry','complete','staged','stale','blocked'];
+  const order=['sending','clicking','ready','waiting','retry','blocked','complete','staged','stale'];
   const item=active ? order.map(p=>units.find(u=>u.state===p)).find(Boolean) : undefined;
+  const workflow=workflowStatus(s,evidence,units,item,edition);
   return {rev,phase:s.phase,scope:s.scope.slice(0,80),project:s.project,url:s.url,counts,
-    nextSend:s.nextSend,next:hints[item?.state||s.phase]||hints.finish,item};
+    nextSend:s.nextSend,next:workflow.next,item,workflow};
 }
 function main([cmd,arg,editionArg]) {
   if(cmd==='resume'&&!fs.existsSync(dir)) return;
@@ -268,12 +395,15 @@ function main([cmd,arg,editionArg]) {
     const u=s.units.find(v=>String(v.id)===arg);
     if(cmd==='resume') {
       if(s.phase!=='done') {
-        const {next,item}=status(s,rev,evidence);
-        console.log('講義批次 rev='+rev+' 單元='+(item?.id??'-')+' 重試='+(item?.tries??0)+'/3。'+next+'。先讀 docs/course-batch.md 並跑 node tools/course-batch.cjs status；勿自動重送。');
+        const {workflow,item}=status(s,rev,evidence);
+        const position=workflow.step?`第 ${workflow.step}/${workflow.totalSteps} 步`:`第 ${workflow.stepRange.join('–')}/${workflow.totalSteps} 步，精確關卡待確認`;
+        const pending=workflow.pendingUnits?.length?`待處理 ${workflow.pendingUnits.join('、')}。`:'';
+        console.log(`講義批次 rev=${rev}，${position}。${pending}${item?`單元=${item.id} 重試=${item.tries}/3。`:''}${workflow.next}。詳細：node tools/course-batch.cjs status；勿自動重送。`);
       }
       return;
     }
     if(cmd==='status'&&!arg) return print(status(s,rev,evidence));
+    if(cmd==='status'&&['pages','private'].includes(arg)&&!editionArg) return print(status(s,rev,evidence,arg));
     if(cmd==='status'&&u) {
       const edition=editionArg??u.edition??'pages';
       check(['pages','private'].includes(edition),'交付類型不符');
@@ -292,7 +422,7 @@ function main([cmd,arg,editionArg]) {
       const found=db.prepare('SELECT record FROM events WHERE rev=?').get(Number(arg));
       check(found); return print(JSON.parse(found.record));
     }
-    throw Error('用法：status [id [pages或private]] | release [pages或private] | list | prompt A或id | event rev | apply JSON檔');
+    throw Error('用法：status [pages或private | id [pages或private]] | release [pages或private] | list | prompt A或id | event rev | apply JSON檔');
   } finally { db.close(); }
 }
 module.exports={change,prompt,status};

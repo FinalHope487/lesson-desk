@@ -2,7 +2,7 @@
 
 最後更新：2026-12-04。只記目前生效的事；理由與沿革看 Git 與 `DECISIONS.md`。上限 6 KiB。
 
-啟動、換 session 或 compact 後，若根目錄有 名為 .course-batch 的資料夾，先跑 `node tools/course-batch.cjs status`。新增或續做講義必讀 `docs/course-batch.md`，依紀錄的下一步接手。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
+啟動、換 session 或 compact 後，若根目錄有 `.course-batch/`，先跑 `node tools/course-batch.cjs status`，依 `workflow` 的步驟、缺證據及下一步接手。新增或續做講義必讀 `docs/course-batch.md`。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
 
 ## 目標
 
@@ -21,7 +21,7 @@
 
 ## 下一步
 
-- 高三選修數學甲 I：正式目錄、manifest、教材檔均為 109 篇且缺少 0 篇。數甲六篇的靜態檢查、桌面／窄版及離線章節稽核見 `docs/project-rules.md`。批次 rev48 的六篇歷史驗收未綁定教材版本，仍為 `stale`，原驗收紀錄保留。續做時依批次流程核對對帳、離線及公開站證據，登記驗證版本後交付 user 驗收。數學歸納法手冊目標待後續單元核對。
+- 高三選修數學甲 I：正式目錄、manifest、教材檔均為 109 篇且缺少 0 篇。離線和公開站的全站報告已按各自交付版本收錄。續做時由 `status` 查待登記的逐篇驗證，依批次流程核對證據後交付 user 驗收。數學歸納法手冊目標待後續單元核對。
 
 ## 停損訊號
 

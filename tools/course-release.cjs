@@ -1,11 +1,29 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 
 const lessonId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const versionHash = /^[a-f0-9]{64}$/;
 const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
+function auditReportPath(root, version, edition) {
+  if (!versionHash.test(version ?? '') || !['local','online'].includes(edition)) throw Error('稽核版本或類型不符');
+  return path.join(root, '.course-batch', 'releases', version, `course-browser-audit-${edition}.json`);
+}
+
+function writeBatchAudit(root, report) {
+  const filename = auditReportPath(root, report.version, report.edition);
+  fs.mkdirSync(path.dirname(filename), {recursive:true});
+  const temporary = filename + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temporary, JSON.stringify(report, null, 2) + '\n', {flag:'wx'});
+    fs.renameSync(temporary, filename);
+  } finally {
+    fs.rmSync(temporary, {force:true});
+  }
+  return path.relative(root, filename);
+}
 
 function readerAssets(html) {
   const files = ['reader.js', 'reader.css', 'lesson-markdown.js',
@@ -68,6 +86,9 @@ function releaseEvidence(root) {
     return sites.get(edition);
   }
   return {
+    importAttempts(id) {
+      return require('./course-import.cjs').importAttempts(path.join(root,'.course-batch','imports'),id);
+    },
     stageAudit(id, run) {
       return require('./course-quality.cjs').stageAudit(root, id, run);
     },
@@ -94,8 +115,8 @@ function releaseEvidence(root) {
       const { directory, page, html, catalog } = siteInfo;
       return { ids: [...catalog.keys()], version: contentVersion(directory, page, html, [...catalog.values()]) };
     },
-    browserAudit(edition) {
-      const report = path.join(root, 'reports', `course-browser-audit-${edition}.json`);
+    browserAudit(edition, version) {
+      const report = auditReportPath(root, version, edition);
       return fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : null;
     },
     offlineMatches() {
@@ -106,4 +127,4 @@ function releaseEvidence(root) {
   };
 }
 
-module.exports = { contentVersion, releaseEvidence, versionHash };
+module.exports = { auditReportPath, contentVersion, releaseEvidence, versionHash, writeBatchAudit };

@@ -5,6 +5,7 @@ const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {change,prompt,status}=require('./course-batch.cjs');
+const { auditReportPath, releaseEvidence }=require('./course-release.cjs');
 const project='g-p-'+'a'.repeat(32);
 const url=n=>'https://chatgpt.com/g/'+project+'-test/c/00000000-0000-0000-0000-00000000000'+n;
 const start={action:'start',scope:'物理 $&',project,proof:'example',rev:0};
@@ -23,6 +24,124 @@ function fixture(n, evidence) {
   return {s,act,send};
 }
 const stagedProof={branch:'1',run:'test-candidate',artifactHash:'a'.repeat(64)};
+test('接手摘要指出首次缺證據的關卡，同時保留後續已通過的稽核',()=>{
+  const releaseVersion='c'.repeat(64);
+  const ids=[1,2].map(i=>url(i).split('/').at(-1));
+  const readyReport=edition=>({edition,version:releaseVersion,issues:[],verifiedOnlineLessons:2,checks:{catalog:2,lessons:2}});
+  let local=readyReport('local'), online=readyReport('online'), lessonVersion='a'.repeat(64);
+  let artifact=stagedProof.artifactHash;
+  const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>artifact,lessonVersion:()=>lessonVersion,
+    release:()=>({version:releaseVersion,ids}), offlineMatches:()=>true,
+    browserAudit:edition=>edition==='local'?local:online};
+  const {s,act,send}=fixture(2,evidence);
+  const read=()=>status(s,48,evidence).workflow;
+  assert.equal(read().step,5);
+  for(const id of [1,2]) {
+    send(id);
+    act('result',{id,result:'complete',branch:'1'});
+  }
+  assert.equal(read().state,'unknown');
+  assert.deepEqual(read().stepRange,[7,15]);
+  for(const id of [1,2]) {
+    act('stage',{...stagedProof,id});
+    act('verify',{id,lessonVersion});
+  }
+  artifact='d'.repeat(64);
+  assert.equal(read().step,18);
+  assert.deepEqual(read().pendingUnits,[1,2]);
+  assert.throws(()=>act('deliver',{releaseVersion}),/對帳候選/);
+  artifact=stagedProof.artifactHash;
+  local=null;
+  assert.equal(read().audits.local.state,'missing');
+  assert.equal(read().step,21);
+  local=readyReport('local');
+  online={...readyReport('online'),version:'d'.repeat(64)};
+  assert.equal(read().audits.online.state,'stale');
+  assert.throws(()=>act('deliver',{releaseVersion}),/公開站/);
+  online=readyReport('online');
+  assert.equal(read().state,'ready_to_deliver');
+  assert.throws(()=>act('finish',{releaseVersion,userApproval:'驗收通過'}),/交付/);
+  act('deliver',{releaseVersion});
+  assert.equal(read().state,'waiting_user');
+  assert.throws(()=>act('deliver',{releaseVersion}),/已交付/);
+  assert.throws(()=>act('accept',{releaseVersion:'d'.repeat(64),userApproval:'驗收通過'}),/版本/);
+  act('accept',{releaseVersion,userApproval:'驗收通過'});
+  assert.equal(read().state,'ready_to_finish');
+  lessonVersion='b'.repeat(64);
+  assert.equal(read().step,22);
+  assert.deepEqual(read().pendingUnits,[1,2]);
+  assert.equal(read().audits.online.state,'passed');
+  assert.throws(()=>act('finish',{releaseVersion}),/驗證/);
+  lessonVersion='a'.repeat(64);
+  act('withdraw',{releaseVersion,proof:'使用者指出 U1 仍有缺陷'});
+  assert.equal(read().state,'needs_revision');
+  assert.throws(()=>act('finish',{releaseVersion}),/修正/);
+});
+
+test('恢復較早交付版本時，交付與退回紀錄仍屬於原版本',()=>{
+  const first='a'.repeat(64), second='b'.repeat(64);
+  let releaseVersion=first;
+  const lessonVersion='c'.repeat(64);
+  const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,
+    release:()=>({version:releaseVersion,ids:[url(1).split('/').at(-1)]})};
+  const {s,act,send}=fixture(1,evidence);
+  send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
+  act('verify',{edition:'private',lessonVersion});
+  act('deliver',{releaseVersion}); act('withdraw',{releaseVersion});
+  releaseVersion=second;
+  act('deliver',{releaseVersion});
+  releaseVersion=first;
+  assert.equal(status(s,48,evidence).workflow.state,'needs_revision');
+  assert.throws(()=>act('deliver',{releaseVersion}),/修正/);
+});
+
+test('選定的候選仍有效時，新開的同分支重匯也要顯示並阻擋交付',()=>{
+  const releaseVersion='a'.repeat(64), lessonVersion='b'.repeat(64);
+  let imports=[];
+  const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,importAttempts:()=>imports,
+    release:()=>({version:releaseVersion,ids:[url(1).split('/').at(-1)]})};
+  const {s,act,send}=fixture(1,evidence);
+  send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
+  act('verify',{edition:'private',lessonVersion});
+  imports=[{run:stagedProof.run,branch:'1',stage:'browser',startedAt:Infinity},
+    {run:'wrong-branch',branch:'2',stage:'build',startedAt:Infinity}];
+  assert.equal(status(s,48,evidence).workflow.state,'ready_to_deliver');
+  imports.push({run:'redo',branch:'1',stage:'build',startedAt:Infinity});
+  const workflow=status(s,48,evidence).workflow;
+  assert.equal(workflow.state,'pending_reimport');
+  assert.equal(workflow.imports[0].matches[0].run,'redo');
+  assert.throws(()=>act('deliver',{releaseVersion}),/重匯/);
+});
+
+test('摘要分辨生成恢復以及仍需等待的讀取重試',()=>{
+  const {s}=fixture(1);
+  s.units[0].state='clicking';
+  assert.equal(status(s,48).workflow.step,5);
+  assert.match(status(s,48).workflow.next,/勿再按/);
+  s.units[0].state='waiting';
+  s.units[0].after=Date.now()+60000;
+  assert.equal(status(s,48).workflow.state,'waiting_time');
+  assert.equal(status(s,48).workflow.retryAt,s.units[0].after);
+});
+
+test('只讀取固定版本的完整稽核報告，舊公開報告不充當本次交付證據',t=>{
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-report-'));
+  t.after(()=>fs.rmSync(root,{recursive:true}));
+  const releaseVersion='c'.repeat(64);
+  const file=auditReportPath(root,releaseVersion,'online');
+  const evidence=releaseEvidence(root);
+  fs.mkdirSync(path.join(root,'reports'));
+  fs.writeFileSync(path.join(root,'reports','course-browser-audit-online.json'),'{}');
+  assert.equal(evidence.browserAudit('online',releaseVersion),null);
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const report={edition:'online',version:releaseVersion};
+  fs.writeFileSync(file,JSON.stringify(report));
+  assert.deepEqual(evidence.browserAudit('online',releaseVersion),report);
+  assert.throws(()=>auditReportPath(root,'../reports','online'),/版本/);
+});
 test('stage 阻擋缺證據、不同分支或候選被改的狀態',()=>{
   const artifactHash='a'.repeat(64);
   const run='candidate-1';
@@ -60,13 +179,16 @@ test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結�
   assert.throws(()=>act('finish',finish),/驗證/);
   assert.throws(()=>act('verify',{lessonVersion:'a'.repeat(64)}),/版本/);
   act('verify',{lessonVersion});
-  assert.throws(()=>act('finish',{releaseVersion}),/使用者/);
   assert.throws(()=>act('finish',{...finish,releaseVersion:onlineVersion}),/版本/);
   assert.throws(()=>act('finish',finish),/離線入口/);
   offlineMatches=true;
   assert.throws(()=>act('finish',finish),/公開站/);
   onlineVersion=releaseVersion;
-  act('finish',finish);
+  act('deliver',{releaseVersion});
+  assert.throws(()=>act('finish',{releaseVersion}),/使用者/);
+  assert.throws(()=>act('accept',{releaseVersion}),/使用者/);
+  act('accept',finish);
+  act('finish',{releaseVersion});
   assert.equal(s.phase,'done');
 });
 test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
@@ -126,7 +248,7 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true}));
   for(const folder of ['docs','tools'])fs.mkdirSync(path.join(tmp,folder));
-  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs','tools/course-release.cjs','tools/course-quality.cjs',
+  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs','tools/course-release.cjs','tools/course-quality.cjs','tools/course-import.cjs',
     'tools/course-requirements.json','reader.js','lesson-legacy-widgets.js','marked.umd.js'])
     fs.copyFileSync(path.join(__dirname,'..',f),path.join(tmp,f));
   const run=(...args)=>{
@@ -219,7 +341,15 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   apply('stage',changed.stage);
   apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()});
   const {releaseVersion}=JSON.parse(run('release','private'));
-  apply('finish',{edition:'private',releaseVersion,userApproval:'驗收通過'});
+  const before=JSON.parse(run('status'));
+  assert.equal(before.workflow.state,'ready_to_deliver');
+  assert.equal(JSON.parse(run('status')).rev,before.rev);
+  assert.match(run('resume'),/第 23\/23 步.*交付/);
+  apply('deliver',{edition:'private',releaseVersion});
+  assert.equal(JSON.parse(run('status')).workflow.state,'waiting_user');
+  apply('accept',{edition:'private',releaseVersion,userApproval:'驗收通過'});
+  assert.equal(JSON.parse(run('status')).workflow.state,'ready_to_finish');
+  apply('finish',{edition:'private',releaseVersion});
   assert.equal(JSON.parse(run('status')).phase,'done');
   fs.writeFileSync(path.join(tmp,'.course-batch','checkpoint.sqlite'),'bad');
   assert.throws(()=>run('status'));
