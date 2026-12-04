@@ -9,8 +9,7 @@ const report = require('./reports/course-library-report.json');
 const missing = new Set(report.missing);
 const targets = new Map();
 for (const entry of manifest.projects.filter(project => project.kind === 'subject')) {
-  const subject = entry.name.startsWith('選修物理') ? '物理'
-    : entry.name.startsWith('選修化學') ? '化學' : '數學';
+  const subject = entry.name.match(/^(?:選修|必修)(物理|化學|生物|地球科學)/)?.[1] ?? '數學';
   for (const id of entry.conversationIds) {
     if (missing.has(id)) targets.set(id, { project: entry.name, projectId: entry.projectId, subject });
   }
