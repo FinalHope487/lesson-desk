@@ -29,7 +29,11 @@
 
 第 23 步可交付時，以一則訊息提供可開啟的交付入口、交付版本、篇目範圍及查看重點，請使用者驗收。確認使用者接受該交付版本後執行 `finish`。只剩使用者決定時，依既有待決程序記錄並結束本輪。自動續跑時若沒有新回覆或新證據，直接結束本輪，勿重查或重送同一驗收請求。使用者撤回通過或補充缺陷時，依最新指示處理差異，將更新版本重新交付驗收。
 
-依[驗證指令](project-rules.md#驗證指令)完成適用的本機與公開稽核。逐篇驗收前以 `status 單元ID` 讀取 `currentLessonVersion`，驗收該版後用相同值填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗受影響的篇目後再登記，歷史證據保留。交付前用 `release` 取 `releaseVersion`，將交付版本告知使用者。結案時填同一個 `releaseVersion` 及 `userApproval` 驗收原話。公開批次須有同版本且通過的全站 `--local` 和 `--online` 報告，離線入口仍須同步。私有批次使用 `status 單元ID private` 和 `release private`，在 `verify` 和 `finish` 填 `edition: "private"`。
+依[驗證指令](project-rules.md#驗證指令)完成靜態檢查與適用的本機、公開稽核。逐篇驗收前以 `status 單元ID` 讀取 `currentLessonVersion`，驗收該版後用相同值填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗受影響的篇目後再登記，歷史證據保留。交付前用 `release` 取 `releaseVersion`，將交付版本告知使用者。結案時填同一個 `releaseVersion` 及 `userApproval` 驗收原話。公開批次須有同版本且通過的全站 `--local` 和 `--online` 報告，離線入口仍須同步。私有批次使用 `status 單元ID private` 和 `release private`，在 `verify` 和 `finish` 填 `edition: "private"`。
+
+公開候選建置須從 `.course-batch/` 下各自的候選目錄執行該目錄內的 `node build-course-library.js --pages`。對帳檔放在 `.course-batch/imports/對話ID/run/reconciliation.json`，包含 `branch`、`sourceHash`、`artifact`、`artifactHash`、`rows`。`sourceHash` 是原頁擷取檔的 SHA-256。`artifactHash` 是候選教材 JS 將 CRLF 視為 LF 後的 SHA-256。
+
+每筆 `rows` 填 `key`、`classification` 和 `proof`。來源鍵格式為 `訊息ID:區塊索引:asset或control:項目索引`，補記控制用 `supplement:control:索引`，索引從 0 起算。`restored` 或 `duplicate-mapped` 須附候選 JSON 的 `target`，元件可指到 `widgets/類型`。排除宿主介面時用 `decorative-excluded` 並寫理由。對帳檢查通過才能在 `stage` 填 `branch`、`run`、`artifactHash`。候選變更後更新對帳並重跑 `stage`，再重做 `verify`。
 
 branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支序號（如 "2"）。同篇不可切換識別方式。無法核對時停手。
 

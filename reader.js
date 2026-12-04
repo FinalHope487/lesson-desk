@@ -638,6 +638,17 @@ function quizGroupStopIndex(blocks, start, group) {
   return boundary < 0 ? blocks.length : boundary;
 }
 
+const chapterExerciseHeading = /(?:章末|本章).*(?:習題|試題|練習|測驗|題組)|(?:綜合|總複習)(?:習題|試題|練習|測驗|題組)/;
+
+function quizGroupEndIndex(blocks, start, group) {
+  const stop = quizGroupStopIndex(blocks, start, group);
+  let next = start + 1;
+  while (next < stop && (group.count || blocks[next].kind !== "rule") &&
+      !(blocks[next].kind === "heading" && (chapterExerciseHeading.test(blocks[next].text) || blocks[next].level < blocks[start].level)) &&
+      !(group.until && startsQuizGroupUntil(blocks[next], group.until))) next++;
+  return next;
+}
+
 function ensureEssayAnswerArea(question) {
   if (question.type !== "essay") return question.parts;
   const parts = question.parts.some(part => part.text)
@@ -1650,19 +1661,23 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     const group = message.role === "assistant" && block.kind !== "code" && block.kind !== "rule"
       ? doc.quizGroups.find(item => item.start === block.text.trim()) : undefined;
     if (group) {
+      if (block.kind === "heading" && chapterExerciseHeading.test(block.text)) {
+        const heading = blockElement(block, presentation.get(index));
+        heading.dataset.anchor = key;
+        heading.id = `section-${headings.length + 1}`;
+        headings.push({ id: heading.id, text: heading.textContent, level: block.level });
+        const row = annotatableBlock(heading, block, key, annotationForBlock(doc, key, message.role, block));
+        if (doc.leadIns.has(key)) renderLeadIn(row, doc.leadIns.get(key));
+        parent.append(row);
+      }
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
       parent.append(quizGroup(group, doc, key, headings, exercises));
-      let next = index + 1;
-      const stop = quizGroupStopIndex(blocks, index, group);
-      while (next < stop && (group.count || blocks[next].kind !== "rule") &&
-          !(blocks[next].kind === "heading" && /(?:章末|本章).*(?:習題|練習|測驗|題組)/.test(blocks[next].text)) &&
-          !(blocks[next].kind === "heading" && blocks[next].level < block.level) &&
-          !(group.until && startsQuizGroupUntil(blocks[next], group.until))) {
+      const end = quizGroupEndIndex(blocks, index, group);
+      for (let next = index + 1; next < end; next++) {
         const skipped = fingerprint(blocks[next].text);
         blockCounts.set(skipped, (blockCounts.get(skipped) ?? 0) + 1);
-        next++;
       }
-      index = next - 1;
+      index = end - 1;
       continue;
     }
     // 匯出時留下的互動元件殘影：按鈕文字、作答進度。選項已經遺失的題目補一句說明，其餘直接略過。

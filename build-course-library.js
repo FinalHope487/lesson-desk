@@ -89,6 +89,14 @@ function syncLocal() {
   atomicWrite(path.join(root, 'course-library.html'), fs.readFileSync(releasePage, 'utf8'));
 }
 
+function requireIsolatedCandidate() {
+  const current = fs.realpathSync(process.cwd());
+  const builder = fs.realpathSync(root);
+  if (current !== builder || path.basename(path.dirname(builder)) !== '.course-batch') {
+    throw new Error('請在 .course-batch 內各自的隔離候選目錄執行，避免覆寫正式或其他工作副本');
+  }
+}
+
 function build(zip) {
   const entries = tar(['-tf', zip], 16 * 1024 * 1024).split(/\r?\n/).filter(name => exportEntry.test(name));
   if (!entries.length) return false;
@@ -236,7 +244,10 @@ try {
   else if (mode === '--local') publish(loadManifest());
   else if (mode === '--sync-local') syncLocal();
   else if (mode === '--private') publish(loadManifest(privateSite), new Map(), path.join(privateRoot, 'library.html'), privateSite);
-  else if (mode === '--pages') publish(loadManifest(), new Map(), releasePage);
+  else if (mode === '--pages') {
+    requireIsolatedCandidate();
+    publish(loadManifest(), new Map(), releasePage);
+  }
   else if (!mode || !build(path.resolve(mode))) throw new Error('請提供 ChatGPT 匯出 ZIP，或使用 --watch');
 } catch (error) {
   console.error(error instanceof SyntaxError ? '無法解析匯出資料 JSON' : error.message);
