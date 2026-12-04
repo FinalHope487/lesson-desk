@@ -7,10 +7,15 @@ const lessonId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const versionHash = /^[a-f0-9]{64}$/;
 const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 
-function contentVersion(root, page, html, catalog) {
-  const files = [page, 'reader.js', 'reader.css', 'lesson-markdown.js',
+function readerAssets(html) {
+  const files = ['reader.js', 'reader.css', 'lesson-markdown.js',
     'lesson-visualization.js', 'marked.umd.js', 'katex.min.js'];
   if (html.includes('src="lesson-legacy-widgets.js')) files.push('lesson-legacy-widgets.js');
+  return files;
+}
+
+function contentVersion(root, page, html, catalog) {
+  const files = [page, ...readerAssets(html)];
   for (const item of catalog) {
     if (!lessonId.test(item.conversationId)) throw Error('Invalid lesson ID in release catalog');
     files.push(`course-content/${item.conversationId}.js`);
@@ -33,6 +38,19 @@ function contentVersion(root, page, html, catalog) {
 
 function releaseEvidence(root) {
   const sites = new Map();
+  function readerVersion(siteInfo) {
+    if (!siteInfo.readerVersion) {
+      const hash = createHash('sha256');
+      for (const name of readerAssets(siteInfo.html)) {
+        const file = path.join(siteInfo.directory, name);
+        hash.update(name).update('\0');
+        hash.update(fs.existsSync(file) ? createHash('sha256').update(readText(file)).digest() : 'missing');
+        hash.update('\0');
+      }
+      siteInfo.readerVersion = hash.digest('hex');
+    }
+    return siteInfo.readerVersion;
+  }
   function site(edition) {
     if (!sites.has(edition)) {
       const directory = edition === 'private' ? path.join(root, 'local-handouts') : root;
@@ -50,6 +68,16 @@ function releaseEvidence(root) {
     return sites.get(edition);
   }
   return {
+    stageAudit(id, run) {
+      return require('./course-quality.cjs').stageAudit(root, id, run);
+    },
+    artifactHash(edition, id) {
+      if (!lessonId.test(id)) return null;
+      const siteInfo = site(edition);
+      if (!siteInfo?.catalog.has(id)) return null;
+      const file = path.join(siteInfo.directory, 'course-content', id + '.js');
+      return fs.existsSync(file) ? createHash('sha256').update(readText(file)).digest('hex') : null;
+    },
     lessonVersion(edition, id) {
       if (!lessonId.test(id)) return null;
       const siteInfo = site(edition);
@@ -57,7 +85,8 @@ function releaseEvidence(root) {
       if (!item) return null;
       const file = path.join(siteInfo.directory, 'course-content', id + '.js');
       if (!fs.existsSync(file)) return null;
-      return createHash('sha256').update(JSON.stringify(item)).update('\0').update(readText(file)).digest('hex');
+      return createHash('sha256').update(readerVersion(siteInfo)).update('\0')
+        .update(JSON.stringify(item)).update('\0').update(readText(file)).digest('hex');
     },
     release(edition) {
       const siteInfo = site(edition);

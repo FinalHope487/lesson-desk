@@ -7,6 +7,7 @@ course-exports/
 course-library.html
 *.log
 *.jsonl
+.c2c-*-output.txt
 node_modules/
 
 # 本機講義：獨立 git 倉庫，無 remote，不推送

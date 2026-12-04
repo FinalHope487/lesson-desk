@@ -145,7 +145,20 @@ function change(s,e,now,delay,evidence) {
     case 'resolve':
       at('blocked'); check(e.confirmed===true);
       u.state='waiting'; break;
-    case 'stage': at('complete'); check(e.branch===u.branch); u.state='staged'; break;
+    case 'stage': {
+      phase('batch');
+      check(u && ['complete','staged','verified'].includes(u.state),'篇目尚未取得可對帳的回覆');
+      check(e.branch===u.branch,'對帳分支與目前回覆不符');
+      check(versionHash.test(e.artifactHash??'') && typeof e.run==='string','需要對帳 run 和候選版本');
+      const audit=evidence?.stageAudit(u.cid,e.run);
+      check(audit?.branch===u.branch,'對帳分支與目前回覆不符');
+      check(audit.artifactHash===e.artifactHash,'對帳與候選版本不符');
+      check(!audit.issues.length,`來源對帳未通過：${JSON.stringify(audit.issues.slice(0,5))}（共 ${audit.issues.length} 項）`);
+      Object.assign(u,{state:'staged',stageArtifactHash:e.artifactHash,stageRun:e.run});
+      delete u.lessonVersion;
+      delete u.edition;
+      break;
+    }
     case 'verify': {
       phase('batch');
       check(u && ['staged','verified'].includes(u.state),'篇目尚未到可驗證階段');
@@ -153,6 +166,8 @@ function change(s,e,now,delay,evidence) {
       check(['pages','private'].includes(edition),'交付類型不符');
       check(versionHash.test(e.lessonVersion??'') && e.lessonVersion===evidence?.lessonVersion(edition,u.cid),
         '教材版本與驗證證據不符；請查單篇 status');
+      if (u.stageArtifactHash) check(u.stageArtifactHash===evidence.artifactHash(edition,u.cid),
+        '正式教材與對帳候選版本不符；請先更新對帳');
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;
     }

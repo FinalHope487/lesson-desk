@@ -25,6 +25,40 @@ function site() {
 }
 const run=(dir,...args)=>spawnSync(process.execPath,['build-course-library.js',...args],{cwd:dir,encoding:'utf8'});
 
+test('公開候選命令拒絕在正式 checkout 寫檔，即使原始匯出齊全', t=>{
+  const dir=site();
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  fs.copyFileSync(path.join(dir,'local-handouts','chatgpt-course-export-manifest.json'),path.join(dir,'chatgpt-course-export-manifest.json'));
+  fs.cpSync(path.join(dir,'local-handouts','course-exports'),path.join(dir,'course-exports'),{recursive:true});
+  const original='<script id="course-catalog" type="application/json">{"conversations":[]}</script>';
+  write(path.join(dir,'index.html'),original);
+  const result=run(dir,'--pages');
+  assert.notEqual(result.status,0,result.stdout);
+  assert.match(result.stderr,/隔離候選/);
+  assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),original);
+  assert.equal(fs.existsSync(path.join(dir,'course-content')),false);
+});
+
+test('公開候選在隔離目錄內可正常建置，從外層誤叫同一支程式會先拒絕', t=>{
+  const parent=site();
+  t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+  const candidate=path.join(parent,'.course-batch','candidate');
+  fs.mkdirSync(candidate,{recursive:true});
+  for (const name of ['build-course-library.js',...assets]) fs.copyFileSync(path.join(parent,name),path.join(candidate,name));
+  fs.copyFileSync(path.join(parent,'local-handouts','chatgpt-course-export-manifest.json'),path.join(candidate,'chatgpt-course-export-manifest.json'));
+  fs.cpSync(path.join(parent,'local-handouts','course-exports'),path.join(candidate,'course-exports'),{recursive:true});
+  const page=path.join(candidate,'index.html');
+  const original='<script id="course-catalog" type="application/json">{"conversations":[]}</script>';
+  write(page,original);
+  const wrong=spawnSync(process.execPath,[path.join(candidate,'build-course-library.js'),'--pages'],{cwd:parent,encoding:'utf8'});
+  assert.match(wrong.stderr,/隔離候選/);
+  assert.equal(fs.readFileSync(page,'utf8'),original);
+  const correct=run(candidate,'--pages');
+  assert.equal(correct.status,0,correct.stderr);
+  assert.ok(fs.existsSync(path.join(candidate,'course-content',`${id}.js`)));
+  assert.equal(fs.readFileSync(path.join(parent,'index.html'),'utf8'),'PUBLIC');
+});
+
 test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告',()=>{
   const dir=site();
   const r=run(dir,'--private');

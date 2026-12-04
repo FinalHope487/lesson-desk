@@ -612,16 +612,25 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       return { progress: Math.max(0, ...counters), numbered: numbers.size };
     };
     const release = chapterSections(raw);
-    for (const original of chapterSections(source)) {
+    const originals = chapterSections(source);
+    const title = section => inline(document.createElement("span"), section.heading.text).textContent.trim();
+    for (const original of originals) {
       const { message, heading, ordinal } = original;
-      const current = release.find(section => section.message === message && section.heading.text === heading.text && section.ordinal === ordinal);
-      const key = `${message}:${fingerprint(heading.text)}:${ordinal}`;
+      let current = release.find(section => section.message === message && section.heading.text === heading.text && section.ordinal === ordinal);
+      if (!current) {
+        // Reimports may assign new message IDs. Compare only unambiguous headings at the same level.
+        const sameHeading = section => section.heading.level === heading.level && title(section) === title(original);
+        const matches = release.filter(sameHeading);
+        if (matches.length === 1 && originals.filter(sameHeading).length === 1) current = matches[0];
+      }
+      const target = current ?? original;
+      const key = `${target.message}:${fingerprint(target.heading.text)}:${target.ordinal}`;
       const anchor = body.querySelector(`[data-anchor="${CSS.escape(key)}"]`);
       const row = anchor?.closest(".reading-block");
       const sourceCues = cues(original.blocks);
       const expected = Math.max(verified[heading.text.trim()] ?? 0, sourceCues.progress, sourceCues.numbered);
       const blocks = current?.blocks ?? [];
-      const starts = new Set(blocks.filter(block => block.kind !== "code" && block.kind !== "rule").map(block => block.text.trim()));
+      const starts = new Set([target.heading, ...blocks].filter(block => block.kind !== "code" && block.kind !== "rule").map(block => block.text.trim()));
       const slots = new Set(blocks.filter(block => block.kind === "code" && block.language === "lesson-quiz" &&
         /^\d+$/.test(block.text) && Number(block.text) < doc.questions.length).map(block => Number(block.text)));
       const structured = (raw.quizGroups ?? []).filter(group => starts.has(group.start.trim()))

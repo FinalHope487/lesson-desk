@@ -1,0 +1,48 @@
+{
+  "6b105e39-37b8-83ee-b52d-69d0b1611217": {
+    "outline": {
+      "heading": "本章教學順序",
+      "items": [
+        ["01", "數列的基礎知識", "一般項、遞迴關係、有限與無窮"],
+        ["02", "數列極限的意義", "無窮、收斂、發散與極限存在性"],
+        ["03", "數列極限的運算", "四則運算、分式、根式與等比數列"],
+        ["04", "夾擠定理", "不等式、振盪數列、圓周率估計"],
+        ["05", "無窮等比級數", "Σ 符號、部分和、循環小數及應用"],
+        ["06", "連續複利與自然常數 e", "指數成長、計息頻率與極限"],
+        ["07", "數值逼近與牛頓求根法", "遞迴數列與未知極限"],
+        ["08", "全章統整與進階習題", "觀念整合與典型考題"]
+      ]
+    },
+    "chapters": [{"title": "本章綜合習題", "questions": 10, "level": 1}],
+    "structure": [{"kind":"table", "columns":["課綱編碼", "學習內容"]}],
+    "widgets": ["sequenceTrend", "lowOrderTerms", "geometricRatio", "squeezeSequence", "piPolygon", "partialGeometricSum", "compoundInterest", "selfAssessment"]
+  },
+  "6b10ccba-0370-83ee-9f49-e3135aeecd4f": {
+    "chapters": [{"title": "十一、本章綜合習題", "questions": 6, "level": 2}],
+    "structure": [{"kind":"heading", "text":"二、函數的基本概念", "level":2}, {"kind":"table", "columns":["項目", "核對結果與處理方式"]}],
+    "blocks": {"svg": 13}
+  },
+  "6b10cdce-2d38-83ec-a4c0-549b4327b19e": {
+    "chapters": [{"title": "十、本章綜合習題", "questions": 7, "level": 2}],
+    "structure": [{"kind":"heading", "text":"二、從平均變化率到瞬時變化率", "level":2}, {"kind":"table", "columns":["項目", "結果"]}],
+    "widgets": ["secantTangent"],
+    "blocks": {"svg": 1}
+  },
+  "6b10ce4f-6584-83e8-bea5-10ec29812ee9": {
+    "chapters": [{"title": "第七部分｜本章綜合習題", "questions": 7, "level": 1, "features":["hint", "guidance", "trackCompletion"]}],
+    "structure": [{"kind":"heading", "text":"第一部分｜一階導數與函數的變化", "level":1}, {"kind":"table", "columns":["課綱條目", "主要內容", "對照結果"]}],
+    "widgets": ["newtonMethod", "rectangleOptimization"],
+    "links": ["https://guidelines.ms.cshs.tc.edu.tw/108/%E6%95%B8%E5%AD%B8%E9%A0%98%E5%9F%9F/%E5%AD%B8%E7%BF%92%E5%85%A7%E5%AE%B9"],
+    "blocks": {"svg": 8}
+  },
+  "6b10cf0e-09f4-83ec-93de-2e8346059324": {
+    "chapters": [{"title": "九、本章綜合習題", "questions": 7, "level": 2}],
+    "structure": [{"kind":"heading", "text":"三、從有限求和到黎曼和", "level":2}, {"kind":"table", "columns":["符號", "意義"]}],
+    "widgets": ["riemannRight"]
+  },
+  "6b10cf6b-6dec-83e8-88d2-109e7d3aa3cb": {
+    "chapters": [{"title": "十、本章綜合習題", "questions": 7, "level": 2, "features":["reference"]}],
+    "structure": [{"kind":"heading", "text":"三、平面圖形的面積", "level":2}, {"kind":"table", "columns":["項目", "核對結果"]}],
+    "blocks": {"svg": 8}
+  }
+}

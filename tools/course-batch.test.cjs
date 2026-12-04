@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 const {change,prompt,status}=require('./course-batch.cjs');
 const project='g-p-'+'a'.repeat(32);
 const url=n=>'https://chatgpt.com/g/'+project+'-test/c/00000000-0000-0000-0000-00000000000'+n;
@@ -21,12 +22,27 @@ function fixture(n, evidence) {
   };
   return {s,act,send};
 }
+const stagedProof={branch:'1',run:'test-candidate',artifactHash:'a'.repeat(64)};
+test('stage 阻擋缺證據、不同分支或候選被改的狀態',()=>{
+  const artifactHash='a'.repeat(64);
+  const run='candidate-1';
+  const {s,act,send}=fixture(1,{stageAudit:()=>({branch:'1',artifactHash,issues:[]})});
+  send(1);
+  act('result',{result:'complete',branch:'1'});
+  assert.throws(()=>act('stage',{branch:'1'}),/對帳/);
+  assert.throws(()=>act('stage',{branch:'2',artifactHash}),/分支/);
+  assert.throws(()=>act('stage',{branch:'1',run,artifactHash:'b'.repeat(64)}),/版本/);
+  act('stage',{branch:'1',run,artifactHash});
+  assert.equal(s.units[0].state,'staged');
+});
 test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結案',()=>{
   let lessonVersion='a'.repeat(64);
   const releaseVersion='c'.repeat(64);
   let onlineVersion='d'.repeat(64);
   let offlineMatches=false;
   const evidence={
+    stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>stagedProof.artifactHash,
     lessonVersion:()=>lessonVersion,
     release:()=>({version:releaseVersion, ids:[url(1).split('/').at(-1)]}),
     browserAudit:edition=>({edition,version:edition==='online'?onlineVersion:releaseVersion,issues:[],
@@ -36,7 +52,7 @@ test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結�
   const {s,act,send}=fixture(1,evidence);
   send(1);
   act('result',{result:'complete',branch:'1'});
-  act('stage',{branch:'1'});
+  act('stage',stagedProof);
   act('verify',{lessonVersion});
   lessonVersion='b'.repeat(64);
   assert.equal(status(s,1,evidence).counts.stale,1);
@@ -54,7 +70,7 @@ test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結�
   assert.equal(s.phase,'done');
 });
 test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
-  const {s,act,send}=fixture(2);
+  const {s,act,send}=fixture(2,{stageAudit:(_,run)=>({branch:run,artifactHash:stagedProof.artifactHash,issues:[]})});
   const p={...send(1),branch:'1'};
   assert.ok(p.text.endsWith(range(1)));
   act('result',{result:'partial',branch:'1'});
@@ -72,7 +88,7 @@ test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
   assert.throws(()=>act('result',{result:'complete',branch:'1'}));
   act('result',{result:'complete',branch:'3'});
   assert.throws(()=>act('stage',{branch:'1'}));
-  for(const u of s.units) act('stage',{id:u.id,branch:u.branch});
+  for(const u of s.units) act('stage',{...stagedProof,id:u.id,branch:u.branch,run:u.branch});
   assert.throws(()=>act('finish'),/驗證/);
 });
 test('讀取錯誤不觸發重生，人工處理不重置三次上限',()=>{
@@ -110,7 +126,8 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true}));
   for(const folder of ['docs','tools'])fs.mkdirSync(path.join(tmp,folder));
-  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs','tools/course-release.cjs'])
+  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs','tools/course-release.cjs','tools/course-quality.cjs',
+    'tools/course-requirements.json','reader.js','lesson-legacy-widgets.js','marked.umd.js'])
     fs.copyFileSync(path.join(__dirname,'..',f),path.join(tmp,f));
   const run=(...args)=>{
     const r=spawnSync(process.execPath,['tools/course-batch.cjs',...args],{cwd:tmp,encoding:'utf8'});
@@ -152,7 +169,6 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.throws(()=>apply('regenerate',p));
   apply('clicked',{...p,branch:'2',clicked:true});
   apply('result',{result:'complete',branch:'2',id:1});
-  apply('stage',{branch:'2',id:1});
   const privateRoot=path.join(tmp,'local-handouts');
   const id=url(1).split('/').at(-1);
   const catalog=JSON.stringify({conversations:[{conversationId:id}]});
@@ -161,19 +177,46 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   for(const name of ['reader.js','reader.css','lesson-markdown.js','lesson-visualization.js','marked.umd.js','katex.min.js'])
     fs.writeFileSync(path.join(privateRoot,name),'fixture');
   const artifact=path.join(privateRoot,'course-content',id+'.js');
-  fs.writeFileSync(artifact,'initial\n');
+  const dir=path.join(tmp,'.course-batch','imports',id,'capture-2');
+  fs.mkdirSync(dir,{recursive:true});
+  const source=JSON.stringify({conversationId:id,branch:'2',assistantId:'message',messages:[{id:'message',role:'assistant',
+    blocks:[{assets:[],controls:[{role:'button'}]}]}]});
+  fs.writeFileSync(path.join(dir,'source-capture.json'),source);
+  const digest=text=>createHash('sha256').update(text).digest('hex');
+  function buildCandidate(text, rows) {
+    const record={conversationId:id,messages:[{id:'message',role:'assistant',text}]};
+    const js=`document.currentScript.lessonRecord = JSON.parse(${JSON.stringify(JSON.stringify(record))});\n`;
+    const artifactHash=digest(js);
+    fs.writeFileSync(path.join(dir,'candidate.js'),js);
+    fs.writeFileSync(path.join(dir,'reconciliation.json'),JSON.stringify({branch:'2',sourceHash:digest(source),artifact:'candidate.js',artifactHash,rows}));
+    return {js,stage:{branch:'2',id:1,run:'capture-2',artifactHash}};
+  }
+  const rows=[{key:'message:0:control:0',classification:'decorative-excluded',proof:'原頁宿主控制'}];
+  const incomplete=buildCandidate('初版',[]);
+  assert.throws(()=>apply('stage',incomplete.stage),/source-unmapped/);
+  const initial=buildCandidate('初版',rows);
+  apply('stage',initial.stage);
+  fs.writeFileSync(artifact,initial.js);
   const lessonVersion=()=>JSON.parse(run('status','1','private')).currentLessonVersion;
   const old=lessonVersion();
   apply('verify',{edition:'private',id:1,lessonVersion:old});
   assert.equal(JSON.parse(run('status')).counts.verified,1);
+  const runtime=path.join(privateRoot,'reader.js');
+  fs.writeFileSync(runtime,'new renderer');
+  assert.notEqual(lessonVersion(),old);
+  assert.equal(JSON.parse(run('status')).counts.stale,1);
+  fs.writeFileSync(runtime,'fixture');
   const releaseBefore=JSON.parse(run('release','private')).releaseVersion;
-  fs.writeFileSync(artifact,'initial\r\n');
+  fs.writeFileSync(artifact,initial.js.replace(/\n/g,'\r\n'));
   assert.equal(lessonVersion(),old);
   assert.equal(JSON.parse(run('release','private')).releaseVersion,releaseBefore);
-  fs.writeFileSync(artifact,'changed');
+  const changed=buildCandidate('後版',rows);
+  fs.writeFileSync(artifact,changed.js);
   assert.equal(JSON.parse(run('status')).counts.stale,1);
   assert.notEqual(lessonVersion(),old);
   assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:old}),/教材版本/);
+  assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()}),/對帳候選版本/);
+  apply('stage',changed.stage);
   apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()});
   const {releaseVersion}=JSON.parse(run('release','private'));
   apply('finish',{edition:'private',releaseVersion,userApproval:'驗收通過'});

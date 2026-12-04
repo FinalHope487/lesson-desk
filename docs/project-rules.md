@@ -15,6 +15,8 @@
 
 ## 驗證指令
 
+- 正式教材靜態檢查：`node tools/course-quality.cjs`。用 `--lesson=對話ID` 選篇，可重複指定。型錄與 Git 發布檔清單一律全查。新增來源對帳時，用 `node tools/course-quality.cjs --stage 對話ID run` 檢查各項去向與候選版本。
+- 數甲六篇 Chrome 驗收：`node --test tools/course-quality-browser.test.cjs`。測桌面及窄版、章末標題與題數、教學順序、互動操作。設定 `COURSE_SCREENSHOT_DIR` 可保存畫面。
 - 指定教材瀏覽器稽核：`node audit-course-browser.js --lesson=6af8b3dc-5ad4-83ee-9a6c-e98105cb5cd8`。
 - 全部教材本機發布版稽核：`node audit-course-browser.js`。
 - 離線入口稽核：最終 `index.html` 定稿後執行 `node build-course-library.js --sync-local`，再跑 `node audit-course-browser.js --local`。若本機已有離線入口，一般本機稽核也會檢查兩個入口是否同步。

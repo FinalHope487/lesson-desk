@@ -72,7 +72,7 @@
             url: item.currentSrc || item.getAttribute("src") || item.getAttribute("href") || null,
             svg: item.localName === "svg" ? item.outerHTML : null,
           })),
-        controls: matching(block, "button, input, select, textarea, [role=slider], [role=radio], [role=checkbox]")
+        controls: matching(block, "button, input, select, textarea, math-field, [role=slider], [role=radio], [role=checkbox]")
           .filter(visible).map(item => ({
             role: item.getAttribute("role") ?? item.type ?? item.localName,
             label: item.getAttribute("aria-label") ?? item.labels?.[0]?.innerText ?? item.innerText ?? "",
