@@ -4,15 +4,15 @@
 
 ## 接手
 
-在原工作副本執行 `node tools/course-batch.cjs status`（Node 24，內建 SQLite）。依 next、item、rev 接手。只有需要時查 `status 1`、`list` 或 `event 版本號`。不要把整批原文載入上下文。Codex SessionStart 的 resume 只注入一行提醒，未啟用 hook 時依 STATE.md 手動查。查狀態不代表授權。
+在原工作副本執行 `node tools/course-batch.cjs status`（Node 24，內建 SQLite）。看 `workflow` 的步驟、待處理篇目、證據與下一個動作。只知道範圍時會顯示 `stepRange` 和缺少的紀錄。`item` 只提供單篇資訊，`rev` 供寫入防止重放。查指定交付類型用 `status pages` 或 `status private`。Codex 的 `resume` 用同一摘要；查狀態不代表授權。
 
-接手匯入或重匯時，先另外跑 `node tools/course-import.cjs status`。重匯以獨立紀錄的最新階段為準。舊版的 `verified` 保留在批次紀錄供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。
+接手匯入或重匯時，摘要列出符合目前分支的擷取與候選。需查單次證據時再用 `node tools/course-import.cjs status 對話ID run`。舊版的 `verified` 保留供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。
 
 同時只讓一名操作者控制同一個瀏覽器工作階段。停機先停外部動作。只在所有程序退出後備份整個私有 .course-batch/（含 SQLite、附件與證據），不得提交或公開。換工作副本須帶最新備份。資料缺失、版本不符、外部狀態不明時停手；禁止刪紀錄、改庫、另開批次重置次數。
 
 每個 session 只處理當輪分配的講義範圍，並負責該範圍的檢查與驗收。開工在既有範圍清單標明各篇是新匯入、重匯或沿用，沿用時記下版本。記下各篇對話或預定目標、建置基線、可寫路徑與交付入口。其他 session 同步工作時，以獨立工作副本保存各自的批次紀錄、建置與報告；同一講義及同一批次紀錄各由一個 session 負責。保留其他 session 的檔案及變更。共用目錄或 Reader 有重疊改動時，先在隔離副本完成不相依的工作，將衝突交給共用檔案的負責人處理。
 
-使用者問進度時，先回報全批在既有程序的第幾／23 步、該步是否通過、卡住的篇目或關鍵差異，以及下一個動作，再繼續工作。依現有批次、候選證據及適用的重匯紀錄定位，勿把單篇階段或 CLI 的 next 當成全批步驟。關卡推進或發現阻礙時主動回報。同一步持續約 30 分鐘時，在工作間隙回報新增進展或尚存的具體缺口。需要改變已確認的交付範圍時，列出受影響篇目並請使用者決定，先做其餘可獨立完成的工作。
+使用者問進度時，依 `workflow` 回報整批步驟或可確認的範圍、卡住的篇目或證據，以及下一個動作，再繼續工作。關卡推進或發現阻礙時主動回報。同一步持續約 30 分鐘時，在工作間隙回報新增進展或尚存的具體缺口。需要改變已確認的交付範圍時，列出受影響篇目並請使用者決定，先做其餘可獨立完成的工作。
 
 ## 操作
 
@@ -27,9 +27,11 @@
 
 當輪已明示授權的單元、操作及技術驗收，直接沿用。重生成只在已授權的額度內執行。遇到阻礙時列出具體操作和實際錯誤，繼續本階段仍可做的檢查。使用者已委託技術驗收時，由負責驗收的 agent 依證據判定結果，完成整批後交使用者檢閱。
 
-第 23 步可交付時，以一則訊息提供可開啟的交付入口、交付版本、篇目範圍及查看重點，請使用者驗收。確認使用者接受該交付版本後執行 `finish`。只剩使用者決定時，依既有待決程序記錄並結束本輪。自動續跑時若沒有新回覆或新證據，直接結束本輪，勿重查或重送同一驗收請求。使用者撤回通過或補充缺陷時，依最新指示處理差異，將更新版本重新交付驗收。
+第 23 步可交付時，以一則訊息提供可開啟的交付入口、交付版本、篇目範圍及查看重點。確認訊息已送出才登記 `deliver`，`proof` 填可回查的交付訊息。送出後中斷時先核對原訊息再補登。收到該版的驗收原話才登記 `accept`，再執行 `finish`。等待使用者時結束本輪，沒有新回覆就勿重送。若使用者退回，登記 `withdraw`，把回覆記入 `proof`，修正後交付新版。
 
-依[驗證指令](project-rules.md#驗證指令)完成靜態檢查與適用的本機、公開稽核。逐篇驗收前以 `status 單元ID` 讀取 `currentLessonVersion`，驗收該版後用相同值填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗受影響的篇目後再登記，歷史證據保留。交付前用 `release` 取 `releaseVersion`，將交付版本告知使用者。結案時填同一個 `releaseVersion` 及 `userApproval` 驗收原話。公開批次須有同版本且通過的全站 `--local` 和 `--online` 報告，離線入口仍須同步。私有批次使用 `status 單元ID private` 和 `release private`，在 `verify` 和 `finish` 填 `edition: "private"`。
+依[驗證指令](project-rules.md#驗證指令)完成靜態檢查與適用的本機、公開稽核。逐篇驗收前以 `status 單元ID` 讀取 `currentLessonVersion`，驗收該版後用相同值填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗受影響的篇目後再登記。公開批次用 `--batch-evidence` 產生目前版本的全站離線與公開報告，兩份報告都通過且離線入口一致才可交付。
+
+以 `release` 查 `releaseVersion`。`deliver`、`accept`、`withdraw` 和 `finish` 都填此完整交付版本。`accept` 加填 `userApproval` 原話。使用私有講義時，用 `status 單元ID private`、`release private`，各登記動作填 `edition: "private"`。
 
 公開候選建置須從 `.course-batch/` 下各自的候選目錄執行該目錄內的 `node build-course-library.js --pages`。對帳檔放在 `.course-batch/imports/對話ID/run/reconciliation.json`，包含 `branch`、`sourceHash`、`artifact`、`artifactHash`、`rows`。`sourceHash` 是原頁擷取檔的 SHA-256。`artifactHash` 是候選教材 JS 將 CRLF 視為 LF 後的 SHA-256。
 

@@ -15,6 +15,7 @@
 
 ## 驗證指令
 
+- 公開批次結案證據：在有批次進度的工作副本執行 `node audit-course-browser.js --local --batch-evidence` 與 `node audit-course-browser.js --online --batch-evidence`。報告寫入 `.course-batch/releases/<完整交付版本>/`，`status`、`deliver` 和 `finish` 共用此路徑。一般稽核仍寫 `reports/`。
 - 正式教材靜態檢查：`node tools/course-quality.cjs`。用 `--lesson=對話ID` 選篇，可重複指定。型錄與 Git 發布檔清單一律全查。新增來源對帳時，用 `node tools/course-quality.cjs --stage 對話ID run` 檢查各項去向與候選版本。
 - 數甲六篇 Chrome 驗收：`node --test tools/course-quality-browser.test.cjs`。測桌面及窄版、章末標題與題數、教學順序、互動操作。設定 `COURSE_SCREENSHOT_DIR` 可保存畫面。
 - 指定教材瀏覽器稽核：`node audit-course-browser.js --lesson=6af8b3dc-5ad4-83ee-9a6c-e98105cb5cd8`。
