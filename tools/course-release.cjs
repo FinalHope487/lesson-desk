@@ -1,0 +1,80 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+
+const lessonId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const versionHash = /^[a-f0-9]{64}$/;
+const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
+function contentVersion(root, page, html, catalog) {
+  const files = [page, 'reader.js', 'reader.css', 'lesson-markdown.js',
+    'lesson-visualization.js', 'marked.umd.js', 'katex.min.js'];
+  if (html.includes('src="lesson-legacy-widgets.js')) files.push('lesson-legacy-widgets.js');
+  for (const item of catalog) {
+    if (!lessonId.test(item.conversationId)) throw Error('Invalid lesson ID in release catalog');
+    files.push(`course-content/${item.conversationId}.js`);
+  }
+  const media = path.join(root, 'course-media');
+  if (fs.existsSync(media)) {
+    for (const name of fs.readdirSync(media, { recursive: true })) {
+      if (fs.statSync(path.join(media, name)).isFile()) files.push(`course-media/${name.replaceAll('\\', '/')}`);
+    }
+  }
+  const digest = createHash('sha256');
+  for (const name of files.sort()) {
+    const file = path.join(root, name);
+    const bytes = name.startsWith('course-media/') ? fs.readFileSync(file) : readText(file);
+    digest.update(name).update('\0');
+    digest.update(createHash('sha256').update(bytes).digest());
+  }
+  return digest.digest('hex');
+}
+
+function releaseEvidence(root) {
+  const sites = new Map();
+  function site(edition) {
+    if (!sites.has(edition)) {
+      const directory = edition === 'private' ? path.join(root, 'local-handouts') : root;
+      const page = edition === 'private' ? 'library.html' : 'index.html';
+      const entry = path.join(directory, page);
+      if (!fs.existsSync(entry)) return null;
+      const html = readText(entry);
+      const data = /<script id="course-catalog" type="application\/json">([\s\S]*?)<\/script>/.exec(html);
+      if (!data) return null;
+      const { conversations } = JSON.parse(data[1]);
+      const catalog = new Map(conversations.map(item => [item.conversationId, item]));
+      if (!catalog.size || catalog.size !== conversations.length) throw Error('Empty or duplicate release catalog');
+      sites.set(edition, { directory, page, html, catalog });
+    }
+    return sites.get(edition);
+  }
+  return {
+    lessonVersion(edition, id) {
+      if (!lessonId.test(id)) return null;
+      const siteInfo = site(edition);
+      const item = siteInfo?.catalog.get(id);
+      if (!item) return null;
+      const file = path.join(siteInfo.directory, 'course-content', id + '.js');
+      if (!fs.existsSync(file)) return null;
+      return createHash('sha256').update(JSON.stringify(item)).update('\0').update(readText(file)).digest('hex');
+    },
+    release(edition) {
+      const siteInfo = site(edition);
+      if (!siteInfo) return null;
+      const { directory, page, html, catalog } = siteInfo;
+      return { ids: [...catalog.keys()], version: contentVersion(directory, page, html, [...catalog.values()]) };
+    },
+    browserAudit(edition) {
+      const report = path.join(root, 'reports', `course-browser-audit-${edition}.json`);
+      return fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : null;
+    },
+    offlineMatches() {
+      const release = site('pages');
+      const offline = path.join(root, 'course-library.html');
+      return fs.existsSync(offline) && readText(offline) === release?.html;
+    }
+  };
+}
+
+module.exports = { contentVersion, releaseEvidence, versionHash };

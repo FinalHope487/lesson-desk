@@ -2,9 +2,9 @@
 
 ## 測試指令
 
-依 `docs/project-rules.md` 執行單一教材與全教材兩項瀏覽器稽核。記下實際執行的指令與輸出；量到的測試數量寫進 commit message。
+依 `docs/project-rules.md` 執行單一教材、全教材與適用的離線及公開站稽核。記下實際執行的指令與輸出；量到的測試數量寫進 commit message。
 
-兩項稽核會寫入 `reports/` JSON。若需保持原工作樹不變，於臨時副本執行。
+瀏覽器稽核會寫入 `reports/` JSON。若需保持原工作樹不變，於臨時副本執行。
 
 ## 測試分層
 

@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
+const { contentVersion } = require("./tools/course-release.cjs");
 let chromium;
 
 const local = process.argv.includes("--local");
@@ -29,8 +30,7 @@ const root = __dirname;
 const onlinePage = "https://finalhope487.github.io/lesson-desk/";
 const localPage = path.join(__dirname, "course-library.html");
 const releaseHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const releaseVersion = createHash("sha256").update(releaseHtml).digest("hex").slice(0, 12);
-const pageUrl = online ? `${onlinePage}?v=${releaseVersion}`
+const pageUrl = online ? onlinePage
   : pathToFileURL(local ? localPage : path.join(root, "index.html")).href;
 const report = { edition: online ? "online" : local ? "local" : "pages", checks: {}, issues: [] };
 const chemistryChapter = "6afd5445-1e00-83e8-8dfa-b2637590b63b";
@@ -91,22 +91,6 @@ function readSourceExport({ conversationId, subject, project, projectId }) {
     throw new Error(`Invalid source export ID: ${conversationId}`);
   }
   return source;
-}
-
-function contentVersion(catalog) {
-  const files = ["index.html", "reader.js", "reader.css", "lesson-markdown.js", "lesson-visualization.js", "marked.umd.js", "katex.min.js"];
-  if (releaseHtml.includes('src="lesson-legacy-widgets.js')) files.push("lesson-legacy-widgets.js");
-  files.push(...catalog.map(item => `course-content/${item.conversationId}.js`));
-  const media = path.join(root, "course-media");
-  for (const name of fs.readdirSync(media, { recursive: true })) {
-    if (fs.statSync(path.join(media, name)).isFile()) files.push(`course-media/${name}`);
-  }
-  const digest = createHash("sha256");
-  for (const name of files.sort()) {
-    digest.update(name.replaceAll("\\", "/")).update("\0");
-    digest.update(createHash("sha256").update(fs.readFileSync(path.join(root, name))).digest());
-  }
-  return digest.digest("hex");
 }
 
 function batchSample(catalog, number) {
@@ -332,6 +316,10 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     return { checks, issues };
   }
   count("lessons");
+  if (/\uE200url\uE202/.test(body.innerText)) {
+    const block = [...body.querySelectorAll(".reading-block")].find(node => /\uE200url\uE202/.test(node.innerText));
+    issue("visible-source-url-marker", { anchor: block?.dataset.anchor });
+  }
 
   // Compare against source records before the reader filters invalid questions.
   const groupForms = [...body.querySelectorAll(".quiz-group")];
@@ -765,10 +753,15 @@ async function markdownFixtures() {
   fixture.annotations.set(noteAnchor, { note: "A | B\n--- | ---\n1 | 2", side: "right" });
   raw.markdown += "\n\n[Reference][r]\n\nA separate paragraph.\n\n[r]: ./sample.js\n\n- [x] Task\n\n| Formula | Cell |\n| --- | ---: |\n| $|x|$ | `a|b` |\n\n[Unsafe](javascript:alert(1))";
   raw.markdown += "\n\n\\(1) Text with \\(x\\) as a variable. An escaped label \\[Ar\\] stays bracketed.";
+  raw.markdown += "\n\n\uE200url\uE202資料 [依據]\uE202https://example.com/course_(2026)\uE201";
+  raw.markdown += "\n\n\uE200url\uE202不安全的來源\uE202javascript:alert(1)\uE201";
   fixture.messages[0].text = raw.markdown;
   addLesson(fixture);
   select(fixture.id);
   const body = document.getElementById("body");
+  const sourceLink = [...body.querySelectorAll("a")].find(link => link.textContent === "資料 [依據]");
+  const sourceLinkRendered = sourceLink?.getAttribute("href") === "https://example.com/course_(2026)";
+  const unsafeSourceLinkBlocked = ![...body.querySelectorAll("a[href]")].some(link => link.textContent === "不安全的來源");
   body.querySelector("form.quiz input").click();
   body.querySelector("form.quiz").requestSubmit();
   const expectations = {
@@ -1287,6 +1280,8 @@ async function markdownFixtures() {
       ![...body.querySelectorAll(".annotation-copy")].some(node => node.textContent.includes("Old note"));
   }
   expectations["catalog-storage-preserves-alias-conflict-after-delete-and-reload"] = catalogReloadPassed;
+  expectations["source-url-marker-renders-link"] = sourceLinkRendered;
+  expectations["unsafe-source-url-marker-disabled"] = unsafeSourceLinkBlocked;
   return Object.entries(expectations).filter(([, passed]) => !passed).map(([type]) => ({ id: raw.id, type }));
 }
 
@@ -1305,7 +1300,7 @@ async function main() {
   if (batch !== null && (!Number.isSafeInteger(batch) || batch < 1 || String(batch) !== batchArgument.slice(8))) {
     throw new Error("Expected a positive sample batch number");
   }
-  if (local) {
+  if (local || (!online && fs.existsSync(localPage))) {
     const offlineHtml = fs.readFileSync(localPage, "utf8");
     if (normalizedLines(offlineHtml) !== normalizedLines(releaseHtml)) {
       throw new Error("Offline HTML is out of sync; run node build-course-library.js --sync-local");
@@ -1316,6 +1311,7 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const comparisons = new Map();
+    let selected = [];
     if (online) page.on("response", response => {
       if (!response.url().startsWith(onlinePage)) return;
       const name = new URL(response.url()).pathname.slice(new URL(onlinePage).pathname.length);
@@ -1339,13 +1335,13 @@ async function main() {
       const ids = catalog.map(item => item.conversationId);
       if (!ids.length || new Set(ids).size !== ids.length) throw new Error("Empty or duplicate catalog");
       report.checks.catalog = ids.length;
-      report.version = contentVersion(catalog);
+      report.version = contentVersion(root, "index.html", releaseHtml, catalog);
       if (lessonOptions.some(id => !ids.includes(id))) throw new Error("Lesson ID not found in catalog");
       const rotation = batch !== null;
       const checkMedia = sample || rotation || allMedia || lessonOptions.length > 0;
       const catalogById = new Map(catalog.map(item => [item.conversationId, item]));
       if (chapterAudit) report.chapters = [];
-      const selected = rotation ? batchSample(catalog, batch) : sample ? sampleIds : lessonOptions.length ? lessonOptions : ids;
+      selected = rotation ? batchSample(catalog, batch) : sample ? sampleIds : lessonOptions.length ? lessonOptions : ids;
       if (sample || rotation) report.samples = [];
       if (rotation) report.batch = { number: batch, seed: sampleSeed, ids: selected };
       for (const id of selected) {
@@ -1419,6 +1415,12 @@ async function main() {
     if (online) {
       const error = (await Promise.all(comparisons.values())).find(Boolean);
       if (error) throw error;
+      for (const id of selected) {
+        if (!comparisons.has(`course-content/${id}.js`)) {
+          report.issues.push({ id, type: "online-lesson-asset-not-observed" });
+        }
+      }
+      report.verifiedOnlineLessons = selected.filter(id => comparisons.has(`course-content/${id}.js`)).length;
       report.verifiedOnlineAssets = comparisons.size;
     }
   } finally {
