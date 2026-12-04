@@ -6,7 +6,7 @@ const library = new Map();
 const sourceLabel = { user: "原始提問", assistant: "教材回覆" };
 const catalogGroupState = new Map();
 const catalogProjects = [];
-const courseSubjects = new Map([["數學", "高中數學"], ["物理", "高中物理"], ["化學", "高中化學"]]);
+const courseSubjects = new Map([["數學", "高中數學"], ["物理", "高中物理"], ["化學", "高中化學"], ["生物", "高中生物"], ["地球科學", "高中地球科學"]]);
 const conversationIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 let activeId;
 let requestedLesson;

@@ -127,6 +127,9 @@ code { font-family: var(--mono); font-size: .94em }
 .math-align mtd:nth-child(even), .math-aligned mtd:nth-child(even), .math-cases mtd { text-align: left }
 .math-lines > mtr > mtd { padding: .17em .13em; vertical-align: baseline }
 figure { margin: 1rem 0; text-align: center }
+/* 外部網頁圖片限制尺寸，避免蓋過正文；原頁也以小圖呈現。 */
+img[referrerpolicy="no-referrer"] { max-width: min(100%, 360px); max-height: 18rem; width: auto; height: auto }
+td img[referrerpolicy="no-referrer"] { max-width: 220px; max-height: 12rem }
 figure img { display: block; margin: auto; width: min(100%, 480px); height: auto }
 :root[data-theme="dark"] figure img:not(.diagram-dark-surface) { padding: .45rem; border-radius: .45rem; background: var(--diagram-paper) }
 figure img.diagram-dark-surface { padding: .45rem; border-radius: .45rem; background: var(--diagram-dark-surface) }

@@ -135,8 +135,8 @@ async function runCourseExport(tools, options = {}) {
     if (!/^[^<>:"/\\|?*\x00-\x1f]+$/u.test(project.name) || /[. ]$/.test(project.name) || !/^g-p-[a-f0-9]{32}$/i.test(project.projectId)) {
       throw new Error('Invalid project name or ID in manifest');
     }
-    const subject = /^選修物理/.test(project.name) ? '物理'
-      : /^選修化學/.test(project.name) ? '化學' : project.kind === 'mixed' ? '綜合' : '數學';
+    const subject = project.name.match(/^(?:選修|必修)(物理|化學|生物|地球科學)/)?.[1]
+      ?? (project.kind === 'mixed' ? '綜合' : '數學');
     for (const id of project.conversationIds) projects.set(id, { subject, projectId: project.projectId });
   }
   const catalog = await tools.exec_command({ cmd: 'node build-course-library.js --local', max_output_tokens: 300 });
