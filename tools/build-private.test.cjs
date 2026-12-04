@@ -34,7 +34,9 @@ test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告'
   assert.ok(fs.existsSync(path.join(out,'course-content',id+'.js')));
   assert.ok(fs.existsSync(path.join(out,'reader.js')));
   const report=JSON.parse(fs.readFileSync(path.join(out,'reports','course-library-report.json'),'utf8'));
-  assert.deepEqual(report.missing,[]);
+  const manifest=JSON.parse(fs.readFileSync(path.join(out,'chatgpt-course-export-manifest.json'),'utf8'));
+  const expected=manifest.projects.flatMap(project=>project.conversationIds).length;
+  assert.deepEqual(report,{expected,matched:expected,missing:[]});
   assert.match(fs.readFileSync(path.join(out,'library.html'),'utf8'),/私有講義/);
   assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),'PUBLIC');
   for(const leaked of ['course-library.html','course-content','reports']) {

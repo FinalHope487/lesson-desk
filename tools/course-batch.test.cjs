@@ -3,15 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {change,prompt}=require('./course-batch.cjs');
+const {change,prompt,status}=require('./course-batch.cjs');
 const project='g-p-'+'a'.repeat(32);
 const url=n=>'https://chatgpt.com/g/'+project+'-test/c/00000000-0000-0000-0000-00000000000'+n;
 const start={action:'start',scope:'物理 $&',project,proof:'example',rev:0};
 const range=i=>'### '+i+'. 名稱\n簡介\n涵蓋內容：\n- 測量 $&';
 const plan=n=>({outline:'## 物理\n'+Array.from({length:n},(_,i)=>range(i+1)).join('\n\n'),targets:Array(n).fill({project})});
-function fixture(n) {
+function fixture(n, evidence) {
   let s=change(null,start),now=0;
-  const act=(action,p={})=>change(s,{action,proof:'example',id:1,...p},now+=61000,30000);
+  const act=(action,p={})=>change(s,{action,proof:'example',id:1,...p},now+=61000,30000,evidence);
   const text=prompt(s);
   act('outline-send',{text}); act('outline-link',{text,url:url(0)});
   act('plan',plan(n)); act('approve');
@@ -21,6 +21,38 @@ function fixture(n) {
   };
   return {s,act,send};
 }
+test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結案',()=>{
+  let lessonVersion='a'.repeat(64);
+  const releaseVersion='c'.repeat(64);
+  let onlineVersion='d'.repeat(64);
+  let offlineMatches=false;
+  const evidence={
+    lessonVersion:()=>lessonVersion,
+    release:()=>({version:releaseVersion, ids:[url(1).split('/').at(-1)]}),
+    browserAudit:edition=>({edition,version:edition==='online'?onlineVersion:releaseVersion,issues:[],
+      verifiedOnlineLessons:1,checks:{catalog:1,lessons:1}}),
+    offlineMatches:()=>offlineMatches
+  };
+  const {s,act,send}=fixture(1,evidence);
+  send(1);
+  act('result',{result:'complete',branch:'1'});
+  act('stage',{branch:'1'});
+  act('verify',{lessonVersion});
+  lessonVersion='b'.repeat(64);
+  assert.equal(status(s,1,evidence).counts.stale,1);
+  const finish={releaseVersion,userApproval:'驗收通過'};
+  assert.throws(()=>act('finish',finish),/驗證/);
+  assert.throws(()=>act('verify',{lessonVersion:'a'.repeat(64)}),/版本/);
+  act('verify',{lessonVersion});
+  assert.throws(()=>act('finish',{releaseVersion}),/使用者/);
+  assert.throws(()=>act('finish',{...finish,releaseVersion:onlineVersion}),/版本/);
+  assert.throws(()=>act('finish',finish),/離線入口/);
+  offlineMatches=true;
+  assert.throws(()=>act('finish',finish),/公開站/);
+  onlineVersion=releaseVersion;
+  act('finish',finish);
+  assert.equal(s.phase,'done');
+});
 test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
   const {s,act,send}=fixture(2);
   const p={...send(1),branch:'1'};
@@ -40,8 +72,8 @@ test('首輪、網址、原訊息、模板與分支都符合才可重生',()=>{
   assert.throws(()=>act('result',{result:'complete',branch:'1'}));
   act('result',{result:'complete',branch:'3'});
   assert.throws(()=>act('stage',{branch:'1'}));
-  for(const u of s.units){act('stage',{id:u.id,branch:u.branch});act('verify',{id:u.id});}
-  act('finish');assert.equal(s.phase,'done');
+  for(const u of s.units) act('stage',{id:u.id,branch:u.branch});
+  assert.throws(()=>act('finish'),/驗證/);
 });
 test('讀取錯誤不觸發重生，人工處理不重置三次上限',()=>{
   const {s,act,send}=fixture(1),p=send(1);
@@ -78,7 +110,7 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-'));
   t.after(()=>fs.rmSync(tmp,{recursive:true}));
   for(const folder of ['docs','tools'])fs.mkdirSync(path.join(tmp,folder));
-  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs'])
+  for(const f of ['docs/course-prompts.json','tools/course-batch.cjs','tools/course-release.cjs'])
     fs.copyFileSync(path.join(__dirname,'..',f),path.join(tmp,f));
   const run=(...args)=>{
     const r=spawnSync(process.execPath,['tools/course-batch.cjs',...args],{cwd:tmp,encoding:'utf8'});
@@ -118,6 +150,34 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
     assert.equal(item.state,'clicking');assert.equal(item.tries,1);assert.equal(item.url,p.url);
   }
   assert.throws(()=>apply('regenerate',p));
+  apply('clicked',{...p,branch:'2',clicked:true});
+  apply('result',{result:'complete',branch:'2',id:1});
+  apply('stage',{branch:'2',id:1});
+  const privateRoot=path.join(tmp,'local-handouts');
+  const id=url(1).split('/').at(-1);
+  const catalog=JSON.stringify({conversations:[{conversationId:id}]});
+  fs.mkdirSync(path.join(privateRoot,'course-content'),{recursive:true});
+  fs.writeFileSync(path.join(privateRoot,'library.html'),`<script id="course-catalog" type="application/json">${catalog}</script>`);
+  for(const name of ['reader.js','reader.css','lesson-markdown.js','lesson-visualization.js','marked.umd.js','katex.min.js'])
+    fs.writeFileSync(path.join(privateRoot,name),'fixture');
+  const artifact=path.join(privateRoot,'course-content',id+'.js');
+  fs.writeFileSync(artifact,'initial\n');
+  const lessonVersion=()=>JSON.parse(run('status','1','private')).currentLessonVersion;
+  const old=lessonVersion();
+  apply('verify',{edition:'private',id:1,lessonVersion:old});
+  assert.equal(JSON.parse(run('status')).counts.verified,1);
+  const releaseBefore=JSON.parse(run('release','private')).releaseVersion;
+  fs.writeFileSync(artifact,'initial\r\n');
+  assert.equal(lessonVersion(),old);
+  assert.equal(JSON.parse(run('release','private')).releaseVersion,releaseBefore);
+  fs.writeFileSync(artifact,'changed');
+  assert.equal(JSON.parse(run('status')).counts.stale,1);
+  assert.notEqual(lessonVersion(),old);
+  assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:old}),/教材版本/);
+  apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()});
+  const {releaseVersion}=JSON.parse(run('release','private'));
+  apply('finish',{edition:'private',releaseVersion,userApproval:'驗收通過'});
+  assert.equal(JSON.parse(run('status')).phase,'done');
   fs.writeFileSync(path.join(tmp,'.course-batch','checkpoint.sqlite'),'bad');
   assert.throws(()=>run('status'));
   fs.unlinkSync(path.join(tmp,'.course-batch','checkpoint.sqlite'));

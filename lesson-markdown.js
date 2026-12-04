@@ -26,6 +26,10 @@ const LessonMarkdown = (() => {
       .replace(/（無法取得目前的值。）/g, "")
       .replace(/\s*\\?\(目前的選取項目無法使用。\)/g, "")
       .replace(/[\uE110\uE111]/g, "\uFFFD")
+      .replace(/\uE200url\uE202([^\uE200-\uE202]*)\uE202([^\uE200-\uE202]*)\uE201/g,
+        (raw, label, url) => /^https?:\/\/[^\s<>"\\]+$/i.test(url)
+          ? "[" + store(label.trim() || url, false) + "](<" + url + ">)"
+          : raw)
       .replace(/(`+)([^`\n]+)\1|\\\[(?:(?!\\[[\]])[\s\S])+?\\\]|\\\((?:(?!\\[()])[\s\S])+?\\\)|(?<![\\$])\$\$[\s\S]+?\$\$|(?<![\\$])\$[^$\n]+\$(?!\$)/g,
         (raw, ticks, code) => ticks ? ticks + code.replace(/\|/g, () => store("|", false)) + ticks : store(raw, true));
     const template = document.createElement("template");

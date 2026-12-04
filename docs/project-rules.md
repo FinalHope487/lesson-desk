@@ -17,7 +17,9 @@
 
 - 指定教材瀏覽器稽核：`node audit-course-browser.js --lesson=6af8b3dc-5ad4-83ee-9a6c-e98105cb5cd8`。
 - 全部教材本機發布版稽核：`node audit-course-browser.js`。
-- 兩個指令使用 Playwright 與本機 Chrome／Chromium。若 Playwright 或瀏覽器不在預設路徑，使用 `PLAYWRIGHT_MODULE`、`CHROME_PATH` 指向現有安裝；不得為此自動安裝依賴。
+- 離線入口稽核：最終 `index.html` 定稿後執行 `node build-course-library.js --sync-local`，再跑 `node audit-course-browser.js --local`。若本機已有離線入口，一般本機稽核也會檢查兩個入口是否同步。
+- 公開講義批次發布後，在交付版本的工作副本執行 `node audit-course-browser.js --online`。確認公開入口和實際載入的教材資產一致，並保留全站報告供批次結案。若部署未更新或稽核失敗，保留未驗證狀態，更新後重跑。
+- 瀏覽器稽核使用 Playwright 與本機 Chrome／Chromium。若 Playwright 或瀏覽器不在預設路徑，使用 `PLAYWRIGHT_MODULE`、`CHROME_PATH` 指向現有安裝；不得為此自動安裝依賴。
 - 稽核會寫入 `reports/` JSON。執行前後檢查 Git 狀態並檢閱報告差異；需要唯讀基線時在臨時副本執行。
 - 靜態網站可直接開啟 `index.html`；目前未記載需常駐開發伺服器或固定埠。
 
