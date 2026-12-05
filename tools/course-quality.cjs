@@ -68,7 +68,9 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
     }
     messageIds.add(message.id);
     if (message.role !== 'assistant') return;
-    messages.push({ message, blocks: rules.markdownBlocks(message.text) });
+    const parsed = rules.markdownBlocks(message.text);
+    messages.push({ message, blocks: parsed });
+    if (parsed.some(block => block.kind === 'code' && !block.language && /^\s*<svg[\s>]/i.test(block.text))) issue('unlabeled-svg', at + 'text');
     if (/\uE200url\b/.test(message.text)) issue('source-link-marker', at + 'text');
   });
   const groups = [];

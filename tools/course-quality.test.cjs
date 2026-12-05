@@ -63,6 +63,14 @@ test('來源連結有網址才等價且匯出控制碼不進正式正文', () =>
   assert.ok(scan(`\uE200url\uE202課綱\uE202${url}\uE201`).includes('source-link-marker'));
 });
 
+test('沒標語言的 SVG 區塊會顯示成原始碼，要擋下；刻意標成其他語言不算', () => {
+  const svg = '<svg viewBox="0 0 1 1"></svg>';
+  const scan = language => quality().checkLesson({ messages: [{ id: 'm', role: 'assistant', text: `\`\`\`${language}\n${svg}\n\`\`\`` }] }).map(issue => issue.code);
+  assert.deepEqual(scan(''), ['unlabeled-svg']);
+  assert.deepEqual(scan('svg'), []);
+  assert.deepEqual(scan('xml'), []);
+});
+
 test('正式型錄須和 manifest、教材檔與內容版本一致', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'course-quality-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

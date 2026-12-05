@@ -318,6 +318,10 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     return { checks, issues };
   }
   count("lessons");
+  // 稽核視窗寬 390px；內容比容器寬表示手機版會左右捲動。
+  if (body.scrollWidth > body.clientWidth + 1) {
+    issue("lesson-content-horizontal-overflow", { contentWidth: body.clientWidth, scrollWidth: body.scrollWidth });
+  }
   if (/\uE200url\uE202/.test(body.innerText)) {
     const block = [...body.querySelectorAll(".reading-block")].find(node => /\uE200url\uE202/.test(node.innerText));
     issue("visible-source-url-marker", { anchor: block?.dataset.anchor });
