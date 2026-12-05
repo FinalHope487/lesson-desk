@@ -140,3 +140,38 @@ test('按 × 後到重新開啟網頁前都不提醒；按「不再顯示」重�
   await openFixture(page);
   assert.equal(await warning.isVisible(), false);
 });
+
+test('封面顯示作答進度；沒有參考答案的申論題直接說明', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await page.evaluate(fixture => {
+    const doc = normalizeCatalogLesson({ ...fixture, id: 'test-reader-progress', questions: [],
+      quizGroups: [{ start: '[slot]', count: 1, questions: [{ type: 'essay', prompt: '寫寫看' }] }] });
+    library.set(doc.id, doc);
+    select(doc.id);
+  }, record);
+  const progress = page.locator('#subtitle');
+  assert.equal(await progress.textContent(), '已作答 0 / 1 題');
+  await page.locator('.quiz-group textarea').fill('我的想法');
+  assert.equal(await progress.textContent(), '已作答 1 / 1 題');
+  await page.locator('.quiz-group button[type="submit"]').click();
+  assert.equal(await page.locator('.quiz-slot').textContent(), '這題沒有參考答案。');
+  assert.equal(await page.locator('.quiz-slot details').count(), 0);
+});
+
+test('搜尋只留下符合的教材，清除後回到原本的收合狀態', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  assert.equal(await page.locator('#welcome').isVisible(), true);
+  const search = page.getByRole('searchbox', { name: '搜尋教材' });
+  await search.fill('必修物理 運動');
+  const titles = await page.locator('#library .open:visible').allTextContents();
+  assert.ok(titles.length > 0 && titles.every(title => title.includes('運動')), titles.join('、'));
+  await search.fill('沒有這個章節');
+  assert.equal(await page.locator('#library-empty').isVisible(), true);
+  await search.fill('');
+  assert.equal(await page.locator('#library details[open]').count(), 0);
+  assert.equal(await page.locator('#library-empty').isVisible(), false);
+});
