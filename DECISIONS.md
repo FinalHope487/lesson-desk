@@ -16,3 +16,4 @@
 | 2026-12-02 | 批次講義預設使用網頁版 ChatGPT 或 Gemini，協作工具由使用者主動呼叫 | user：「改為通用的使用網頁版gpt / gemini」「如果要用agent with chatgpt user會自己呼叫」 | 調整入口只需更新流程文件。讓 Gemini 直接走正式匯入須另改 ID 驗證與匯入程序 | 不適用：流程決策 |
 | 2026-11-26 | 授權將 main 上未推送的 commit 直接推送，不需逐次詢問 | user：「push main 已獲使用者長期同意，未推送commit不需詢問直接推」 | 撤回需另做 revert commit 並再次推送；公開期間內容可能已被檢視或快取 | 不適用：授權決策 |
 | 2026-12-02 | 批次講義按 docs/course-batch.md 續跑，首輪後原位重生 | user「從上一則訊息的位置按下重新生成」「重試最多3次」 | 更改上限須處理既有批次計數 | tools/course-batch.test.cjs |
+| 2026-12-05 | 第四次冷審查的修正與「高中自然」分組不再審查，直接推 main | user：「不再審查 直接推main」 | 撤回需另做 revert commit 並再次推送；公開期間內容可能已被檢視或快取 | 不適用：授權決策 |
