@@ -54,7 +54,10 @@ test('候選、建置與瀏覽器證據須依序綁定，拒絕缺項或修改�
   assert.equal(run('save', '1', input).status, 0);
   const candidate = path.join(target, 'candidate.json');
   const annotationAliases = [{ from: 'old:anchor:1', to: 'assistant:anchor:1', role: 'assistant', text: 'answer' }];
-  write(candidate, { conversationId: id, messages: capture.messages, annotationAliases });
+  const leadIns = [{ text: '前導題' }];
+  const lesson = { conversationId: id, messages: capture.messages, annotationAliases, leadIns, title: '教材',
+    project: '舊專案', projectId: '舊 ID', subject: '數學' };
+  write(candidate, lesson);
   const { branch, sourceHash, candidateHash, stage } = readStatus();
   assert.equal(stage, 'candidate');
   const artifact = 'candidate.js';
@@ -65,7 +68,21 @@ test('候選、建置與瀏覽器證據須依序綁定，拒絕缺項或修改�
   const evidence = { branch, sourceHash, candidateHash, artifact, artifactHash, proof: 'local audit exit 0' };
   write(input, evidence);
   assert.match(run('record', 'build', input).stderr, /教材與候選/);
-  const matchingRecord = JSON.stringify({ conversationId: id, messages: capture.messages, annotationAliases });
+  const builtLesson = { ...lesson, project: '必修物理', projectId: 'g-p-' + 'a'.repeat(32), subject: '物理' };
+  // 不只檢查原先列舉的欄位，也拒絕其他教材資料缺失、變更或增加。
+  for (const changed of [
+    { ...builtLesson, leadIns: undefined },
+    { ...builtLesson, leadIns: [{ text: '不同前導題' }] },
+    { ...builtLesson, title: '不同標題' },
+    { ...builtLesson, extra: true },
+  ]) {
+    const script = 'document.currentScript.lessonRecord = JSON.parse(' + JSON.stringify(JSON.stringify(changed)) + ');';
+    fs.writeFileSync(path.join(target, artifact), script);
+    write(input, { ...evidence, artifactHash: createHash('sha256').update(script).digest('hex') });
+    assert.match(run('record', 'build', input).stderr, /教材與候選/);
+    assert.equal(readStatus().stage, 'candidate');
+  }
+  const matchingRecord = JSON.stringify(builtLesson);
   const matchingContents = 'document.currentScript.lessonRecord = JSON.parse(' + JSON.stringify(matchingRecord) + ');';
   fs.writeFileSync(path.join(target, artifact), matchingContents);
   evidence.artifactHash = createHash('sha256').update(matchingContents).digest('hex');
@@ -80,15 +97,55 @@ test('候選、建置與瀏覽器證據須依序綁定，拒絕缺項或修改�
   write(input, evidence);
   assert.equal(readStatus().stage, 'build');
   const checks = { sourceMatch: true, desktop: true, narrow: true, interactions: true, savedWork: true };
-  write(input, { ...evidence, checks, pending: ['缺少題卡回饋'] });
-  assert.equal(run('record', 'browser', input).status, 1);
-  write(input, { ...evidence, checks, pending: [] });
+  const lessonVersion = 'a'.repeat(64);
+  write(input, { ...evidence, lessonVersion, checks, pending: ['缺少題卡回饋'] });
+  assert.match(run('record', 'browser', input).stderr, /瀏覽器對帳/);
+  for (const invalid of [undefined, '', 'invalid', 'a'.repeat(63), ['a'.repeat(64)]]) {
+    write(input, { ...evidence, lessonVersion: invalid, checks, pending: [] });
+    assert.match(run('record', 'browser', input).stderr, /lessonVersion/);
+    assert.equal(readStatus().stage, 'build');
+    assert.equal(fs.existsSync(path.join(target, 'browser.json')), false);
+  }
+  write(input, { ...evidence, lessonVersion, checks, pending: [] });
   assert.equal(run('record', 'browser', input).status, 0);
   assert.equal(readStatus().stage, 'browser');
+  assert.deepEqual(readStatus().lessonVersions, [lessonVersion]);
   fs.appendFileSync(candidate, '\n');
   assert.match(run('status').stderr, /雜湊/);
   const listing = spawnSync(process.execPath, [path.join(base, 'tools', 'course-import.cjs'), 'status'], { encoding: 'utf8' });
   assert.equal(JSON.parse(listing.stdout)[0].stage, 'blocked');
+});
+
+test('缺少單篇版本的舊瀏覽器證據可讀，且可追加新版驗收而不覆寫', t => {
+  const { base, target, run, write, readStatus } = setup(t);
+  const input = path.join(base, 'input.json');
+  write(input, capture);
+  assert.equal(run('save', '1', input).status, 0);
+  const lesson = { conversationId: id, messages: capture.messages };
+  write(path.join(target, 'candidate.json'), lesson);
+  const { branch, sourceHash, candidateHash } = readStatus();
+  const artifact = 'candidate.js';
+  const contents = 'document.currentScript.lessonRecord = JSON.parse(' + JSON.stringify(JSON.stringify(lesson)) + ');';
+  fs.writeFileSync(path.join(target, artifact), contents);
+  const artifactHash = createHash('sha256').update(contents).digest('hex');
+  const evidence = { branch, sourceHash, candidateHash, artifact, artifactHash, proof: 'local audit exit 0' };
+  write(input, evidence);
+  assert.equal(run('record', 'build', input).status, 0);
+  const checks = { sourceMatch: true, desktop: true, narrow: true, interactions: true, savedWork: true };
+  const legacy = { ...evidence, checks, pending: [] };
+  const marker = path.join(target, 'browser.json');
+  write(marker, legacy);
+  const original = fs.readFileSync(marker);
+  assert.equal(readStatus().stage, 'browser');
+  assert.deepEqual(readStatus().lessonVersions, []);
+  write(input, legacy);
+  assert.match(run('record', 'browser', input).stderr, /lessonVersion/);
+  const lessonVersion = 'b'.repeat(64);
+  write(input, { ...legacy, lessonVersion });
+  assert.equal(run('record', 'browser', input).status, 0);
+  assert.deepEqual(readStatus().lessonVersions, [lessonVersion]);
+  assert.deepEqual(fs.readFileSync(marker), original);
+  assert.equal(run('record', 'browser', input).status, 1);
 });
 
 test('本機接收器只接受同來源表單，成功後保存並關閉', { timeout: 10000 }, async t => {

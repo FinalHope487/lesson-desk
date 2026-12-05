@@ -171,6 +171,38 @@ test('換掉該篇引用的圖片會讓單篇版本改變，無關圖片不影�
   }
 });
 
+test('公開與私有入口的 HTML 呈現改變使單篇版本失效，新增無關目錄資料不影響',t=>{
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'batch-template-'));
+  t.after(()=>fs.rmSync(root,{recursive:true}));
+  const id=url(1).split('/').at(-1), other=url(2).split('/').at(-1);
+  const item={conversationId:id,title:'原教材'};
+  const template='<meta name="viewport" content="width=device-width"><nav>導覽</nav><form>註記</form><button>匯出</button>';
+  const html=(body,conversations)=>body+'<script id="course-catalog" type="application/json">'+
+    JSON.stringify({expected:conversations.length,projects:[],conversations,deferred:true})+'</script>\n';
+  for(const [edition,folder,page] of [['pages',root,'index.html'],['private',path.join(root,'local-handouts'),'library.html']]) {
+    const entry=path.join(folder,page);
+    fs.mkdirSync(path.join(folder,'course-content'),{recursive:true});
+    fs.writeFileSync(path.join(folder,'course-content',id+'.js'),'fixture');
+    fs.writeFileSync(entry,html(template,[item]));
+    const version=()=>releaseEvidence(root).lessonVersion(edition,id);
+    const first=version();
+    assert.match(first,/^[a-f0-9]{64}$/);
+    const expanded=[item,{conversationId:other,title:'新增教材'}];
+    fs.writeFileSync(entry,html(template,expanded));
+    assert.equal(version(),first,edition);
+    fs.writeFileSync(entry,html(template,expanded).replace(/\n/g,'\r\n'));
+    assert.equal(version(),first,edition);
+    for(const [before,after] of [['width=device-width','width=800'],['導覽','新版導覽'],['註記','新版註記'],['匯出','新版匯出']]) {
+      fs.writeFileSync(entry,html(template.replace(before,after),expanded));
+      assert.notEqual(version(),first,edition+': '+before);
+    }
+    fs.writeFileSync(entry,html(template,[{...item,title:'修改原教材'}]));
+    assert.notEqual(version(),first,edition);
+    fs.writeFileSync(entry,html(template,[item]));
+    assert.equal(version(),first,edition);
+  }
+});
+
 test('重跑舊候選不能清掉未處理的重匯，改採用更新的候選才解除',()=>{
   const lessonVersion='b'.repeat(64);
   let imports=[];
@@ -430,6 +462,14 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.notEqual(lessonVersion(),old);
   assert.equal(JSON.parse(run('status')).counts.stale,1);
   fs.writeFileSync(runtime,'fixture');
+  const privateEntry=path.join(privateRoot,'library.html');
+  const originalEntry=fs.readFileSync(privateEntry,'utf8');
+  fs.writeFileSync(privateEntry,originalEntry+'<button>新版匯出</button>');
+  assert.notEqual(lessonVersion(),old);
+  assert.equal(JSON.parse(run('status')).counts.stale,1);
+  assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()}),/瀏覽器/);
+  fs.writeFileSync(privateEntry,originalEntry);
+  assert.equal(lessonVersion(),old);
   const releaseBefore=JSON.parse(run('release','private')).releaseVersion;
   fs.writeFileSync(artifact,initial.js.replace(/\n/g,'\r\n'));
   assert.equal(lessonVersion(),old);

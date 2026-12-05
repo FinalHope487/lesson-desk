@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 
 const root = path.resolve(__dirname, '../.course-batch/imports');
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -151,9 +152,10 @@ function verifyEvidence(dir, gate, evidence, state) {
   requireCondition(serialized, '檔案不是講義建置器輸出的教材 JS');
   const built = JSON.parse(JSON.parse(serialized[1]));
   const candidate = jsonFile(path.join(dir, 'candidate.json'));
-  requireCondition(built.conversationId === candidate.conversationId &&
-    ['messages', 'quizGroups', 'questions', 'restoredAssets', 'annotationAliases'].every(key =>
-      JSON.stringify(built[key]) === JSON.stringify(candidate[key])), '建置教材與候選正文或資產資料不符');
+  // Builder 以 manifest 覆寫專案與科目欄位，其餘教材資料必須完整一致。
+  const { project: builtProject, projectId: builtProjectId, subject: builtSubject, ...builtLesson } = built;
+  const { project: candidateProject, projectId: candidateProjectId, subject: candidateSubject, ...candidateLesson } = candidate;
+  requireCondition(isDeepStrictEqual(builtLesson, candidateLesson), '建置教材與候選正文或資產資料不符');
   if (gate === 'browser') {
     requireCondition(evidence.artifactHash === state.artifactHash && Array.isArray(evidence.pending) &&
       evidence.pending.length === 0 && browserChecks.every(check => evidence.checks?.[check] === true),
@@ -231,7 +233,11 @@ function main([command, id, run, argument, input, ...extra]) {
   const state = status(target, id);
   if (command === 'record') {
     const evidence = jsonFile(input);
-    const later = argument === 'browser' && state.stage === 'browser' && sha256.test(evidence.lessonVersion) &&
+    if (argument === 'browser') {
+      requireCondition(typeof evidence.lessonVersion === 'string' && sha256.test(evidence.lessonVersion),
+        '瀏覽器證據須包含有效的 lessonVersion SHA-256');
+    }
+    const later = argument === 'browser' && state.stage === 'browser' &&
       !state.lessonVersions.includes(evidence.lessonVersion);
     requireCondition(later || gates.includes(argument) && state.stage === (argument === 'build' ? 'candidate' : 'build'),
       '重匯階段不符或紀錄已存在');
