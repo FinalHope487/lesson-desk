@@ -287,6 +287,7 @@ function checkRelease(root, options = {}) {
     const { payload, record } = readLesson(path.join(dir, id + '.js'));
     if (['conversationId','title','project','projectId','subject'].some(key => record[key] !== item[key])) emit('catalog-metadata', id);
     if (sha256(payload).slice(0, 12) !== item.version) emit('catalog-version', id);
+    if (!/^[1-9]\d*\. \S/.test(item.title)) emit('title-format', id);
     if (!selection.has(id)) continue;
     lessons++;
     issues.push(...checkLesson(record, requirements[id], rules).map(issue => ({ id, ...issue })));

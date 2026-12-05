@@ -75,7 +75,7 @@ test('正式型錄須和 manifest、教材檔與內容版本一致', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'course-quality-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const id = '00000000-0000-4000-8000-000000000001';
-  const data = { conversationId: id, title: '課程', project: 'P', projectId: 'P1', subject: '數學', messages: [] };
+  const data = { conversationId: id, title: '1. 課程', project: 'P', projectId: 'P1', subject: '數學', messages: [] };
   const version = require('node:crypto').createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,12);
   const entry = { conversationId: id, title: data.title, project: data.project, projectId: data.projectId, subject: data.subject, version };
   const page = entries => fs.writeFileSync(path.join(dir, 'index.html'), `<script id="course-catalog" type="application/json">${JSON.stringify({conversations:entries})}</script>`);
@@ -88,6 +88,26 @@ test('正式型錄須和 manifest、教材檔與內容版本一致', t => {
   page([]); assert.ok(scan().includes('catalog-missing'));
   page([{...entry,version:'000000000000'}]); assert.ok(scan().includes('catalog-version'));
   fs.unlinkSync(file); assert.ok(scan().includes('lesson-file-missing'));
+});
+
+test('每篇講義名稱開頭固定是「數字. 章節名」', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'course-title-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const id = '00000000-0000-4000-8000-000000000001';
+  fs.mkdirSync(path.join(dir, 'course-content'));
+  const scan = title => {
+    const data = { conversationId: id, title, project: 'P', projectId: 'P1', subject: '數學', messages: [] };
+    const version = quality().sha256(JSON.stringify(data)).slice(0, 12);
+    fs.writeFileSync(path.join(dir, 'course-content', `${id}.js`), script(data));
+    fs.writeFileSync(path.join(dir, 'index.html'), `<script id="course-catalog" type="application/json">${JSON.stringify({ conversations: [{ conversationId: id, title, project: 'P', projectId: 'P1', subject: '數學', version }] })}</script>`);
+    return quality().checkRelease(dir, { manifest: { projects: [{ kind: 'subject', conversationIds: [id] }] }, publicFiles: [] }).issues.map(i => i.code);
+  };
+  for (const title of ['1. 空間概念與空間向量', '12. X 射線']) assert.deepEqual(scan(title), [], title);
+  for (const title of ['第一章 物理學', '第 7 章 波動', '空間向量', '1 空間向量', '1.空間向量', '1. ', '01. 空間向量', ' 1. 空間向量', '一. 空間向量'])
+    assert.deepEqual(scan(title), ['title-format'], title);
+  // 正式型錄全部篇目。
+  const catalog = JSON.parse(/<script id="course-catalog" type="application\/json">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[1]).conversations;
+  assert.deepEqual(catalog.map(item => item.title).filter(title => !/^[1-9]\d*\. \S/.test(title)), []);
 });
 
 test('公開清單擋住來源與暫存檔，也擋在教材 schema 以外的欄位', () => {
