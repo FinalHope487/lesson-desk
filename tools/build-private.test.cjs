@@ -131,6 +131,32 @@ test('--pages 遇到打錯的參數、無法更新的篇目或損壞的現行教
   assert.equal(fs.readFileSync(c.published,'utf8'),'壞掉的教材');
 });
 
+test('--pages 保留的教材缺圖或與清單分類不符時停手，不寫任何檔案', t=>{
+  const c=candidate(t);
+  const failsUntouched=(pattern)=>{
+    const before=fs.readFileSync(c.published,'utf8');
+    const result=run(c.dir,'--pages');
+    assert.notEqual(result.status,0,result.stdout);
+    assert.match(result.stderr,pattern);
+    assert.equal(fs.readFileSync(c.published,'utf8'),before);
+    assert.equal(fs.readFileSync(c.page,'utf8'),c.original);
+    assert.equal(fs.existsSync(path.join(c.dir,'course-content',`${c.added}.js`)),false);
+  };
+  const rewrite=change=>{
+    const record=JSON.parse(JSON.parse(/JSON\.parse\((.*)\);/s.exec(c.source)[1]));
+    change(record);
+    fs.writeFileSync(c.published,`document.currentScript.lessonRecord = JSON.parse(${JSON.stringify(JSON.stringify(record))});\n`);
+  };
+  rewrite(record=>{record.restoredAssets={rasterFiles:[`course-media/${id}/1.png`]};});
+  failsUntouched(/找不到教材圖片/);
+  write(path.join(c.dir,'course-media',id,'1.png'),'png');
+  assert.equal(run(c.dir,'--pages').status,0);
+  fs.writeFileSync(c.page,c.original);
+  fs.rmSync(path.join(c.dir,'course-content',`${c.added}.js`));
+  rewrite(record=>{record.project='選修物理 II';});
+  failsUntouched(/分類不一致/);
+});
+
 test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告',()=>{
   const dir=site();
   const r=run(dir,'--private');

@@ -155,6 +155,8 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
     const published = path.join(pageDirectory, 'course-content', `${id}.js`);
     if (isRelease && !updates.has(id) && fs.existsSync(published)) {
       const current = readPublished(published, id);
+      const conflicts = ['project', 'projectId', 'subject'].filter(key => current.record[key] !== project[key]);
+      if (conflicts.length) throw new Error(`現行教材與清單的分類不一致：${id}（${conflicts.join('、')}）`);
       kept.set(id, current.data);
       conversations.push(current.record);
       if (record && !isDeepStrictEqual({ ...record, ...project, conversationId: id }, current.record)) keptDiffering.push(id);
@@ -175,6 +177,24 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
     conversations.push(conversation);
   }
   const projects = [...new Map([...targets.values()].map(project => [project.projectId, project])).values()];
+  // 所有圖片先檢查完再寫檔；保留的教材也要檢查發布位置上的圖片。
+  const copies = [];
+  for (const { conversationId, restoredAssets } of conversations) {
+    for (const media of restoredAssets?.rasterFiles ?? []) {
+      if (!/^course-media\/[a-f0-9-]{36}\/\d+\.(?:jpg|png|webp|gif)$/i.test(media)
+          || media.split('/')[1] !== conversationId) throw new Error('教材圖片路徑無效');
+      const saved = path.join(localDirectory, 'before-migration', media);
+      const destination = path.join(pageDirectory, media);
+      const original = kept.has(conversationId) ? destination
+        : site.keepsLegacyMedia && !isRelease && fs.existsSync(saved) ? saved : path.join(site.mediaRoot, media);
+      if (!fs.existsSync(original)) throw new Error(`找不到教材圖片：${media}`);
+      if (original !== destination) copies.push([original, destination]);
+    }
+  }
+  for (const [original, destination] of copies) {
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(original, destination);
+  }
   const content = path.join(pageDirectory, 'course-content');
   fs.mkdirSync(content, { recursive: true });
   const entries = conversations.map(conversation => {
@@ -184,18 +204,6 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
     const entry = data => ({ conversationId, title, project, projectId, subject,
       version: createHash('sha256').update(data).digest('hex').slice(0, 12) });
     if (kept.has(conversationId)) return entry(kept.get(conversationId));
-    for (const media of conversation.restoredAssets?.rasterFiles ?? []) {
-      if (!/^course-media\/[a-f0-9-]{36}\/\d+\.(?:jpg|png|webp|gif)$/i.test(media)
-          || media.split('/')[1] !== conversationId) throw new Error('教材圖片路徑無效');
-      const saved = path.join(localDirectory, 'before-migration', media);
-      const destination = path.join(pageDirectory, media);
-      const original = site.keepsLegacyMedia && !isRelease && fs.existsSync(saved) ? saved : path.join(site.mediaRoot, media);
-      if (!fs.existsSync(original)) throw new Error(`找不到教材圖片：${media}`);
-      if (original !== destination) {
-        fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.copyFileSync(original, destination);
-      }
-    }
     const data = JSON.stringify(conversation);
     // A classic script also works when the library is opened as a file:// page.
     const script = `document.currentScript.lessonRecord = JSON.parse(${JSON.stringify(data)});\n`;
