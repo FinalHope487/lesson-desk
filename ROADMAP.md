@@ -54,6 +54,16 @@
 **會改變什麼**：上述教材正文。
 **做後回退代價**：`git revert` 該 commit。
 
+### [next] 講義生成支援網頁版 Gemini（需先實測 Gemini 網頁）
+**具體細節**：2026-12-02 請 ChatGPT 唯讀靜態審查整份講義生成流程，已抽查 4 項屬實，其餘未逐條核對；未實測 Gemini 網頁，未跑測試，未讀到 `.course-batch/` 實際資料。結論是流程尚未與供應商解耦，「專案 ID／對話 ID 必須是 ChatGPT 格式」被寫進四層，改一層不夠：
+- 硬阻擋（要改工具或程序）：`tools/course-batch.cjs:26,30` 的專案 ID 與對話網址驗證；`build-course-library.js:34` 的 builder 驗證；`reader.js` 另有一套 UUID 檢查（未核對）；`docs/course-batch.md:17` 與 `docs/procedures/add-course-entry-workflow.txt` 明文要求用 ChatGPT 原對話。登記網址失敗會讓批次卡在 `sendingA`，且不能退回 `unsent`。
+- 條件式（看 Gemini 實際介面）：重新生成需要穩定的回覆分支序號；斷點資料庫沒有供應商欄位；`import-chatgpt-page.js:48` 把來源寫死成 `chatgpt-page`；匯出器與 ZIP 匯入不支援 Gemini（改走完整單篇 JSON 可繞開）；圖片與互動元件復原綁 OpenAI 網址；章末習題稽核靠中文標題，換排版可能漏題而不報錯。
+- 既有矛盾：固定 Prompt B 要學生先作答，批次程序卻禁止追加訊息，Gemini 照字面停下來等答案會一直重試失敗。
+- 現有測試全用 ChatGPT 假資料，全綠不代表 Gemini 相容。
+**怎麼做**：先實測 Gemini 網頁，確認對話網址格式、專案組織、有沒有穩定的分支序號、能否取回完整內容；再依結果擬改動方案，涉及識別契約時由 user 決定是否改 `docs/spec.md`。
+**會改變什麼**：批次 CLI、builder、Reader 與生成程序文件的識別碼驗證改成可辨識供應商；可能新增斷點的供應商欄位與 Gemini 測試資料。
+**做後回退代價**：實測階段只讀，沒有資料受影響；實作後 `git revert` 對應 commit 即可，若已用 Gemini 生成並登記教材，要另外清掉這些 manifest 條目與資料檔。
+
 ### [next] 必修生物與地球科學的互動模型改成可操作
 **具體細節**：18 篇原回覆共有 101 個互動模型（調整參數、切換情境的元件），目前依 user 2026-12-04 的決定只呈現原頁初始畫面的靜態狀態；逐步切換元件的步驟已全部列成清單，題組可作答。
 **怎麼做**：依 user 決定「一個一個做」，逐個重建成 Reader 自有元件，每做完一個重驗該篇。
