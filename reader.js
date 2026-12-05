@@ -1286,7 +1286,7 @@ function fillMatches(value, accepted, tolerance) {
   });
 }
 
-// 題組答案留在教材作答資料，匯出 JSON 後可重新匯入。
+// 題組答案留在教材作答資料，隨「下載我的筆記與作答」一起匯出。
 function quizGroup(group, doc, anchorKey, headings, exercises) {
   const kinds = new Set(group.questions.map(question => question.type));
   const label = kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
