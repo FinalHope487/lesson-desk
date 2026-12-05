@@ -304,5 +304,14 @@
         "questions": 7
       }
     ]
-  }
+  },
+  "6b12edf6-a474-83e8-b90e-2fa743a7d8ec": {"chapters":[{"title":"6-9 章末綜合習題","questions":8,"level":1}]},
+  "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a": {"chapters":[{"title":"9. 本章綜合習題","questions":5,"level":1}]},
+  "6b12ebe1-f8d0-83e8-a3f0-a8685c440736": {"chapters":[{"title":"本章綜合測驗","questions":8,"level":1}]},
+  "6b12ec91-3d18-83ee-a8b5-e7509fe65158": {"chapters":[{"title":"第三章｜章末測驗","questions":6,"level":1}]},
+  "6b12ecc9-b364-83e8-af14-0361e15be974": {"chapters":[{"title":"9. 本章綜合習題","questions":9,"level":1}]},
+  "6b12ed3a-82bc-83e8-85a7-e0782598fb92": {"chapters":[{"title":"本章綜合習題","questions":8,"level":1}]},
+  "6b12ef1b-aec8-83ec-a033-57b883175b0e": {"chapters":[{"title":"15. 本章綜合習題","questions":10,"level":1}]},
+  "6b12efad-6370-83ec-8d0c-ed6d348e70e1": {"chapters":[{"title":"13. 章末綜合習題","questions":9,"level":1}]},
+  "6b12f1b2-71e0-83ee-85af-b0f04fb50eae": {"chapters":[{"title":"11. 本章綜合習題","questions":8,"level":1}]}
 }

@@ -1,17 +1,17 @@
 {
   "edition": "local",
   "checks": {
-    "catalog": 137,
-    "lessons": 137,
-    "groupSubmitDisabledWhenUnanswered": 523,
-    "groupQuestions": 1162,
-    "groupSubmissions": 1126,
+    "catalog": 146,
+    "lessons": 146,
+    "groupSubmitDisabledWhenUnanswered": 554,
+    "groupQuestions": 1283,
+    "groupSubmissions": 1247,
     "leadInQuestions": 73,
     "leadInAnswers": 73,
-    "tables": 1292,
-    "formulas": 19372,
+    "tables": 1442,
+    "formulas": 20238,
     "groupHints": 19,
-    "scoredPoints": 260,
+    "scoredPoints": 315,
     "legacyQuestions": 20,
     "legacySubmissions": 20,
     "recoveredGroups": 36,
@@ -42,5 +42,5 @@
       }
     }
   ],
-  "version": "2d979ac823b3a4c135fc6b7590d261d9fe167c6c25535bee6cf38e3d23c5292e"
+  "version": "0279e0d3dec66792c4a5a3d5603374af582dc64b9a3055cb6d31f82f9c96c4b5"
 }
