@@ -9,6 +9,8 @@ const runName = /^[a-z0-9][a-z0-9-]{0,47}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const formLimit = 24 * 1024 * 1024;
 const gates = ['build', 'browser'];
+// 呈現版本改變後補登的瀏覽器紀錄；原紀錄保留。
+const laterBrowser = /^browser-[a-f0-9]{64}\.json$/;
 const browserChecks = ['sourceMatch', 'desktop', 'narrow', 'interactions', 'savedWork'];
 
 function requireCondition(ok, message) {
@@ -173,6 +175,13 @@ function status(dir, id) {
     state.textHash = createHash('sha256')
       .update(fs.readFileSync(path.join(dir, evidence.artifact), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   }
+  if (state.stage === 'browser') {
+    state.lessonVersions = ['browser.json', ...fs.readdirSync(dir).filter(name => laterBrowser.test(name))].map(name => {
+      const evidence = jsonFile(path.join(dir, name));
+      verifyEvidence(dir, 'browser', evidence, state);
+      return evidence.lessonVersion;
+    }).filter(Boolean);
+  }
   return state;
 }
 
@@ -221,11 +230,13 @@ function main([command, id, run, argument, input, ...extra]) {
   requireCondition(fs.existsSync(target) && path.relative(target, fs.realpathSync(target)) === '', '找不到私有匯入紀錄');
   const state = status(target, id);
   if (command === 'record') {
-    requireCondition(gates.includes(argument) && state.stage === (argument === 'build' ? 'candidate' : 'build'),
-      '重匯階段不符或紀錄已存在');
     const evidence = jsonFile(input);
+    const later = argument === 'browser' && state.stage === 'browser' && sha256.test(evidence.lessonVersion) &&
+      !state.lessonVersions.includes(evidence.lessonVersion);
+    requireCondition(later || gates.includes(argument) && state.stage === (argument === 'build' ? 'candidate' : 'build'),
+      '重匯階段不符或紀錄已存在');
     verifyEvidence(target, argument, evidence, state);
-    saveNew(path.join(target, argument + '.json'), evidence);
+    saveNew(path.join(target, later ? `browser-${evidence.lessonVersion}.json` : argument + '.json'), evidence);
     console.log(JSON.stringify(status(target, id)));
     return;
   }

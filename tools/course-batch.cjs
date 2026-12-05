@@ -67,11 +67,12 @@ const firstPass = s=>s.units.some(u=>['ready','sending'].includes(u.state)||(u.s
 function currentState(unit,evidence) {
   if (unit.state!=='verified') return unit.state;
   return unit.lessonVersion && unit.lessonVersion===evidence?.lessonVersion(unit.edition,unit.cid) &&
-    browserAccepted(unit,evidence) ? 'verified' : 'stale';
+    browserAccepted(unit,evidence,unit.lessonVersion) ? 'verified' : 'stale';
 }
-// 舊版沒有 stageRun 的紀錄沒有對應的匯入目錄可查。
-function browserAccepted(unit,evidence) {
-  return !unit.stageRun || evidence.browserArtifactHash(unit.cid,unit.stageRun)===unit.stageArtifactHash;
+// 沒有 stageRun 的舊紀錄只供回查，不能充當本輪驗收。
+function browserAccepted(unit,evidence,lessonVersion) {
+  return Boolean(unit.stageRun) &&
+    evidence.browserArtifactHash(unit.cid,unit.stageRun,lessonVersion)===unit.stageArtifactHash;
 }
 
 function deliveryEdition(s) {
@@ -111,12 +112,14 @@ function releaseChecks(s,edition,evidence) {
   return {pendingUnits,release,releaseError,missingUnits,mismatchedUnits,audits};
 }
 
+// 目前採用的候選登記後才開的重匯。剛開或讀不出的重匯沒有 branch，無法排除屬於本分支。
+const reimports=(unit,attempts,adoptedRun)=>attempts.filter(a=>(a.branch??unit.branch)===unit.branch &&
+  a.run!==adoptedRun && a.startedAt>unit.stageAt);
+
 function pendingImports(s,evidence) {
   return s.units.filter(u=>u.stageRun && ['staged','verified'].includes(u.state)).flatMap(u=>{
     try {
-      // 剛開或讀不出的重匯沒有 branch，無法排除屬於本分支。
-      const matches=(evidence?.importAttempts?.(u.cid)??[]).filter(a=>(a.branch??u.branch)===u.branch && a.run!==u.stageRun &&
-        a.startedAt>u.stageAt).map(({run,stage})=>({run,stage}));
+      const matches=reimports(u,evidence?.importAttempts?.(u.cid)??[],u.stageRun).map(({run,stage})=>({run,stage}));
       return matches.length?[{unit:u.id,branch:u.branch,matches}]:[];
     } catch(error) { return [{unit:u.id,branch:u.branch,invalid:[{error:error.code??error.message}]}]; }
   });
@@ -275,7 +278,11 @@ function change(s,e,now,delay,evidence) {
       check(audit?.branch===u.branch,'對帳分支與目前回覆不符');
       check(audit.artifactHash===e.artifactHash,'對帳與候選版本不符');
       check(!audit.issues.length,`來源對帳未通過：${JSON.stringify(audit.issues.slice(0,5))}（共 ${audit.issues.length} 項）`);
-      Object.assign(u,{state:'staged',stageArtifactHash:e.artifactHash,stageRun:e.run,stageAt:now});
+      // 改採用的候選若不比未處理的重匯新，沿用原基準，讓那次重匯繼續待辦。
+      const attempts=u.stageRun ? evidence.importAttempts?.(u.cid)??[] : [];
+      const adopted=attempts.find(a=>a.run===e.run)?.startedAt;
+      const unhandled=reimports(u,attempts,e.run).some(a=>!(a.startedAt<=adopted));
+      Object.assign(u,{state:'staged',stageArtifactHash:e.artifactHash,stageRun:e.run,stageAt:unhandled?u.stageAt:now});
       delete u.lessonVersion;
       delete u.edition;
       break;
@@ -289,8 +296,8 @@ function change(s,e,now,delay,evidence) {
         '教材版本與驗證證據不符；請查單篇 status');
       if (u.stageArtifactHash) check(u.stageArtifactHash===evidence.artifactHash(edition,u.cid),
         '正式教材與對帳候選版本不符；請先更新對帳');
-      check(browserAccepted(u,evidence),
-        '同一候選缺少瀏覽器驗收紀錄；請在該次匯入登記 build 與 browser');
+      check(browserAccepted(u,evidence,e.lessonVersion),
+        '同一候選缺少本版本的瀏覽器驗收紀錄；請先 stage，並在該次匯入登記 build 與帶 lessonVersion 的 browser');
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;
     }

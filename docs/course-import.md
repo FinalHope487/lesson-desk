@@ -39,6 +39,7 @@ ChatGPT 原頁使用已授權的網頁工具擷取。隔離候選預設從專案
 | `branch`、`sourceHash`、`candidateHash` | 讀取同次嘗試的 `status`。 |
 | `artifact`、`artifactHash` | 私有嘗試目錄內的建置教材 JS 檔名及 SHA-256。兩個階段須指向相同內容。 |
 | `proof` | 紀錄實際命令、結束碼、案例數、對帳、截圖及其他證據的位置。 |
+| `lessonVersion` | `browser` 填實際驗收的單篇版本，取自 `node tools/course-batch.cjs status 單元ID`（私有講義加 `private`）的 `currentLessonVersion`。批次 `verify` 只認同一版本的紀錄。Reader、圖片或目錄資料改變後重驗，用新的 `lessonVersion` 再執行一次 `record … browser`，原紀錄保留。 |
 | `checks`、`pending` | `browser` 必填。依本節的瀏覽器驗收條件逐項通過後填 `{"sourceMatch":true,"desktop":true,"narrow":true,"interactions":true,"savedWork":true}`，並填 `pending: []`。仍有阻擋本輪驗收的缺項時，留在 `build` 並保存待辦。 |
 
 工具核對檔案、階段和雜湊。操作者負責查閱對帳與實測證據。

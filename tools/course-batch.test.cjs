@@ -171,6 +171,39 @@ test('換掉該篇引用的圖片會讓單篇版本改變，無關圖片不影�
   }
 });
 
+test('重跑舊候選不能清掉未處理的重匯，改採用更新的候選才解除',()=>{
+  const lessonVersion='b'.repeat(64);
+  let imports=[];
+  const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,
+    importAttempts:()=>imports};
+  const {s,act,send}=fixture(1,evidence);
+  send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
+  const adopted=s.units[0].stageAt;
+  imports=[{run:stagedProof.run,branch:'1',stage:'browser',startedAt:adopted-2},
+    {run:'older',branch:'1',stage:'browser',startedAt:adopted-1},
+    {run:'redo',stage:'waiting-source',startedAt:adopted+1}];
+  const pending=()=>{ act('verify',{edition:'private',lessonVersion}); return status(s,48,evidence).workflow.state; };
+  for(const run of [stagedProof.run,'older']) {
+    act('stage',{...stagedProof,run});
+    assert.equal(pending(),'pending_reimport',run);
+  }
+  imports.push({run:'newer',branch:'1',stage:'browser',startedAt:adopted+2});
+  act('stage',{...stagedProof,run:'newer'});
+  assert.notEqual(pending(),'pending_reimport');
+});
+
+test('沒有對帳 run 的舊紀錄可讀，但不能充當本輪驗收',()=>{
+  const lessonVersion='b'.repeat(64);
+  const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed};
+  const {s,act,send}=fixture(1,evidence);
+  send(1); act('result',{result:'complete',branch:'1'});
+  Object.assign(s.units[0],{state:'verified',edition:'private',lessonVersion});
+  assert.equal(status(s,48,evidence).counts.stale,1);
+  assert.throws(()=>act('verify',{edition:'private',lessonVersion}),/瀏覽器/);
+});
+
 test('摘要分辨生成恢復以及仍需等待的讀取重試',()=>{
   const {s}=fixture(1);
   s.units[0].state='clicking';
@@ -377,7 +410,7 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   function accept({js,record}) {
     fs.writeFileSync(path.join(dir,'candidate.json'),record);
     const proof={branch:'2',sourceHash:digest(source),candidateHash:digest(record),artifact:'candidate.js',artifactHash:digest(js),proof:'測試證據',
-      checks:{sourceMatch:true,desktop:true,narrow:true,interactions:true,savedWork:true},pending:[]};
+      checks:{sourceMatch:true,desktop:true,narrow:true,interactions:true,savedWork:true},pending:[],lessonVersion:lessonVersion()};
     for(const gate of ['build','browser']) fs.writeFileSync(path.join(dir,gate+'.json'),JSON.stringify(proof));
   }
   const rows=[{key:messageId+':0:control:0',classification:'decorative-excluded',proof:'原頁宿主控制'}];
@@ -410,6 +443,20 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   apply('stage',changed.stage);
   accept(changed);
   apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()});
+  // 呈現版本改變後，舊的瀏覽器紀錄不能充當新版驗收；補登後新舊版本各自有效。
+  const inspected=lessonVersion();
+  fs.writeFileSync(runtime,'redesigned renderer');
+  const redesigned=lessonVersion();
+  assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:redesigned}),/瀏覽器/);
+  const proofFile=path.join(tmp,'proof.json');
+  fs.writeFileSync(proofFile,JSON.stringify({...JSON.parse(fs.readFileSync(path.join(dir,'browser.json'),'utf8')),lessonVersion:redesigned}));
+  const record=()=>spawnSync(process.execPath,['tools/course-import.cjs','record',id,'capture-2','browser',proofFile],{cwd:tmp,encoding:'utf8'});
+  assert.equal(record().status,0);
+  assert.equal(record().status,1,'同一版本不能重複登記');
+  apply('verify',{edition:'private',id:1,lessonVersion:redesigned});
+  fs.writeFileSync(runtime,'fixture');
+  assert.equal(lessonVersion(),inspected);
+  apply('verify',{edition:'private',id:1,lessonVersion:inspected});
   const {releaseVersion}=JSON.parse(run('release','private'));
   const before=JSON.parse(run('status'));
   assert.equal(before.workflow.state,'ready_to_deliver');

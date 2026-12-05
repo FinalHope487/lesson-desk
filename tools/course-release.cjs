@@ -89,9 +89,9 @@ function releaseEvidence(root) {
     importAttempts(id) {
       return require('./course-import.cjs').importAttempts(path.join(root,'.course-batch','imports'),id);
     },
-    browserArtifactHash(id, run) {
+    browserArtifactHash(id, run, lessonVersion) {
       const attempt = this.importAttempts(id).find(item => item.run === run);
-      return attempt?.stage === 'browser' ? attempt.textHash : null;
+      return attempt?.stage === 'browser' && attempt.lessonVersions.includes(lessonVersion) ? attempt.textHash : null;
     },
     stageAudit(id, run) {
       return require('./course-quality.cjs').stageAudit(root, id, run);
