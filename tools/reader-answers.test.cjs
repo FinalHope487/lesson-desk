@@ -214,3 +214,44 @@ test('觸控裝置不替段落保留按鈕欄，點段落才出現帶字的註�
   await trigger.click();
   assert.equal(await page.locator('#annotation').evaluate(node => node.open), true);
 });
+
+test('舊存檔的引導問題併進同一個全寬註解泡泡，編輯時一起帶出', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const result = await page.evaluate(() => {
+    const id = 'test-reader-legacy-guide';
+    const markdown = '一段教材文字。';
+    const key = `document:${fingerprint(markdownBlocks(markdown)[0].text)}:1`;
+    localStorage.setItem(`lesson-desk-catalog-annotations:${id}`,
+      JSON.stringify({ annotations: [[key, { note: '我的想法', guide: '為什麼？', side: 'left' }]] }));
+    const doc = normalizeCatalogLesson({ id, title: '舊註解', markdown });
+    library.set(doc.id, doc);
+    select(doc.id);
+    const bubbles = [...document.querySelectorAll('#body .annotation-note')];
+    bubbles[0].querySelector('.note-edit').click();
+    return { count: bubbles.length, text: bubbles[0].textContent, note: $('note').value,
+      fields: document.querySelectorAll('#annotation textarea, #annotation input[type=radio]').length };
+  });
+  assert.equal(result.count, 1);
+  assert.match(result.text, /為什麼？[\s\S]*我的想法/);
+  assert.equal(result.note, '為什麼？\n\n我的想法');
+  assert.equal(result.fields, 1);
+});
+
+test('全形標點旁的粗體能顯示，分隔線緊接大標題時只畫一條', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const result = await page.evaluate(() => {
+    const doc = normalizeCatalogLesson({ id: 'test-reader-strong', title: '粗體',
+      markdown: '**誤差（Error）**是測量值。\n\n---\n\n## 二、有效數字\n\n內容' });
+    library.set(doc.id, doc);
+    select(doc.id);
+    const visibleRules = [...document.querySelectorAll('#body hr')].filter(hr => hr.getClientRects().length).length;
+    return { strong: document.querySelector('#body strong')?.textContent, text: document.querySelector('#body').textContent, visibleRules };
+  });
+  assert.equal(result.strong, '誤差（Error）');
+  assert.doesNotMatch(result.text, /\*\*/);
+  assert.equal(result.visibleRules, 0);
+});

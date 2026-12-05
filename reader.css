@@ -123,6 +123,8 @@ main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 1
 #body h2 { padding-top: 1rem; border-top: 1px solid var(--line); font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.85rem) }
 #body h3 { font-size: 1.18rem }
 #body hr { border: 0; border-top: 1px solid var(--line); margin: 1.65rem 0 }
+/* 大標題自帶上框線；教材在它前面再寫 --- 會畫出兩條線 */
+#body > hr:has(+ hr, + .reading-block > .block-content > h2) { display: none }
 .table-wrap, pre, .formula.block { max-width: 100%; overflow-x: auto }
 table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: .94rem }
 th, td { text-align: left; padding: .55rem .65rem; border-bottom: 1px solid var(--line) }
@@ -187,13 +189,13 @@ summary { cursor: pointer }
 .quiz { background: var(--page) }
 .block-content { display: grid; grid-template-columns: minmax(0, 1fr) 2rem; gap: .3rem; align-items: start; margin-inline-end: -.65rem }
 .block-content > :first-child { min-width: 0 }
-.annotation-trigger { inline-size: 2rem; min-height: 2rem; margin-block-start: .55rem; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; color: var(--accent); background: var(--paper); opacity: 0; pointer-events: none }
+.annotation-trigger { align-self: end; inline-size: 2rem; min-height: 2rem; margin-block-end: .3rem; padding: 0; border-radius: 50%; font-size: 1.2rem; line-height: 1; color: var(--accent); background: var(--paper); opacity: 0; pointer-events: none }
 .block-content.annotation-revealed > .annotation-trigger, .annotation-trigger:focus-visible { opacity: 1; pointer-events: auto }
 @media (hover: hover) {
   .block-content:hover > .annotation-trigger { opacity: 1; pointer-events: auto }
 }
 .annotation-copy { box-sizing: border-box; position: relative; width: fit-content; max-width: min(85%, 36rem); background: var(--wash); border-radius: 1rem; margin-block: .5rem; margin-inline-start: .65rem; border-end-start-radius: .28rem }
-.annotation-copy.is-right { margin-inline-start: auto; margin-inline-end: .65rem; border-end-start-radius: 1rem; border-end-end-radius: .28rem }
+.annotation-copy.annotation-note { width: auto; max-width: none; margin-inline: 0; border-radius: 1rem }
 .annotation-copy.is-guide { background: var(--page); border-color: var(--muted) }
 .annotation-copy summary { color: var(--accent-strong) }
 #body .annotation-copy p { white-space: pre-wrap; margin: .4rem 0 }
@@ -231,12 +233,8 @@ dialog { width: min(30rem, calc(100% - 2rem)); border: 1px solid var(--line); co
 dialog::backdrop { background: var(--shade) }
 dialog h2 { margin-top: 0 }
 dialog label { display: block; font-weight: 650; margin-top: .75rem }
-.annotation-placement { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; border: 0; margin: 0 }
-.annotation-placement legend { font-weight: 650; margin-bottom: .35rem }
-.annotation-placement label { display: inline-flex; gap: .35rem; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 7px; padding: .25rem .65rem; margin: 0; cursor: pointer }
-.annotation-placement label:has(:checked) { background: var(--wash); border-color: var(--focus) }
 dialog .actions { justify-content: flex-end; margin-top: .8rem }
-#excerpt { color: var(--muted); max-height: 5rem; overflow: auto; overflow-wrap: anywhere }
+#excerpt { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere }
 .navigation-dialog { position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; border-radius: 0; block-size: 100dvh; max-block-size: 100dvh; inline-size: min(88vw, 23rem); max-inline-size: 100%; overflow: hidden }
 .navigation-dialog[open] { display: flex; flex-direction: column }
 .navigation-dialog[data-side="right"] { inset-inline: auto 0 }
