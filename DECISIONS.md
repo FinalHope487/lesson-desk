@@ -4,6 +4,7 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-05 | 套用兩層版 `DESIGN.md`；`docs/spec.md` 的受眾由 user 自寫為「完全不理解技術、只負責閱讀現存講義的高中學生」，取代提案的「高中學生」 | user：「你套用q2 q3我改好了」 | 低：再套回舊版 `DESIGN.md` | 不適用：規則文件 |
 | 2026-12-05 | 介面規範改為兩層的提案：底線一律守，預設風格 v1 只有 user 指定的上限探索任務可偏離；ChatGPT 對話的實作契約改編成 `docs/uiux-exploration.md`，刪去與 `AGENTS.md` 重複或衝突的授權、commit／push、委派條文，改成探索結果經 `DESIGN.proposed.md` 由 user 套用；資源清單改編成 `docs/uiux-resources.md`，保留全部條目並逐列標明內容與何時用；受眾「高中學生」寫成 `docs/spec.proposed.md` 待 user 套用 | user：「這是保下限且能出貨的最初版本 但若要追求上限部分就不應照著design.md做」「可以，照兩層寫」「刪掉與 AGENTS.md 重複或衝突的部分」「補上對話後兩輪的受眾與文字准入 無關項目先留著 每筆資源都要標明其內容」；受眾答「高中學生」 | 低：刪兩份提案檔與兩份 docs 即可；user 套用後要改回須再套舊版 `DESIGN.md` | 不適用：規則文件 |
 | 2026-12-05 | `docs/spec.md` 只套用側欄驗收改指向 `docs/plans/reader-sidebar.md`，由 user 自行改；提案中「最終目標列五科」「範圍加教材目錄自動載入」兩處不套用，已從 `docs/spec.proposed.md` 移除 | user 選「只套第 25 行」 | 低：再提一次提案即可 | 不適用：規格文字決策 |
 | 2026-12-05 | `DESIGN.md` 改成和 `AGENTS.md` 一樣只由 user 要求時改的通用介面規範，內容與 calculus 同步（取較新的 calculus 版）；原側欄方案搬到 `docs/plans/reader-sidebar.md`；`AGENTS.md` 與 calculus 同步為較新的 kit 版，兩句個人偏好寫進 `docs/project-rules.md` | user：「我預期DESIGN.md是一個和agents.md一樣不應被任意更改的檔案 ui spec 要移到屬於他的地方」「同步agents.md design.md」；個人偏好選「兩專案的 project-rules 都加」 | 低：`git revert` 該 commit；`docs/spec.md` 的側欄驗收引用待 user 套用提案 | 不適用：規則文件 |
