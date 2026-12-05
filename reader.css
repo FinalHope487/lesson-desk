@@ -121,7 +121,7 @@ code { font-family: var(--mono); font-size: .94em }
 .formula.block { display: block; white-space: pre-wrap; font-size: clamp(1.14rem, .98rem + .62vw, 1.45rem); padding: clamp(.55rem, 1.25vw, .95rem); min-inline-size: 0 }
 .formula.typeset math { font-family: "Cambria Math", "STIX Two Math", math; font-size: inherit; font-weight: inherit }
 /* 加框的行內公式多半是整段流程鏈，手機上讓它自己橫向捲動；其他行內公式不限寬，避免表格欄位把它切掉。 */
-.formula.typeset > math[display="inline"]:has(.math-box) { display: inline-block; width: max-content; max-width: calc(100% + .75rem); padding-block: 4px; overflow-x: auto; vertical-align: middle }
+.formula.typeset > math[display="inline"]:has(.math-box) { display: inline-block; width: max-content; max-width: 100%; padding-block: 4px; overflow-x: auto; vertical-align: middle }
 .formula.typeset msqrt:not(:has(mfrac, mtable, msqrt, mover, [stretchy="true"])) { font-family: serif }
 .formula.typeset msqrt > :not(msqrt) { font-family: "Cambria Math", "STIX Two Math", math }
 .formula.typeset.block > math { inline-size: max-content; min-inline-size: 100%; }
