@@ -39,7 +39,7 @@
 
 公開候選建置須從 `.course-batch/` 下各自的候選目錄執行該目錄內的 `node build-course-library.js --pages`。對帳檔放在 `.course-batch/imports/對話ID/run/reconciliation.json`，包含 `branch`、`sourceHash`、`artifact`、`artifactHash`、`rows`。`sourceHash` 是原頁擷取檔的 SHA-256。`artifactHash` 是候選教材 JS 將 CRLF 視為 LF 後的 SHA-256。
 
-每筆 `rows` 填 `key`、`classification` 和 `proof`。來源鍵格式為 `訊息ID:區塊索引:asset或control:項目索引`，補記控制用 `supplement:control:索引`，索引從 0 起算。`restored` 或 `duplicate-mapped` 須附候選 JSON 的 `target`，元件可指到 `widgets/類型`。排除宿主介面時用 `decorative-excluded` 並寫理由。對帳檢查通過才能在 `stage` 填 `branch`、`run`、`artifactHash`。候選變更後更新對帳並重跑 `stage`，再重做 `verify`。
+每筆 `rows` 填 `key`、`classification` 和 `proof`。來源鍵格式為 `訊息ID:區塊索引:asset或control:項目索引`，補記控制用 `supplement:control:索引`，索引從 0 起算。`restored` 或 `duplicate-mapped` 須附候選 JSON 的 `target`，元件可指到 `widgets/類型`。排除宿主介面時用 `decorative-excluded` 並寫理由。對帳檢查通過才能在 `stage` 填 `branch`、`run`、`artifactHash`。候選變更後更新對帳並重跑 `stage`，再重做 `verify`。登記後又開的重匯會阻擋交付，重跑原候選不會解除；完成該次重匯並改採用，或另開更新的一次匯入完成對帳後 `stage`。沒有 `stageRun` 的舊紀錄要先 `stage` 才能 `verify`。
 
 branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支序號（如 "2"）。同篇不可切換識別方式。無法核對時停手。
 
