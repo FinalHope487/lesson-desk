@@ -520,7 +520,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       if (disclosure) disclosure.querySelector("summary").click();
       const accepted = type === "essay" ? disclosure?.open &&
         (answer ? !slot.textContent.includes("尚未填入參考答案") : slot.textContent.includes("尚未填入參考答案"))
-        : answer ? Boolean(slot.querySelector(".correct")) : slot.textContent.includes("尚未設定正解");
+        : answer ? Boolean(slot.querySelector(".correct")) : slot.textContent.includes("沒有提供正解");
       if (accepted) {
         count("groupSubmissions");
         if (recovered) count("recoveredSubmissions");
@@ -577,7 +577,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     });
     form.requestSubmit();
     if (question.answers.length ? !form.querySelector(".quiz-status.correct")
-      : !form.querySelector(".quiz-status")?.textContent.includes("沒有可用正解")) issue("submit-feedback", at);
+      : !form.querySelector(".quiz-status")?.textContent.includes("沒有提供正解")) issue("submit-feedback", at);
     else count("legacySubmissions");
   }
   if (legacyForms.length !== doc.questions.length) issue("legacy-form-count", { count: legacyForms.length });
@@ -999,7 +999,7 @@ async function markdownFixtures() {
   expectations["quiz-group-submit-enables-for-radio-answer"] = responseButton?.disabled === false;
   expectations["quiz-group-records-response"] = [...(responseDoc?.answers.values() ?? [])].some(values => values.includes("a"));
   expectations["quiz-group-response-marks-unsaved-work"] = responseDoc?.dirty === true;
-  expectations["quiz-group-response-updates-draft-count"] = document.getElementById("draft-count").textContent.includes("未匯出");
+  expectations["quiz-group-response-updates-draft-count"] = document.getElementById("draft-count").textContent.includes("未下載");
   const exportedResponse = typeof lessonExportData === "function" && responseDoc ? lessonExportData(responseDoc) : null;
   expectations["quiz-group-export-includes-response"] = Object.values(exportedResponse?.responses ?? {})
     .some(values => values.includes("a"));
