@@ -89,6 +89,10 @@ function releaseEvidence(root) {
     importAttempts(id) {
       return require('./course-import.cjs').importAttempts(path.join(root,'.course-batch','imports'),id);
     },
+    browserArtifactHash(id, run) {
+      const attempt = this.importAttempts(id).find(item => item.run === run);
+      return attempt?.stage === 'browser' ? attempt.textHash : null;
+    },
     stageAudit(id, run) {
       return require('./course-quality.cjs').stageAudit(root, id, run);
     },
@@ -106,8 +110,15 @@ function releaseEvidence(root) {
       if (!item) return null;
       const file = path.join(siteInfo.directory, 'course-content', id + '.js');
       if (!fs.existsSync(file)) return null;
-      return createHash('sha256').update(readerVersion(siteInfo)).update('\0')
-        .update(JSON.stringify(item)).update('\0').update(readText(file)).digest('hex');
+      const text = readText(file);
+      const digest = createHash('sha256').update(readerVersion(siteInfo)).update('\0')
+        .update(JSON.stringify(item)).update('\0').update(text);
+      for (const name of [...new Set(text.match(/course-media\/[^\s"'`()<>\\?#]+/g))].sort()) {
+        const media = path.join(siteInfo.directory, name);
+        digest.update('\0').update(name).update('\0')
+          .update(fs.existsSync(media) ? createHash('sha256').update(fs.readFileSync(media)).digest() : 'missing');
+      }
+      return digest.digest('hex');
     },
     release(edition) {
       const siteInfo = site(edition);

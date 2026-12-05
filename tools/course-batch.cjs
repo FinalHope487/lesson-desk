@@ -109,7 +109,8 @@ function releaseChecks(s,edition,evidence) {
 function pendingImports(s,evidence) {
   return s.units.filter(u=>u.stageRun && ['staged','verified'].includes(u.state)).flatMap(u=>{
     try {
-      const matches=(evidence?.importAttempts?.(u.cid)??[]).filter(a=>a.branch===u.branch && a.run!==u.stageRun &&
+      // 剛開或讀不出的重匯沒有 branch，無法排除屬於本分支。
+      const matches=(evidence?.importAttempts?.(u.cid)??[]).filter(a=>(a.branch??u.branch)===u.branch && a.run!==u.stageRun &&
         a.startedAt>u.stageAt).map(({run,stage})=>({run,stage}));
       return matches.length?[{unit:u.id,branch:u.branch,matches}]:[];
     } catch(error) { return [{unit:u.id,branch:u.branch,invalid:[{error:error.code??error.message}]}]; }
@@ -283,6 +284,8 @@ function change(s,e,now,delay,evidence) {
         '教材版本與驗證證據不符；請查單篇 status');
       if (u.stageArtifactHash) check(u.stageArtifactHash===evidence.artifactHash(edition,u.cid),
         '正式教材與對帳候選版本不符；請先更新對帳');
+      if (u.stageRun) check(evidence.browserArtifactHash(u.cid,u.stageRun)===u.stageArtifactHash,
+        '同一候選缺少瀏覽器驗收紀錄；請在該次匯入登記 build 與 browser');
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;
     }
