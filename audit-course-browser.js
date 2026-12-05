@@ -362,7 +362,10 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       }
     }
 
-    const raster = sourceBlocks.filter(block => block.language === "lesson-image").length;
+    // 圖檔有兩種寫法：lesson-image 區塊，或正文的 Markdown 圖片。
+    const raster = sourceBlocks.filter(block => block.language === "lesson-image").length +
+      sourceBlocks.filter(block => block.kind !== "code")
+        .reduce((total, block) => total + (block.text?.match(/!\[[^\]]*\]\(course-media\//g)?.length ?? 0), 0);
     const svg = sourceBlocks.filter(block => block.language === "svg" && /^\s*<svg[\s>]/i.test(block.text)).length;
     const images = [...body.querySelectorAll("img")];
     count("rasterExpected", raster);
@@ -421,7 +424,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     // Different groups can share all their titles. Match in document order as well.
     const candidate = groupForms[position];
     const form = candidate && [...candidate.querySelectorAll(".quiz-item > h3")].map(node => node.textContent).join("\0") ===
-      titles.map(title => inline(document.createElement("span"), title).textContent).join("\0") && candidate;
+      titles.map(title => inline(document.createElement("span"), title).textContent).join("\0") ? candidate : undefined;
     if (form) {
       claimed.add(form);
       if (recovered) count("recoveredGroups");
