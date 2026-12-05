@@ -256,6 +256,36 @@ test('全形標點旁的粗體能顯示，分隔線緊接大標題時只畫一�
   assert.equal(result.visibleRules, 0);
 });
 
+test('原頁的多欄卡片排成並排卡片，卡片裡的段落仍可註解，窄螢幕改成一欄', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const read = () => page.evaluate(() => {
+    const grid = document.querySelector('#body .lesson-cards');
+    return {
+      cards: [...grid.children].map(card => card.textContent.replace(/[＋✎註解]/g, '').trim()),
+      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      triggers: grid.querySelectorAll('.annotation-trigger').length,
+      after: grid.nextElementSibling?.textContent.replace(/[＋✎註解]/g, '').trim(),
+      code: document.querySelectorAll('#body pre').length,
+    };
+  });
+  await page.evaluate(() => {
+    const doc = normalizeCatalogLesson({ id: 'test-reader-cards', title: '卡片',
+      markdown: '前言\n\n```lesson-cards\n```\n\n**情況 A**\n\n同方向\n\n```lesson-card\n```\n\n**情況 B**\n\n反方向\n\n```lesson-cards-end\n```\n\n結語' });
+    library.set(doc.id, doc);
+    select(doc.id);
+  });
+  const wide = await read();
+  assert.deepEqual(wide.cards, ['情況 A同方向', '情況 B反方向']);
+  assert.equal(wide.columns, 2);
+  assert.equal(wide.triggers, 4);
+  assert.equal(wide.after, '結語');
+  assert.equal(wide.code, 0);
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.equal((await read()).columns, 1);
+});
+
 test('只寬一點的公式縮字放進去，寬很多的保留捲動並以淡出提示', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());

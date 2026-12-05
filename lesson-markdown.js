@@ -16,7 +16,7 @@ const LessonMarkdown = (() => {
   const allowed = new Set("A B BLOCKQUOTE BR CODE DEL DIV EM H1 H2 H3 H4 H5 H6 HR I IMG INPUT LI OL P PRE S SPAN STRONG SUB SUP TABLE TBODY TD TH THEAD TR UL".split(" "));
   const placeholder = /\uE110(\d+)\uE111/g;
   const bracketMath = /\\[a-zA-Z]|[\^_=<>+]|\d\s*[-*/]\s*\d|\([^)]*\)\s*\(/;
-  const customCode = new Set(["lesson-image", "lesson-quiz", "svg"]);
+  const customCode = new Set(["lesson-image", "lesson-quiz", "svg", "lesson-cards", "lesson-card", "lesson-cards-end"]);
   const special = block => block.kind === "math" || block.kind === "chart" ||
     block.kind === "code" && customCode.has(block.language);
 

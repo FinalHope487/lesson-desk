@@ -125,6 +125,11 @@ main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 1
 #body hr { border: 0; border-top: 1px solid var(--line); margin: 1.65rem 0 }
 /* 大標題自帶上框線；教材在它前面再寫 --- 會畫出兩條線 */
 #body > hr:has(+ hr, + .reading-block > .block-content > h2) { display: none }
+/* 原頁的多欄卡片：並排比較用，窄螢幕自動改成一欄 */
+.lesson-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; margin: 1.1rem 0 }
+.lesson-card { min-width: 0; padding: .35rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper) }
+.lesson-card > :first-child p:first-child { font-weight: 600 }
+.lesson-card figure, .lesson-card svg { max-width: 100%; height: auto }
 .table-wrap, pre, .formula.block { max-width: 100%; overflow-x: auto }
 /* 捲動條隱藏，改用淡出邊緣提示還有內容（reader.js markOverflow 依捲動位置加 class） */
 .table-wrap, pre, .formula.block { scrollbar-width: none }

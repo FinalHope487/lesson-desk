@@ -1629,6 +1629,8 @@ function annotationForBlock(doc, key, role, block) {
   return annotation;
 }
 
+const cardMarkers = new Set(["lesson-cards", "lesson-card", "lesson-cards-end"]);
+
 function renderMessage(message, doc, parent, pending, headings, exercises, blocks, explicitSlots) {
   const blockCounts = new Map();
   const chapterGaps = message.role === "assistant"
@@ -1647,12 +1649,29 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     (chapterGaps.has(block) || pending.some(item => item.question.title && item.question.title === block.text) ||
       doc.quizGroups.some(group => group.start === block.text.trim())));
   let exerciseLevel;
+  // 原頁的多欄卡片：```lesson-cards 開一組、```lesson-card 換下一張、```lesson-cards-end 收尾；卡片內的段落照常可註解
+  let cardGrid;
+  const outerParent = parent;
   for (let index = 0; index < blocks.length; index++) {
     const block = blocks[index];
     const print = fingerprint(block.text);
     const occurrence = (blockCounts.get(print) ?? 0) + 1;
     blockCounts.set(print, occurrence);
     const key = `${message.id ?? message.role}:${print}:${occurrence}`;
+    if (block.kind === "code" && cardMarkers.has(block.language)) {
+      if (block.language === "lesson-cards") {
+        cardGrid = element("div", undefined, "lesson-cards");
+        outerParent.append(cardGrid);
+      }
+      if (block.language === "lesson-cards-end" || !cardGrid) {
+        parent = outerParent;
+        cardGrid = undefined;
+      } else {
+        parent = element("div", undefined, "lesson-card");
+        cardGrid.append(parent);
+      }
+      continue;
+    }
     const legacyWidget = legacyPlan.get(index);
     if (legacyWidget) {
       const node = globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters);
