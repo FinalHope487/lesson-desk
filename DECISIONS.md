@@ -20,3 +20,4 @@
 | 2026-12-05 | 必修物理只併教材資料，程式與設定沿用主專案；分段差異在資料端清掉原頁按鈕殘留 | user：「只做把物理教材併進去 其餘所有設定全部依照主session」 | 要收物理分支的 Reader 改動須另行合併並先解決數學章末題退步 | tools/course-quality-browser.test.cjs |
 | 2026-12-05 | 推送併入物理的 main，刪除 science/gsat-physics 分支；工作副本資料夾保留 | user：「推 main 刪除物理分支」 | 分支可用 git branch science/gsat-physics b1cf5f8 重建（工作副本仍指向它）；發布撤回需 revert 再推 | 不適用：授權決策 |
 | 2026-12-05 | 超寬公式不收物理分支的行內公式樣式，改成只讓加框的行內公式橫向捲動 | 原樣式在全站切掉 47 個公式（表格內 33 個）；user 要求照四步修，停損訊號要求不得讓原本好的東西變差 | 還原 reader.css 該行與 index.html 的版本參數即可 | audit-course-browser.js |
+| 2026-12-05 | `--pages` 保留已發布的教材，只寫入新篇目；舊篇目要指名 `--update` 才用匯出檔重生 | user：「照第二種做」 | 回到全量重建須 revert；revert 後重跑會讓舊匯出檔蓋掉教材 | tools/build-private.test.cjs |

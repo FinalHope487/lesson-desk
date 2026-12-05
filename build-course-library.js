@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 
 const root = __dirname;
 const localDirectory = path.join(root, '.course-local');
@@ -107,7 +108,20 @@ function build(zip) {
   return true;
 }
 
-function publish(targets, matches = new Map(), page = output, site = publicSite) {
+function readPublished(file, id) {
+  const match = /^document\.currentScript\.lessonRecord = JSON\.parse\((.*)\);$/s.exec(fs.readFileSync(file, 'utf8').trim());
+  let data, record;
+  try {
+    data = JSON.parse(match[1]);
+    record = JSON.parse(data);
+  } catch {
+    throw new Error(`現行教材檔無法讀取：${id}`);
+  }
+  if (record?.conversationId !== id) throw new Error(`現行教材檔的對話 ID 不一致：${id}`);
+  return { data, record };
+}
+
+function publish(targets, matches = new Map(), page = output, site = publicSite, updates = new Set()) {
   const isRelease = page === releasePage;
   const pageDirectory = path.dirname(page);
   const template = fs.readFileSync(isRelease ? releasePage : localTemplate, 'utf8');
@@ -128,13 +142,26 @@ function publish(targets, matches = new Map(), page = output, site = publicSite)
   const directory = site.exports;
   const conversations = [];
   const missing = [];
+  // 發布版的真相是已提交的 course-content/：後續加工只寫在那裡，匯出檔只用來加新篇目或指名更新。
+  const kept = new Map();
+  const keptDiffering = [];
+  for (const id of updates) if (!targets.has(id)) throw new Error(`要更新的篇目不在清單：${id}`);
   for (const [id, project] of targets) {
     const folder = path.join(directory, project.subject, `${project.project} [${project.projectId}]`);
     const file = path.join(folder, `${id}.json`);
     const legacy = path.join(directory, `${id}.json`);
     const existing = fs.existsSync(file) ? file : fs.existsSync(legacy) ? legacy : undefined;
     const record = matches.get(id) ?? (existing && JSON.parse(fs.readFileSync(existing, 'utf8')));
+    const published = path.join(pageDirectory, 'course-content', `${id}.js`);
+    if (isRelease && !updates.has(id) && fs.existsSync(published)) {
+      const current = readPublished(published, id);
+      kept.set(id, current.data);
+      conversations.push(current.record);
+      if (record && !isDeepStrictEqual({ ...record, ...project, conversationId: id }, current.record)) keptDiffering.push(id);
+      continue;
+    }
     if (!record) {
+      if (updates.has(id)) throw new Error(`要更新的篇目沒有匯出檔：${id}`);
       missing.push(id);
       continue;
     }
@@ -152,6 +179,11 @@ function publish(targets, matches = new Map(), page = output, site = publicSite)
   fs.mkdirSync(content, { recursive: true });
   const entries = conversations.map(conversation => {
     const { conversationId, project, projectId, subject } = conversation;
+    const title = typeof conversation.title === 'string' && conversation.title.trim()
+      ? conversation.title : '未命名教材';
+    const entry = data => ({ conversationId, title, project, projectId, subject,
+      version: createHash('sha256').update(data).digest('hex').slice(0, 12) });
+    if (kept.has(conversationId)) return entry(kept.get(conversationId));
     for (const media of conversation.restoredAssets?.rasterFiles ?? []) {
       if (!/^course-media\/[a-f0-9-]{36}\/\d+\.(?:jpg|png|webp|gif)$/i.test(media)
           || media.split('/')[1] !== conversationId) throw new Error('教材圖片路徑無效');
@@ -165,14 +197,11 @@ function publish(targets, matches = new Map(), page = output, site = publicSite)
       }
     }
     const data = JSON.stringify(conversation);
-    const version = createHash('sha256').update(data).digest('hex').slice(0, 12);
     // A classic script also works when the library is opened as a file:// page.
     const script = `document.currentScript.lessonRecord = JSON.parse(${JSON.stringify(data)});\n`;
     const file = path.join(content, `${conversationId}.js`);
     if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== script) atomicWrite(file, script);
-    const title = typeof conversation.title === 'string' && conversation.title.trim()
-      ? conversation.title : '未命名教材';
-    return { conversationId, title, project, projectId, subject, version };
+    return entry(data);
   });
   const safeJson = JSON.stringify({ expected: targets.size, projects, conversations: entries, deferred: true })
     .replace(/</g, '\\u003c');
@@ -180,11 +209,13 @@ function publish(targets, matches = new Map(), page = output, site = publicSite)
     .replace(/^\s*<script defer src="sample\.js"><\/script>\r?\n/m, '\n')
     .replace(readerAsset, (_, prefix, name) => prefix + name + assetVersions.get(name) + '"')
     .replace(catalogMarker, () => `<script id="course-catalog" type="application/json">${safeJson}</script>`));
-  const report = { expected: targets.size, matched: conversations.length, missing };
+  const report = { expected: targets.size, matched: conversations.length, missing,
+    ...(isRelease && { kept: kept.size, keptDiffering }) };
   const reportDir = site.reportDir;
   fs.mkdirSync(reportDir, { recursive: true });
   atomicWrite(path.join(reportDir, 'course-library-report.json'), JSON.stringify(report, null, 2) + '\n');
   if (site.syncsLocalPage) syncLocal();
+  if (isRelease) console.log(`保留現有教材 ${kept.size} 篇，其中 ${keptDiffering.length} 篇與匯出檔不同；要用匯出檔更新請加 --update=<對話ID>。`);
   console.log(`已整理 ${conversations.length}／${targets.size} 篇。缺少 ${missing.length} 篇，詳見 ${path.relative(root, path.join(reportDir, 'course-library-report.json'))}。`);
 }
 
@@ -245,7 +276,12 @@ try {
   else if (mode === '--private') publish(loadManifest(privateSite), new Map(), path.join(privateRoot, 'library.html'), privateSite);
   else if (mode === '--pages') {
     requireIsolatedCandidate();
-    publish(loadManifest(), new Map(), releasePage);
+    const updates = new Set(process.argv.slice(3).map(argument => {
+      const id = argument.startsWith('--update=') ? argument.slice('--update='.length) : '';
+      if (!idPattern.test(id)) throw new Error('--pages 只接受 --update=<對話ID>');
+      return id.toLowerCase();
+    }));
+    publish(loadManifest(), new Map(), releasePage, publicSite, updates);
   }
   else if (!mode || !build(path.resolve(mode))) throw new Error('請提供 ChatGPT 匯出 ZIP，或使用 --watch');
 } catch (error) {

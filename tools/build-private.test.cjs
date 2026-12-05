@@ -59,6 +59,78 @@ test('公開候選在隔離目錄內可正常建置，從外層誤叫同一支�
   assert.equal(fs.readFileSync(path.join(parent,'index.html'),'utf8'),'PUBLIC');
 });
 
+// 隔離候選：一篇已發布（內容比匯出檔新）、一篇只有匯出檔的新講義。
+function candidate(t) {
+  const parent=site();
+  t.after(()=>fs.rmSync(parent,{recursive:true,force:true}));
+  const dir=path.join(parent,'.course-batch','candidate');
+  fs.mkdirSync(dir,{recursive:true});
+  for (const name of ['build-course-library.js',...assets]) fs.copyFileSync(path.join(parent,name),path.join(dir,name));
+  const added='00000000-0000-4000-8000-000000000002';
+  const manifest={projects:[{name:'選修物理 I',projectId,kind:'subject',conversationIds:[id,added]}]};
+  write(path.join(dir,'chatgpt-course-export-manifest.json'),JSON.stringify(manifest));
+  const exported=target=>path.join(dir,'course-exports','物理',`選修物理 I [${projectId}]`,`${target}.json`);
+  for (const target of [id,added]) write(exported(target),JSON.stringify({conversationId:target,title:'匯出版',messages:[{id:'m1',role:'assistant',text:'舊內容'}]}));
+  const record={conversationId:id,title:'發布版',messages:[{id:'m1',role:'assistant',text:'後續修正'}],quizGroups:[{start:'題組'}],project:'選修物理 I',projectId,subject:'物理'};
+  const published=path.join(dir,'course-content',`${id}.js`);
+  const source=`document.currentScript.lessonRecord = JSON.parse(${JSON.stringify(JSON.stringify(record))});\r\n`;
+  write(published,source);
+  const page=path.join(dir,'index.html');
+  const original='<script id="course-catalog" type="application/json">{"conversations":[]}</script>';
+  write(page,original);
+  const catalog=()=>JSON.parse(/application\/json">([\s\S]*?)<\/script>/.exec(fs.readFileSync(page,'utf8'))[1]).conversations;
+  const version=require('node:crypto').createHash('sha256').update(JSON.stringify(record)).digest('hex').slice(0,12);
+  return {dir,added,exported,published,source,page,original,catalog,version};
+}
+
+test('--pages 保留已發布的教材原檔，只寫入新篇目', t=>{
+  const c=candidate(t);
+  const result=run(c.dir,'--pages');
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(fs.readFileSync(c.published,'utf8'),c.source);
+  assert.match(fs.readFileSync(path.join(c.dir,'course-content',`${c.added}.js`),'utf8'),/舊內容/);
+  assert.deepEqual(c.catalog().map(item=>[item.conversationId,item.title]),[[id,'發布版'],[c.added,'匯出版']]);
+  assert.equal(c.catalog()[0].version,c.version);
+  const report=JSON.parse(fs.readFileSync(path.join(c.dir,'reports','course-library-report.json'),'utf8'));
+  assert.deepEqual(report,{expected:2,matched:2,missing:[],kept:1,keptDiffering:[id]});
+  assert.match(result.stdout,/保留現有教材 1 篇/);
+});
+
+test('--pages 沒有匯出檔的已發布教材仍留在目錄', t=>{
+  const c=candidate(t);
+  fs.rmSync(c.exported(id));
+  const result=run(c.dir,'--pages');
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(fs.readFileSync(c.published,'utf8'),c.source);
+  assert.deepEqual(c.catalog().map(item=>item.conversationId),[id,c.added]);
+});
+
+test('--pages 只有指名 --update 的篇目才用匯出檔重生', t=>{
+  const c=candidate(t);
+  const result=run(c.dir,'--pages',`--update=${id}`);
+  assert.equal(result.status,0,result.stderr);
+  assert.match(fs.readFileSync(c.published,'utf8'),/舊內容/);
+  assert.equal(c.catalog()[0].title,'匯出版');
+});
+
+test('--pages 遇到打錯的參數、無法更新的篇目或損壞的現行教材時，不寫任何檔案', t=>{
+  const c=candidate(t);
+  const untouched=args=>{
+    const result=run(c.dir,'--pages',...args);
+    assert.notEqual(result.status,0,args.join(' '));
+    assert.equal(fs.readFileSync(c.page,'utf8'),c.original);
+    assert.equal(fs.existsSync(path.join(c.dir,'course-content',`${c.added}.js`)),false);
+  };
+  untouched([`--updat=${id}`]);
+  untouched(['--update=00000000-0000-4000-8000-000000000009']);
+  fs.rmSync(c.exported(id));
+  untouched([`--update=${id}`]);
+  assert.equal(fs.readFileSync(c.published,'utf8'),c.source);
+  fs.writeFileSync(c.published,'壞掉的教材');
+  untouched([]);
+  assert.equal(fs.readFileSync(c.published,'utf8'),'壞掉的教材');
+});
+
 test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告',()=>{
   const dir=site();
   const r=run(dir,'--private');

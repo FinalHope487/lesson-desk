@@ -90,8 +90,8 @@
 **會改變什麼**：`audit-course-browser.js` 與其測試。
 **做後回退代價**：`git revert` 該 commit。
 
-### [next] 重跑公開建置會蓋掉教材的後續修正
-**具體細節**：`course-exports/` 多數是較早版本，2026-12-05 比對 146 篇有 128 篇和已提交的 `course-content/` 不同（題組、前導題、化學修正只在教材檔）。`node build-course-library.js --pages` 會用匯出檔重生教材。
-**怎麼做**：修好前不要跑 `--pages`；讓建置器在匯出檔與已提交教材不一致時停手，附失敗測試。
+### [next] 建置器算資源版本時受換行格式影響
+**具體細節**：2026-12-05 在隔離副本實跑 `--pages`，工作目錄是 CRLF 時 `reader.css`、`reader.js` 的 `?v=` 和已提交的 LF 雜湊不同；內容相同，只會讓讀者多下載一次。
+**怎麼做**：`build-course-library.js` 算雜湊前把 CRLF 換成 LF（第三方壓縮檔除外），附失敗測試。
 **會改變什麼**：`build-course-library.js` 與其測試。
 **做後回退代價**：`git revert` 該 commit。
