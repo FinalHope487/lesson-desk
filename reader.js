@@ -12,7 +12,6 @@ let activeId;
 let requestedLesson;
 let annotationBlock;
 let revealedBlock;
-let importing = false;
 let figureUrls = [];
 
 function setupTheme() {
@@ -1820,9 +1819,6 @@ function render() {
   revealedBlock = undefined;
   const doc = library.get(activeId);
   renderLibrary();
-  $("import").disabled = importing;
-  $("sample").hidden = typeof window.readLessonSample !== "function" || library.has(window.lessonSampleId);
-  $("sample").disabled = importing;
   $("cover").hidden = false;
   $("body").hidden = !doc;
   $("reading-tools").hidden = !doc;
@@ -1834,11 +1830,7 @@ function render() {
   const subtitle = $("subtitle");
   const questionCount = doc?.questions.length ?? 0;
   const groupQuestionCount = doc?.quizGroups.reduce((total, group) => total + group.questions.length, 0) ?? 0;
-  subtitle.textContent = doc
-    ? (questionCount + groupQuestionCount ? `${questionCount + groupQuestionCount} 道互動題` : "")
-    : $("course-catalog")
-      ? ""
-      : "匯入 JSON、Markdown 或純文字對話，或從範例開始。";
+  subtitle.textContent = questionCount + groupQuestionCount ? `${questionCount + groupQuestionCount} 道互動題` : "";
   subtitle.hidden = !subtitle.textContent;
   document.title = doc ? `${doc.title}｜講義桌` : "講義桌";
   if (!doc) return;
@@ -2055,18 +2047,8 @@ function closeLesson(doc) {
   if (doc.id === activeId) {
     select([...library.values()].find(item => !item.deferred)?.id);
   } else render();
-  ($("import").disabled ? $("lesson") : $("import")).focus({ preventScroll: true });
+  $("lesson").focus({ preventScroll: true });
   $("status").textContent = `已關閉「${doc.title}」。`;
-}
-
-function loadSample() {
-  if (library.has(window.lessonSampleId)) return;
-  if (typeof window.readLessonSample !== "function") {
-    $("status").textContent = "找不到範例。";
-    return;
-  }
-  const doc = normalize(window.readLessonSample(), "範例");
-  if (addLesson(doc)) select(doc.id);
 }
 
 function normalizeCatalogLesson(record, storage) {
@@ -2158,60 +2140,6 @@ function saveCatalogAnnotations(doc, storage) {
   }
 }
 
-// 自訂的 Error 是寫給學生看的；其他型別（解析失敗、資料形狀不符）只進 console。
-function importErrorText(error) {
-  if (error?.constructor === Error) return error.message;
-  console.warn("無法匯入檔案", error);
-  return "檔案內容無法讀取，請改選從講義桌下載的筆記檔。";
-}
-
-async function importFiles(files) {
-  if (importing || !files.length) return;
-  importing = true;
-  $("import").disabled = true;
-  $("sample").disabled = true;
-  $("body").setAttribute("aria-busy", "true");
-  let newestId;
-  let added = 0;
-  let duplicates = 0;
-  const errors = [];
-  try {
-    for (const file of files) {
-      try {
-        const name = file.name.replace(/\.(json|md|txt)$/i, "");
-        if (!/\.(json|md|txt)$/i.test(file.name)) throw new Error("請選擇 JSON、Markdown 或純文字檔。");
-        const raw = (await file.text()).replace(/^\uFEFF/, "");
-        const parsed = /\.json$/i.test(file.name) ? JSON.parse(raw) : { markdown: raw };
-        const records = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.conversations) ? parsed.conversations : [parsed];
-        if (!records.length) throw new Error("這個檔案沒有可閱讀的內容。");
-        for (const [index, record] of records.entries()) {
-          try {
-            const doc = normalize(record, records.length > 1 ? `${name} ${index + 1}` : name);
-            if (addLesson(doc)) {
-              newestId = doc.id;
-              added++;
-            } else duplicates++;
-          } catch (error) {
-            errors.push(`${file.name}${records.length > 1 ? ` #${index + 1}` : ""}：${importErrorText(error)}`);
-          }
-        }
-      } catch (error) {
-        errors.push(`${file.name}：${importErrorText(error)}`);
-      }
-    }
-  } finally {
-    importing = false;
-    $("body").removeAttribute("aria-busy");
-    if (newestId) select(newestId);
-    else render();
-    $("status").textContent = [
-      added ? `已匯入 ${added} 篇。` : "",
-      duplicates ? `略過 ${duplicates} 篇重複的教材。` : "",
-      errors.length ? errors.join("　") : ""
-    ].filter(Boolean).join(" ");
-  }
-}
-
 function editAnnotation(view, origin) {
   const doc = library.get(activeId);
   if (!doc || $("annotation").open) return;
@@ -2236,13 +2164,6 @@ function revealAnnotationTrigger(event) {
   revealedBlock = next;
 }
 
-$("import").addEventListener("click", () => $("files").click());
-$("files").addEventListener("change", event => {
-  const files = [...event.currentTarget.files];
-  event.currentTarget.value = "";
-  void importFiles(files);
-});
-$("sample").addEventListener("click", loadSample);
 document.addEventListener("click", revealAnnotationTrigger);
 $("cancel-note").addEventListener("click", () => $("annotation").close());
 $("annotation").addEventListener("close", () => {
