@@ -4,6 +4,8 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-05 | 沒開教材時顯示教材定位與四步使用教學（`index.html` `#welcome`）；偏離 `DESIGN.md`「預設不加說明文字」 | user：「顯示簡易的使用教學 並介紹教材定位」 | 低：刪該區塊與樣式 | 不適用：靜態文字 |
+| 2026-12-05 | 教材本文的介面問題直接改 `course-content/`：能用程式搜尋替換的一律用程式；改寫過的段落以 `annotationAliases` 的 `previous` 欄讓舊註解跟過去（Reader 新支援）。刪掉的大標題與重複句上的舊註解不再顯示，資料仍在瀏覽器。所有篇目的逐篇驗收版本因此失效 | user：「能用靜態測試、搜尋跟替換處理就用…語意問題才可直接手改」 | `git revert` 該 commit；改版期間學生新增在改寫段落上的註解，回退後不會自動搬回 | tools/reader-answers.test.cjs |
 | 2026-12-05 | 網站分頁圖示用「冊字」（`favicon.svg`，與頁首標誌同字同色）；其他三個候選存在 `docs/plans/favicon.md` | user：「用 A 冊字」「其他幾個也記著 之後可以參考」 | 低：刪 `favicon.svg` 與 `index.html` 的一行 `link` | 不適用：視覺素材 |
 | 2026-12-05 | 側欄標題改為完整換行：短編號做懸掛縮排，中文用 `Intl.Segmenter` 切詞後只在詞間斷行（`keep-all` + `<wbr>`），加 `text-wrap: balance`；側欄寬改 `clamp(10rem, 17vw, 16rem)`。`balance` 單用會切斷詞、`pretty` 在 Chromium 不處理兩行中文的孤字，所以兩者都不單用 | user：「有沒有修掉左側文字在特定寬度變為... 右側文字的換行問題…提出可以適應各種寬度下行為的方案並實作」 | 還原 `reader.css`、`reader.js` 的 `navLabel()`；不影響資料 | 量測腳本（1100／1280／1440 px 截斷 0、尾行 ≤2 字 0）未進稽核，見 ROADMAP |
 | 2026-12-05 | 學生介面拿掉「＋ 匯入筆記」（可把對話匯入成新教材）與「開啟範例」，連同 `importFiles`、`loadSample` 與 `sample.js`；偏離 `docs/spec.md`〈範圍〉的匯入條目，規格修改提案在 `docs/spec.proposed.md`（Q5） | user 答 Q4：「兩個都拿掉」 | 從 git 還原 `index.html` 按鈕、`reader.js` 兩個函式與 `sample.js`；學生下載的備份檔目前無法再讀回 | `audit-course-browser.js` 全站稽核 |

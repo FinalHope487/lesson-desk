@@ -175,3 +175,23 @@ test('搜尋只留下符合的教材，清除後回到原本的收合狀態', as
   assert.equal(await page.locator('#library details[open]').count(), 0);
   assert.equal(await page.locator('#library-empty').isVisible(), false);
 });
+
+test('教材文字改寫後，原本的段落註解跟到新段落', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const shown = await page.evaluate(() => {
+    const previous = '## 你提供的範圍';
+    const markdown = '## 本章範圍';
+    const key = text => `document:${fingerprint(markdownBlocks(text)[0].text)}:1`;
+    const id = 'test-reader-rewrite';
+    localStorage.setItem(`lesson-desk-catalog-annotations:${id}`,
+      JSON.stringify({ annotations: [[key(previous), { note: '舊註解', guide: '', side: 'right' }]] }));
+    const doc = normalizeCatalogLesson({ id, title: '改寫', markdown, annotationAliases: [{ from: key(previous), to: key(markdown),
+      role: 'assistant', previous: markdownBlocks(previous)[0].text, text: markdownBlocks(markdown)[0].text }] });
+    library.set(doc.id, doc);
+    select(doc.id);
+    return document.querySelector('#body .annotation-copy')?.textContent ?? '';
+  });
+  assert.match(shown, /舊註解/);
+});
