@@ -55,6 +55,27 @@ function element(tag, text, className) {
   return node;
 }
 
+// 側欄標題：短編號（「1.」「1-4」「一、」）拆成獨立欄，換行時文字對齊在編號後。
+// 長前綴（「第 3 題｜」）不拆，免得窄欄再少一截寬度。textContent 與原標題相同。
+const navNumber = /^(\d{1,2}(?:-\d{1,2})*\.?\s|[一二三四五六七八九十]+、)(?=\S)/;
+const navWords = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-Hant", { granularity: "word" }) : undefined;
+// 中文預設逐字可斷；切成詞後只在詞與詞之間放 <wbr>，CSS 用 keep-all 讓詞內不斷。
+function navText(text) {
+  const node = element("span", undefined, "nav-text");
+  if (!navWords) return node.append(text), node;
+  for (const { segment, index } of navWords.segment(text)) {
+    if (index) node.append(document.createElement("wbr"));
+    node.append(segment);
+  }
+  return node;
+}
+function navLabel(node, text) {
+  const match = text.match(navNumber);
+  if (match) node.append(element("span", match[1], match[1].endsWith("、") ? "nav-num is-cjk" : "nav-num"));
+  node.append(navText(match ? text.slice(match[1].length) : text));
+  return node;
+}
+
 function fingerprint(text) {
   let hash = 2166136261;
   for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
@@ -1781,10 +1802,10 @@ function renderLibrary() {
   }
   const renderRow = (parent, item) => {
     const row = element("li");
-    const open = element("button", item.title, "open");
+    const open = navLabel(element("button", undefined, "open"), item.title);
     open.title = item.dirty ? `${item.title}（有未下載的筆記或作答）` : item.title;
     if (item.dirty) {
-      open.append(element("span", " •", "draft-marker"));
+      open.lastChild.append(element("span", " •", "draft-marker"));
       open.setAttribute("aria-label", open.title);
     }
     if (item.id === activeId) open.setAttribute("aria-current", "true");
@@ -1865,7 +1886,7 @@ function render() {
   for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
     for (const heading of entries) {
       const row = element("li", undefined, heading.level === 3 ? "subsection" : "");
-      const link = element("a", heading.text);
+      const link = navLabel(element("a"), heading.text);
     link.href = `#${heading.id}`;
       row.append(link);
       list.append(row);

@@ -69,25 +69,29 @@ button:disabled { cursor: default; opacity: .65 }
 .draft-count:empty { display: none }
 .status { margin: .6rem auto 0; padding: 0 1rem; max-width: 1280px; color: var(--accent-strong) }
 .status:empty { display: none }
-.workspace { max-width: 1450px; margin: 0 auto; padding: clamp(.85rem, 2.2vw, 1.65rem) clamp(.85rem, 3.3vw, 3rem) 4rem; display: grid; align-items: start; gap: clamp(1rem, 2.2vw, 2rem); grid-template-columns: minmax(0, clamp(9rem, 15vw, 13.5rem)) minmax(0, 1fr) minmax(0, clamp(9rem, 14vw, 13rem)) }
+.workspace { max-width: 1450px; margin: 0 auto; padding: clamp(.85rem, 2.2vw, 1.65rem) clamp(.85rem, 3.3vw, 3rem) 4rem; display: grid; align-items: start; gap: clamp(1rem, 2.2vw, 2rem); grid-template-columns: var(--side-width) minmax(0, 1fr) var(--side-width); --side-width: minmax(0, clamp(10rem, 17vw, 16rem)) }
 .side-slot { position: sticky; top: 1.25rem; max-block-size: calc(100dvh - 2.5rem); min-inline-size: 0; overflow: auto; padding: .25rem }
 .library, .contents { min-width: 0; color: var(--muted); font-size: .88rem }
 .compact-navigation { display: none }
 
 .library h2, .contents summary { color: var(--ink); font-size: .95rem; font-weight: 750; margin: .55rem 0 .8rem }
 .library ul, .contents ol { padding: 0; margin: 0 0 .75rem; list-style: none }
-.library li { display: flex; align-items: center; border-radius: 8px; margin: 0 0 .25rem }
+.library li { display: flex; align-items: flex-start; border-radius: 8px; margin: 0 0 .25rem }
 .library li:has([aria-current="true"]) { background: var(--wash) }
 .library li button { border: 0; background: transparent }
-.library .open { text-align: left; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.library .close { flex: none; padding: 0 .6rem; font-size: 1.1rem }
+.library .open { display: flex; align-items: baseline; gap: .3em; text-align: left; flex: 1; min-width: 0; padding: .4rem .45rem; line-height: 1.4 }
+.library .close { flex: none; padding: .4rem .4rem; font-size: 1.1rem; line-height: 1.4 }
+.nav-num { flex: none; font-variant-numeric: tabular-nums }
+.library .nav-num { min-inline-size: 1.5em; text-align: end }
+.nav-num.is-cjk { margin-inline-end: -.3em }
+.nav-text { flex: 1; min-inline-size: 0; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance }
 .library [aria-current="true"] { color: var(--accent-strong); font-weight: 750 }
 .library .library-group { display: block; margin-block: .3rem }
 .library .library-group summary { padding: .45rem .3rem; color: var(--ink); cursor: pointer; overflow-wrap: anywhere }
 .library .library-group summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px }
-.library .library-group ul { margin: .15rem 0 .3rem .55rem; border-inline-start: 1px solid var(--line); padding-inline-start: .35rem }
+.library .library-group ul { margin: .15rem 0 .3rem .4rem; border-inline-start: 1px solid var(--line); padding-inline-start: .2rem }
 .contents ol { border-inline-start: 1px solid var(--line) }
-.contents a { display: block; padding: .32rem .65rem; color: var(--muted); text-decoration: none; overflow-wrap: anywhere }
+.contents a { display: flex; align-items: baseline; gap: .3em; padding: .32rem .65rem; color: var(--muted); text-decoration: none; line-height: 1.45 }
 .contents a:hover { color: var(--accent); text-decoration: underline }
 .contents .subsection { padding-inline-start: .7rem; font-size: .82rem }
 main { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: clip }
@@ -233,7 +237,7 @@ dialog .actions { justify-content: flex-end; margin-top: .8rem }
 .navigation-header button { min-inline-size: 44px; min-block-size: 44px; padding: 0; font-size: 1.25rem }
 .navigation-content { overflow: auto; overscroll-behavior: contain; min-block-size: 0; padding: .5rem 1rem max(1rem, env(safe-area-inset-bottom)) }
 .navigation-content .library h2 { display: none }
-.navigation-content .contents a { min-block-size: 44px; display: flex; align-items: center }
+.navigation-content .contents a { min-block-size: 44px; padding-block: .6rem }
 body:has(.navigation-dialog[open]) { overflow-y: hidden }
 @media (max-width: 68rem) {
   .workspace { grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); max-width: 70rem }
