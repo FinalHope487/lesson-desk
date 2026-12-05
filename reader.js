@@ -1191,6 +1191,7 @@ function quiz(question, doc, key) {
     fieldset.append(element("legend", question.title || "作答"));
     appendMarkdown(fieldset, question.prompt);
   }
+  doc.answerable?.add(key);
   const remembered = doc.answers.get(key);
   const feedback = element("div", undefined, "quiz-status");
   feedback.setAttribute("role", "status");
@@ -1353,6 +1354,7 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
       form.append(item);
       return null;
     }
+    doc.answerable?.add(responseKey);
     const parts = ensureEssayAnswerArea(question);
     if (parts.length) {
       // 文字、填空格與作答區依原順序穿插
@@ -1469,11 +1471,11 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
       let panel;
       if (question.type === "essay") {
         if (inputs.some(input => input.value.trim())) {
-          panel = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
-          panel.append(element("summary", "參考答案（供自我對照）"));
-          const body = element("div", undefined, "quiz-prompt");
-          appendMarkdown(body, question.reference || "尚未填入參考答案。");
-          panel.append(body);
+          if (question.reference) {
+            panel = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
+            panel.append(element("summary", "參考答案"),
+              appendMarkdown(element("div", undefined, "quiz-prompt"), question.reference));
+          } else panel = feedbackPanel("", "這題沒有參考答案。");
         }
       } else if (question.type === "fill") {
         if (!question.answers.some(accepted => !accepted.length)) keyed += group.scoreFillPerBlank ? inputs.length : 1;
@@ -1788,13 +1790,14 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
   }
 }
 
-function libraryGroup(parent, key, label, count) {
+function libraryGroup(parent, key, label, count, searching) {
   const row = element("li", undefined, "library-group");
   const details = element("details");
-  details.open = catalogGroupState.get(key) ?? false;
-  details.addEventListener("toggle", () => catalogGroupState.set(key, details.open));
+  // 搜尋時一律展開，但不改掉使用者原本的展開狀態
+  details.open = searching || (catalogGroupState.get(key) ?? false);
+  if (!searching) details.addEventListener("toggle", () => catalogGroupState.set(key, details.open));
   const list = element("ul");
-  details.append(element("summary", `${label}（${count}）`), list);
+  details.append(element("summary", count === undefined ? label : `${label}（${count}）`), list);
   row.append(details);
   parent.append(row);
   return list;
@@ -1838,16 +1841,29 @@ function renderLibrary() {
     row.append(open);
     parent.append(row);
   };
+  // 每個詞都要出現在「分類 課程 篇名」裡
+  const terms = searchText($("library-search").value).split(/\s+/).filter(Boolean);
+  const matches = text => terms.every(term => searchText(text).includes(term));
+  const searching = terms.length > 0;
   for (const [subject, projects] of subjects) {
-    const groups = [...projects.values()];
-    const list = libraryGroup($("library"), `subject:${subject}`, courseSubjects.get(subject) ?? subject,
-      groups.reduce((count, group) => count + group.items.length, 0));
-    for (const [key, project] of projects) {
-      const lessons = libraryGroup(list, `project:${subject}:${key}`, project.label, project.items.length);
-      for (const item of project.items) renderRow(lessons, item);
+    const label = courseSubjects.get(subject) ?? subject;
+    const groups = [...projects].map(([key, project]) => [key, project.label,
+      project.items.filter(item => matches(`${label} ${project.label} ${item.title}`))])
+      .filter(([, , items]) => !searching || items.length);
+    if (!groups.length) continue;
+    const list = libraryGroup($("library"), `subject:${subject}`, label,
+      groups.reduce((count, [, , items]) => count + items.length, 0), searching);
+    for (const [key, projectLabel, items] of groups) {
+      const lessons = libraryGroup(list, `project:${subject}:${key}`, projectLabel, undefined, searching);
+      for (const item of items) renderRow(lessons, item);
     }
   }
-  for (const item of library.values()) if (!item.project) renderRow($("library"), item);
+  for (const item of library.values()) if (!item.project && matches(item.title)) renderRow($("library"), item);
+  $("library-empty").hidden = !searching || $("library").childElementCount > 0;
+}
+
+function searchText(value) {
+  return value.normalize("NFKC").toLocaleLowerCase("zh-TW");
 }
 
 function render() {
@@ -1868,12 +1884,11 @@ function render() {
   $("title").textContent = doc?.title ?? "開啟一份教材";
   $("subject").textContent = doc?.project ?? "";
   const subtitle = $("subtitle");
-  const questionCount = doc?.questions.length ?? 0;
-  const groupQuestionCount = doc?.quizGroups.reduce((total, group) => total + group.questions.length, 0) ?? 0;
-  subtitle.textContent = questionCount + groupQuestionCount ? `${questionCount + groupQuestionCount} 道互動題` : "";
-  subtitle.hidden = !subtitle.textContent;
+  subtitle.hidden = true;
+  $("welcome").hidden = Boolean(doc);
   document.title = doc ? `${doc.title}｜講義桌` : "講義桌";
   if (!doc) return;
+  doc.answerable = new Set();
   const headings = [];
   const exercises = [];
   const pending = doc.questions.map((question, index) => ({ question, index }));
@@ -1915,6 +1930,16 @@ function render() {
     list.parentElement.hidden = !entries.length;
   }
   $("show-outline").disabled = !$("sections").children.length && !$("exercise-links").children.length;
+  updateProgress(doc);
+}
+
+// 只算畫面上可作答的題目；申論題勾了「已完成」也算作答過
+function updateProgress(doc) {
+  if (doc.id !== activeId || !doc.answerable) return;
+  const done = [...doc.answerable]
+    .filter(key => doc.answers.has(key) || doc.answers.has(`${key}:completed`)).length;
+  $("subtitle").textContent = doc.answerable.size ? `已作答 ${done} / ${doc.answerable.size} 題` : "";
+  $("subtitle").hidden = !doc.answerable.size;
 }
 
 function setupNavigation() {
@@ -1922,7 +1947,7 @@ function setupNavigation() {
   const dialog = $("navigation-dialog");
   let opened;
   let jumpTarget;
-  for (const [name, title] of [["library", "已開啟教材"], ["outline", "目錄與習題"]]) {
+  for (const [name, title] of [["library", "教材"], ["outline", "目錄與習題"]]) {
     const trigger = $("show-" + name);
     const home = $(name + "-slot");
     trigger.addEventListener("click", () => {
@@ -2117,6 +2142,7 @@ function updateAnswer(doc, key, values) {
   const changed = hasResponse ? !unchanged : doc.answers.delete(key);
   if (hasResponse && changed) doc.answers.set(key, response);
   if (!changed) return;
+  updateProgress(doc);
   const wasDirty = doc.dirty;
   if (doc.catalog) saveCatalogAnnotations(doc);
   else updateDirty(doc);
@@ -2170,11 +2196,10 @@ function catalogEntry(record) {
 
 function loadCourseCatalog(source) {
   const status = $("catalog-status");
-  status.hidden = false;
   try {
     const catalog = JSON.parse(source.textContent);
     if (!Array.isArray(catalog.conversations)) {
-      throw new Error("課程資料庫格式錯誤");
+      throw new Error("教材目錄格式錯誤");
     }
     if (Array.isArray(catalog.projects)) catalogProjects.push(...catalog.projects);
     let rejected = 0;
@@ -2186,12 +2211,13 @@ function loadCourseCatalog(source) {
         console.warn("無法載入一筆課程資料", error.name);
       }
     }
-    $("library-heading").textContent = "課程資料庫";
-    status.textContent = `已載入 ${library.size} 篇${rejected ? `，${rejected} 篇無法顯示` : ""}`;
+    status.textContent = rejected ? `${rejected} 篇無法顯示` : "";
+    status.hidden = !rejected;
     render();
   } catch (error) {
-    console.warn("無法開啟課程資料庫", error.name);
-    status.textContent = "無法載入課程資料庫。";
+    console.warn("無法開啟教材目錄", error.name);
+    status.textContent = "無法載入教材清單。";
+    status.hidden = false;
   }
 }
 
@@ -2334,6 +2360,10 @@ window.addEventListener("beforeunload", event => {
   event.preventDefault();
   event.returnValue = true;
 });
+
+// 注音組字中不篩選，選完字才篩
+$("library-search").addEventListener("input", event => { if (!event.isComposing) renderLibrary(); });
+$("library-search").addEventListener("compositionend", renderLibrary);
 
 setupTheme();
 setupNavigation();

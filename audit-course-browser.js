@@ -518,8 +518,8 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       const slot = item.querySelector(".quiz-slot");
       const disclosure = slot.querySelector("details");
       if (disclosure) disclosure.querySelector("summary").click();
-      const accepted = type === "essay" ? disclosure?.open &&
-        (answer ? !slot.textContent.includes("尚未填入參考答案") : slot.textContent.includes("尚未填入參考答案"))
+      const accepted = type === "essay"
+        ? (answer ? Boolean(disclosure?.open) : !disclosure && slot.textContent.includes("這題沒有參考答案"))
         : answer ? Boolean(slot.querySelector(".correct")) : slot.textContent.includes("沒有提供正解");
       if (accepted) {
         count("groupSubmissions");
