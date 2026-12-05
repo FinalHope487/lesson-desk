@@ -4,6 +4,7 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-05 | `docs/spec.md` 只套用側欄驗收改指向 `docs/plans/reader-sidebar.md`，由 user 自行改；提案中「最終目標列五科」「範圍加教材目錄自動載入」兩處不套用，已從 `docs/spec.proposed.md` 移除 | user 選「只套第 25 行」 | 低：再提一次提案即可 | 不適用：規格文字決策 |
 | 2026-12-05 | `DESIGN.md` 改成和 `AGENTS.md` 一樣只由 user 要求時改的通用介面規範，內容與 calculus 同步（取較新的 calculus 版）；原側欄方案搬到 `docs/plans/reader-sidebar.md`；`AGENTS.md` 與 calculus 同步為較新的 kit 版，兩句個人偏好寫進 `docs/project-rules.md` | user：「我預期DESIGN.md是一個和agents.md一樣不應被任意更改的檔案 ui spec 要移到屬於他的地方」「同步agents.md design.md」；個人偏好選「兩專案的 project-rules 都加」 | 低：`git revert` 該 commit；`docs/spec.md` 的側欄驗收引用待 user 套用提案 | 不適用：規則文件 |
 | 2026-12-05 | 目錄把必修物理、化學、生物、地球科學併成「高中自然」，選修物理與化學維持各自分類；只改顯示分類，教材資料的科目欄不動 | user：「把必修自然的四個科目劃進「高中自然」範圍 不要跟物理化學單獨拆開來放」 | 回退 Reader 的分類函式即可，資料不需改 | tools/library-subjects.test.cjs |
 | 2026-12-05 | 教材篇數改為依課程資料庫自動載入，規格不固定總數；user 自行改寫 `docs/spec.md`，科目寫為「高中各式學科」，未照提案原文 | user：「套用 docs/spec.proposed.md，把固定教材篇數改為依課程資料庫自動載入」 | 規格須改回固定篇數，之後每次增篇都要改規格 | 不適用：規格文字決策 |
