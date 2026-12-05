@@ -8,8 +8,7 @@ const staging = path.join(root, "course-page-recovery");
 const manifest = require("./chatgpt-course-export-manifest.json");
 const targets = new Map();
 for (const project of manifest.projects.filter(item => item.kind === "subject")) {
-  const subject = project.name.startsWith("選修物理") ? "物理"
-    : project.name.startsWith("選修化學") ? "化學" : "數學";
+  const subject = project.name.match(/^(?:選修|必修)(物理|化學|生物|地球科學)/)?.[1] ?? "數學";
   const folder = path.join(root, "course-exports", subject, `${project.name} [${project.projectId}]`);
   for (const id of project.conversationIds) {
     const file = path.join(folder, id + ".json");

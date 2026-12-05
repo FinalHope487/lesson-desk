@@ -235,6 +235,55 @@
         "6b10cf0e-09f4-83ec-93de-2e8346059324",
         "6b10cf6b-6dec-83e8-88d2-109e7d3aa3cb"
       ]
+    },
+    {
+      "name": "必修化學",
+      "projectId": "g-p-6b12ea8f0008819193609a730fed9ff0",
+      "kind": "subject",
+      "conversationIds": [
+        "6b12ef1c-0aec-83e8-8f64-77f7473426ab",
+        "6b12f116-a83c-83ec-a7b0-56263d6b83e7",
+        "6b12fb43-6fdc-83e8-a8ed-79907d707422",
+        "6b12fc2e-fe98-83ee-880c-2658566f16b6",
+        "6b12fd28-e680-83ec-9a97-0fceee708f37",
+        "6b12fe12-348c-83e8-9481-7b379c266f77",
+        "6b12ff03-b260-83ee-8930-3517b830c7d0",
+        "6b12fff4-afb8-83e8-90e9-0b8f8235922f",
+        "6b130069-eeb4-83ee-938b-161396b571e9",
+        "6b1300ec-eb64-83ee-9c0b-3fce05badcb2"
+      ]
+    },
+    {
+      "name": "必修生物",
+      "projectId": "g-p-6b1277b168848191ba911b7ea4efd219",
+      "kind": "subject",
+      "conversationIds": [
+        "6b127822-c9a4-83ee-b28c-340ebdd4b563",
+        "6b12784a-32b8-83ee-a451-3a09be8ffbde",
+        "6b1278f2-cf50-83ec-a288-44fd8c8c2108",
+        "6b12790a-251c-83ec-8662-a76a033a388f",
+        "6b127989-9e54-83ee-844a-c12ccc55b8f6",
+        "6b1279a0-9ae4-83ee-bbcc-f3774de752f8",
+        "6b1279e3-cdfc-83ee-b022-ca0ffd808ff2",
+        "6b127a57-cbbc-83ee-9b0e-f349e747f876"
+      ]
+    },
+    {
+      "name": "必修地球科學",
+      "projectId": "g-p-6b1277c1430c8191afd538a64113753c",
+      "kind": "subject",
+      "conversationIds": [
+        "6b127a6e-e300-83ee-a746-b9bba41d2b43",
+        "6b127af3-cbb8-83ec-adc5-0788922817df",
+        "6b127b45-b610-83e8-bdd0-bcb3c42707f2",
+        "6b127b5d-8c34-83ee-b14d-b56f3d09e3ed",
+        "6b127baf-e1fc-83ee-bd76-ba8c7e128cb2",
+        "6b127c02-3d74-83ec-87c4-9c1174bf2b8f",
+        "6b127c8f-c540-83ee-baf8-6e51ed84a8fa",
+        "6b127ce2-9bf4-83ee-9ad5-fb470af10d6f",
+        "6b127d34-5324-83ee-8386-cc8f498507c6",
+        "6b127d86-8994-83e8-9d9b-7b4d3854f772"
+      ]
     }
   ]
 }

@@ -97,3 +97,25 @@ test('既有 --local 仍寫入根目錄報告與 course-library.html，不產生
   assert.ok(fs.existsSync(path.join(dir,'.course-local','course-library-export.html')));
   assert.equal(fs.existsSync(path.join(dir,'local-handouts','library.html')),false);
 });
+
+test('必修四科專案依名稱分到對應科目',()=>{
+  const dir=site();
+  const names=['必修生物','必修地球科學','必修物理','必修化學'];
+  const subjects=['生物','地球科學','物理','化學'];
+  const local=path.join(dir,'local-handouts');
+  fs.rmSync(path.join(local,'course-exports'),{recursive:true,force:true});
+  const projects=names.map((name,i)=>{
+    const cid=`00000000-0000-4000-8000-00000000001${i}`;
+    const pid='g-p-'+String(i+1).repeat(32);
+    write(path.join(local,'course-exports',subjects[i],`${name} [${pid}]`,`${cid}.json`),
+      JSON.stringify({conversationId:cid,title:name+'講義',messages:[{id:'m1',role:'assistant',text:'內容'}]}));
+    return {name,projectId:pid,kind:'subject',conversationIds:[cid]};
+  });
+  write(path.join(local,'chatgpt-course-export-manifest.json'),JSON.stringify({projects}));
+  const r=run(dir,'--private');
+  assert.equal(r.status,0,r.stderr);
+  const html=fs.readFileSync(path.join(local,'library.html'),'utf8');
+  const catalog=JSON.parse(html.match(/<script id="course-catalog"[^>]*>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(Object.fromEntries(catalog.conversations.map(c=>[c.project,c.subject])),
+    Object.fromEntries(names.map((name,i)=>[name,subjects[i]])));
+});

@@ -45,8 +45,7 @@ function loadManifest(site = publicSite) {
   const targets = new Map();
   for (const project of manifest.projects) {
     if (project.kind !== 'subject') continue;
-    const subject = /^選修物理/.test(project.name) ? '物理'
-      : /^選修化學/.test(project.name) ? '化學' : '數學';
+    const subject = project.name.match(/^(?:選修|必修)(物理|化學|生物|地球科學)/)?.[1] ?? '數學';
     for (const id of project.conversationIds) {
       if (!idPattern.test(id) || targets.has(id.toLowerCase())) throw new Error('對話清單的 ID 無效或重複');
       if (!/^[^<>:"/\\|?*\x00-\x1f]+$/u.test(project.name) || /[. ]$/.test(project.name) || !/^g-p-[a-f0-9]{32}$/i.test(project.projectId)) {

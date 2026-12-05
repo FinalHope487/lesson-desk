@@ -354,15 +354,31 @@ function worktreeStatus() {
     if (!location || fields.includes('bare')) continue;
     const checkout=location.slice('worktree '.length);
     const branch=fields.find(field=>field.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length)??null;
-    try {
-      check(fs.statSync(checkout).isDirectory(),'工作副本不是目錄');
-      const {rev,phase,scope,counts,workflow,next}=main(['status'],checkout,summary=>summary);
-      worktrees.push({path:checkout,branch,rev,phase,scope,counts,workflow:workflow??{state:'no_batch',next}});
-    } catch (error) {
-      worktrees.push({path:checkout,branch,workflow:{state:'unavailable',next:'到該工作副本查明讀取錯誤'},error:error.message});
-    }
+    worktrees.push(checkoutStatus(checkout,branch));
   }
-  return {worktrees};
+  const archiveDir=path.join(root,'.course-batch','worktree-archive');
+  const manifestPath=path.join(archiveDir,'archive-manifest.json');
+  try {
+    const entries=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+    const archives=Object.entries(entries).map(([name,entry])=>{
+      check(/^[a-z0-9][a-z0-9-]*$/.test(name) && typeof entry?.branch==='string','封存清單項目無效');
+      return checkoutStatus(path.join(archiveDir,name),entry.branch);
+    });
+    return {worktrees,archives};
+  } catch (error) {
+    if (error.code==='ENOENT' && error.path===manifestPath) return {worktrees,archives:[]};
+    return {worktrees,archiveError:error.message};
+  }
+}
+
+function checkoutStatus(checkout,branch) {
+  try {
+    check(fs.statSync(checkout).isDirectory(),'工作副本不是目錄');
+    const {rev,phase,scope,counts,workflow,next}=main(['status'],checkout,summary=>summary);
+    return {path:checkout,branch,rev,phase,scope,counts,workflow:workflow??{state:'no_batch',next}};
+  } catch (error) {
+    return {path:checkout,branch,workflow:{state:'unavailable',next:'查明該副本的讀取錯誤'},error:error.message};
+  }
 }
 
 function main([cmd,arg,editionArg],checkout=root,print=x=>console.log(JSON.stringify(x))) {
