@@ -267,6 +267,8 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.equal(fs.existsSync(path.join(tmp,'.course-batch')),false);
   assert.match(missing.stderr,/Node 24/);
   apply('start',start);
+  const checkpoint=path.join(tmp,'.course-batch','checkpoint.sqlite');
+  const draft=fs.readFileSync(checkpoint);
   const text=run('prompt','A');
   assert.ok(text.includes(start.scope));
   apply('outline-send',{text});
@@ -351,6 +353,33 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.equal(JSON.parse(run('status')).workflow.state,'ready_to_finish');
   apply('finish',{edition:'private',releaseVersion});
   assert.equal(JSON.parse(run('status')).phase,'done');
+  const git=(...args)=>{
+    const result=spawnSync('git',args,{cwd:tmp,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr||String(result.error));
+  };
+  git('-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgSign=false',
+    'commit','-q','--allow-empty','-m','fixture');
+  const empty=path.join(tmp,'工作區 空白');
+  const broken=path.join(tmp,'工作區 損壞');
+  git('worktree','add','-q','-b','empty',empty);
+  git('worktree','add','-q','-b','broken',broken);
+  fs.mkdirSync(path.join(broken,'.course-batch'));
+  const bytes=fs.readFileSync(checkpoint);
+  const {worktrees}=JSON.parse(run('status','all'));
+  assert.equal(worktrees.length,3);
+  assert.equal(worktrees.find(entry=>entry.phase==='done').workflow.state,'done');
+  assert.equal(worktrees.find(entry=>entry.branch==='empty').workflow.state,'no_batch');
+  const unavailable=worktrees.find(entry=>entry.branch==='broken');
+  assert.equal(unavailable.workflow.state,'unavailable');
+  assert.match(unavailable.error,/找不到進度/);
+  assert.deepEqual(fs.readFileSync(checkpoint),bytes);
+  assert.equal(fs.existsSync(path.join(empty,'.course-batch')),false);
+  fs.mkdirSync(path.join(empty,'.course-batch'));
+  fs.writeFileSync(path.join(empty,'.course-batch','checkpoint.sqlite'),draft);
+  const other=JSON.parse(run('status','all')).worktrees.find(entry=>entry.branch==='empty');
+  assert.equal(other.phase,'draft');
+  assert.equal(other.rev,1);
+  assert.equal(path.relative(fs.realpathSync(other.path),fs.realpathSync(empty)),'');
   fs.writeFileSync(path.join(tmp,'.course-batch','checkpoint.sqlite'),'bad');
   assert.throws(()=>run('status'));
   fs.unlinkSync(path.join(tmp,'.course-batch','checkpoint.sqlite'));
