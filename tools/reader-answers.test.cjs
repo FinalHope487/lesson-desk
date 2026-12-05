@@ -255,3 +255,39 @@ test('全形標點旁的粗體能顯示，分隔線緊接大標題時只畫一�
   assert.doesNotMatch(result.text, /\*\*/);
   assert.equal(result.visibleRules, 0);
 });
+
+test('只寬一點的公式縮字放進去，寬很多的保留捲動並以淡出提示', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await openFixture(page);
+  await page.evaluate(() => {
+    const make = (id, times) => {
+      const box = element('div', undefined, 'formula block');
+      box.id = id;
+      box.style.width = '300px';
+      const content = element('span');
+      content.style.display = 'inline-block';
+      box.append(content);
+      $('body').append(box);
+      const style = getComputedStyle(box);
+      const inner = 300 - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      content.style.width = `${inner * times / parseFloat(style.fontSize)}em`;
+    };
+    make('slightly-wide', 1.1);
+    make('very-wide', 2);
+  });
+  await page.waitForFunction(() => document.querySelector('#very-wide')?.classList.contains('more-end'));
+  const result = await page.evaluate(() => {
+    const read = id => { const box = $(id); return { over: box.scrollWidth - box.clientWidth, font: box.style.fontSize,
+      end: box.classList.contains('more-end'), tab: box.tabIndex, mask: getComputedStyle(box).maskImage }; };
+    return { slight: read('slightly-wide'), wide: read('very-wide') };
+  });
+  assert.ok(result.slight.font, '應縮字');
+  assert.ok(result.slight.over <= 1, '縮字後應放得下');
+  assert.equal(result.slight.end, false);
+  assert.equal(result.wide.font, '');
+  assert.equal(result.wide.end, true);
+  assert.equal(result.wide.tab, 0);
+  assert.notEqual(result.wide.mask, 'none');
+});

@@ -2364,6 +2364,62 @@ window.addEventListener("beforeunload", event => {
   event.returnValue = true;
 });
 
+// 橫向放不下的區塊：只差一點的公式縮字放進去；仍放不下的隱藏捲動條，改用邊緣淡出提示可左右捲動
+const scrollBoxes = ".table-wrap, pre, .formula.block";
+const overflowObserver = new ResizeObserver(entries => {
+  for (const box of new Set(entries.map(entry => entry.target.closest(scrollBoxes)))) if (box) fitOverflow(box);
+});
+
+function watchOverflow(root) {
+  for (const box of root.querySelectorAll(scrollBoxes)) {
+    if (box.dataset.overflowWatched !== undefined) continue;
+    box.dataset.overflowWatched = "";
+    box.addEventListener("scroll", () => markOverflow(box), { passive: true });
+    overflowObserver.observe(box);
+    // 公式排版或字型晚一步完成時外框寬不變、內容變寬，所以內容也要觀察
+    if (box.firstElementChild) overflowObserver.observe(box.firstElementChild);
+  }
+}
+
+function fitOverflow(box) {
+  if (box.matches(".formula.block")) {
+    const applied = box.style.fontSize;
+    box.style.fontSize = "";
+    // 以「外框寬:原始內容寬」為鍵：沒變就套回上次的字級，避免縮字又觸發觀察而來回
+    const key = `${box.clientWidth}:${box.scrollWidth}`;
+    if (box.dataset.fitKey === key) box.style.fontSize = applied;
+    else {
+      box.dataset.fitKey = key;
+      // 比的是內距以內的寬度：公式本體只能用這一段。MathML 的間距不完全跟字級等比，
+      // 所以每縮一次重量一次，最多縮到原字級的 80%
+      const style = getComputedStyle(box);
+      const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const base = parseFloat(style.fontSize);
+      const ratio = (box.clientWidth - padding) / (box.scrollWidth - padding);
+      if (ratio < 1 && ratio >= .8) {
+        let size = base;
+        for (let step = 0; step < 4 && box.scrollWidth - box.clientWidth > 1 && size > base * .8; step++) {
+          size = Math.max(base * .8, size * (box.clientWidth - padding) / (box.scrollWidth - padding) * .98);
+          box.style.fontSize = `${size}px`;
+        }
+        if (box.scrollWidth - box.clientWidth > 1) box.style.fontSize = "";
+      }
+    }
+  }
+  markOverflow(box);
+}
+
+function markOverflow(box) {
+  const max = box.scrollWidth - box.clientWidth;
+  box.classList.toggle("more-start", max > 1 && box.scrollLeft > 1);
+  box.classList.toggle("more-end", max > 1 && box.scrollLeft < max - 1);
+  // 捲動條隱藏後，鍵盤使用者要能聚焦才捲得動
+  if (max > 1) box.tabIndex = 0;
+  else box.removeAttribute("tabindex");
+}
+
+new MutationObserver(() => watchOverflow($("body"))).observe($("body"), { childList: true, subtree: true });
+
 // 注音組字中不篩選，選完字才篩
 $("library-search").addEventListener("input", event => { if (!event.isComposing) renderLibrary(); });
 $("library-search").addEventListener("compositionend", renderLibrary);
