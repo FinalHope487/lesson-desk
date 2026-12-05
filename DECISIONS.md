@@ -41,3 +41,4 @@
 | 2026-12-05 | 匯入程序第 17 步納入經核准以 `--update` 重生的舊教材，只保留未指名更新的舊條目與版本 | user：「改第 17 步」 | revert 該 commit；第 17 步會回到與第 16 步矛盾 | 不適用：程序文件 |
 | 2026-12-05 | 講義名稱一律「數字. 章節名」；必修物理 9 篇由「第 N 章」改名，正文標題不動 | user：「加一個每篇講義名稱開頭固定是 數字. 章節名 的測試」；選「改名後加測試」 | revert 該 commit；9 篇版本號改回，檢查一併移除 | tools/course-quality.test.cjs |
 | 2026-12-05 | 學生介面盤點難項：作答與註解同鍵自動保存（新增 `responses` 欄）、恢復時不先揭曉對錯、得分分母改為有正解的題數、「原始提問」只在有學生註解時顯示、目錄教材拿掉「×」、保存提醒可按 × 關到重開網頁，或按「不再顯示」永久關閉 | user：「其餘的你照盤點表修」「waring bar要有dismiss的功能」「直到重開連結才再次顯示 並且還要新增一個dismiss且不再顯示的設定」 | revert 該 commit；已存的 `responses` 欄舊版會忽略，不影響註解 | tools/reader-answers.test.cjs |
+| 2026-12-06 | 學生介面清掉匯入殘留：人名標記只顯示人名、壞掉的 LaTeX 與 KaTeX 重複字自動修（`tools/fix-math-text.cjs`）、刪除「原頁圖示 N」「可操作版見原對話」「未經實機測試」等製作者用語；段落中間的卡片組拆段後註解掛在第一段；原頁消失的卡片、表格與駐波圖依原頁文字補回（`tools/patch-lesson-text.cjs`），英文互動模型改寫成中文表格 | user：「解決只有你能處理sonnet不能處理的已知問題」 | revert 該 commit；改動段落都有 annotationAliases，revert 後舊註解仍對得上原文 | tools/reader-answers.test.cjs |

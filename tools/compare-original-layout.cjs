@@ -10,12 +10,12 @@ const plain = text => String(text ?? '')
   .replace(/\\\(|\\\)|\\\[|\\\]|\$|\*\*|`|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/gi, '')
   .replace(/[\s|#>*_~\-：:，,。．.、；;（）()「」]/g, '');
 
-function lessonText(file) {
+function lessonRecord(file) {
   const context = { document: { currentScript: {} } };
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), context);
-  const record = context.document.currentScript.lessonRecord;
-  return record.messages.filter(message => message.role === 'assistant').map(message => message.text).join('\n\n');
+  return context.document.currentScript.lessonRecord;
 }
+const lessonText = record => record.messages.filter(message => message.role === 'assistant').map(message => message.text).join('\n\n');
 
 // 在瀏覽器裡解析原頁 HTML，取出版面元件（不執行原頁程式）
 function features(html) {
@@ -54,7 +54,40 @@ function features(html) {
   const figures = [...root.querySelectorAll('[data-d-component=svg], svg[data-lesson-diagram]')]
     .filter(figure => !figure.parentElement.closest('[data-d-component=svg]'))
     .filter(figure => !figure.closest('[data-d-component=box]')?.querySelector('button, input, [role=slider]')).length;
-  return { grids, tables, figures };
+  // 全部文字元件：略過標籤徽章（來源網站、課綱代碼）、互動框與示意圖裡的字
+  const textSelector = '[data-d-component=text], [data-d-component=title], [data-d-component=caption]';
+  const texts = [...root.querySelectorAll(textSelector)]
+    .filter(el => !el.parentElement.closest(textSelector))
+    .filter(el => !el.closest('[data-d-component=badge], [data-d-component=svg]'))
+    .filter(el => !el.closest('[data-d-component=box], [data-d-component=card]')?.querySelector('button, input, select, [role=slider]'))
+    .map(text);
+  return { grids, tables, figures, texts };
+}
+
+// 原頁文字元件在教材任何欄位（正文、題組、互動元件）都找不到的。
+// 略過：製作者用語（已刻意改寫）、作答進度與計分說明（Reader 自己顯示）、題號（題組另存題幹）
+// 也略過：頁首章名（網站另有標題）、參考資料列、題組說明與作答回饋（題組由 Reader 重畫）
+const skipText = new RegExp([
+  /你(提供|指定|列出)|課綱|課程綱要|資料依據|(官方|參考|原始)(資料|來源)/.source,
+  /已作答|已完成|作答(欄位|進度)|評分|計分|給分|得分|每題 ?\d+ ?分|須完全正確|滿分|小題|題(客觀|選擇)題|章末測驗|需訂正/.source,
+  /^(第\s*\S{1,3}\s*[章單元]|Ch(apter)?\s*\d|高[一二三]|高中)/.source,
+].join('|'));
+function lostTexts(texts, recordText) {
+  const norm = value => plain(value).replace(/\\[a-z]*|[{}^_\\]/gi, '');
+  const local = norm(recordText);
+  return texts
+    .filter(value => /[一-鿿]/.test(value) && !skipText.test(value))
+    .map(value => ({ value, key: norm(value.replace(/^(\d+\.|第 ?\d+ ?題[｜|]?)\s*/, '')) }))
+    .filter(({ key }) => key.length >= 8 && !local.includes(key.slice(0, 14)))
+    .map(({ value }) => value);
+}
+
+function recordStrings(record) {
+  const strings = [];
+  const walk = value => typeof value === 'string' ? strings.push(value)
+    : value && typeof value === 'object' && Object.values(value).forEach(walk);
+  walk(record);
+  return strings.join('\n\n');
 }
 
 async function main([captureDir, output]) {
@@ -71,7 +104,8 @@ async function main([captureDir, output]) {
       const capture = JSON.parse(fs.readFileSync(path.join(captureDir, name), 'utf8'));
       const assistant = capture.messages.find(message => message.id === capture.assistantId);
       const original = await page.evaluate(features, assistant.blocks.map(block => block.html).join(''));
-      const local = lessonText(lessonFile);
+      const record = lessonRecord(lessonFile);
+      const local = lessonText(record);
       const localPlain = plain(local);
       const localTables = (local.match(/^\|.*\|\s*\n\|(?:\s*:?-+:?\s*\|)+/gm) ?? []).map(plain);
       const missingTables = original.tables.filter(table => {
@@ -93,6 +127,7 @@ async function main([captureDir, output]) {
         tables: { original: original.tables.length, missing: missingTables.map(table => table.head.slice(0, 30)) },
         figures: { original: original.figures, local: localFigures },
         grids: { original: grids.length, local: cardSyntax, detail: grids },
+        lostText: lostTexts(original.texts, recordStrings(record)),
       });
     }
   } finally {
@@ -104,12 +139,13 @@ async function main([captureDir, output]) {
     figureGap: lessons.reduce((sum, lesson) => sum + Math.max(0, lesson.figures.original - lesson.figures.local), 0),
     grids: lessons.reduce((sum, lesson) => sum + lesson.grids.original, 0),
     gridsWithoutLayout: lessons.reduce((sum, lesson) => sum + Math.max(0, lesson.grids.original - lesson.grids.local), 0),
+    lostText: lessons.reduce((sum, lesson) => sum + lesson.lostText.length, 0),
   };
   fs.writeFileSync(output, JSON.stringify({ total, lessons }, null, 2) + '\n');
   console.log(JSON.stringify(total));
 }
 
-module.exports = { plain, features };
+module.exports = { plain, features, lostTexts };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

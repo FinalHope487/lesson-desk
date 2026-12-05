@@ -1,5 +1,5 @@
 // 依 ChatGPT 原頁擷取，把被壓成一行一段的多欄卡片還原成 Reader 的卡片版面，並補回卡片裡遺失的示意圖。
-// 用法：node tools/apply-original-cards.cjs <擷取資料夾> [--write | --check]
+// 用法：node tools/apply-original-cards.cjs <擷取資料夾> [--write | --check] [--split]
 // 只在網站教材找得到卡片全部文字、且順序相符時才改；找不到就列出，不猜。
 // 卡片內被當成大標題的「## 標題」改成粗體段落；改過的段落補 annotationAliases，舊註解跟著走。
 const fs = require('node:fs');
@@ -40,12 +40,14 @@ function locate(lines, grid, from) {
       // 互動元件的讀數（例如「7 kg」「0°」）是當下狀態，不是教材文字，找不到就略過
       if (at >= lines.length && want.length <= 6) continue;
       if (at >= lines.length) return { ok: false, reason: `找不到「${part.text.slice(0, 20)}」` };
-      // 卡片文字應緊鄰：中間只允許空行、圖（```svg、```lesson-image、![）與獨立公式
+      // 卡片文字應緊鄰：中間只允許空行、圖（```svg、```lesson-image、![）、圖片來源列與獨立公式
       const last = found.findLast(entry => entry.line !== undefined);
       if (last) {
         const between = lines.slice(last.end + 1, at).join('\n')
           .replace(/^```[\s\S]*?^```/gm, '').replace(/^\\\[[\s\S]*?\\\]/gm, '').replace(/^\$\$[\s\S]*?\$\$/gm, '').replace(/^!\[.*$/gm, '')
           .replace(/^\\\(.*\\\)$/gm, '')
+          // 原頁卡片裡網路圖片的來源列，屬於同一張卡
+          .replace(/^圖片來源：.*$/gm, '')
           .split('\n').filter(line => line.trim());
         if (between.length) return { ok: false, reason: `「${part.text.slice(0, 20)}」前有其他內容：${between[0].slice(0, 20)}` };
       }
@@ -59,7 +61,7 @@ function locate(lines, grid, from) {
   return { ok: true, found };
 }
 
-function rewrite(text, grids) {
+function rewrite(text, grids, { split = false } = {}) {
   const lines = text.split('\n');
   const report = [];
   const inserts = new Map(); // 行號 → 要插在該行之前的文字
@@ -130,11 +132,11 @@ function rewrite(text, grids) {
       }
     }
     add(last + 1, fence('lesson-cards-end'));
-    // 標記會落在同一段落中間時不轉：拆段會讓該段既有的註解對不上
+    // 標記會落在同一段落中間時預設不轉；--split 才拆段，註解由別名跟到拆出的第一段
     const special = /^(?:#{1,6}\s|```|~~~|\\\[|\$\$|(?:[-*+]|\d+[.)])\s|>\s?|\|)/;
     const splits = pending.some(([line]) => line > 0 && line < lines.length && lines[line - 1].trim() && lines[line].trim() &&
       !special.test(lines[line].trimStart()) && !/^(?:#{1,6}\s|```)/.test(lines[line - 1].trimStart()));
-    if (splits) { report.push({ cards: grid.length, ok: false, reason: '卡片邊界在段落中間' }); continue; }
+    if (splits && !split) { report.push({ cards: grid.length, ok: false, reason: '卡片邊界在段落中間' }); continue; }
     for (const [line, value] of pending) inserts.set(line, [...(inserts.get(line) ?? []), value]);
     report.push({ cards: grid.length, ok: true, figures });
     cursor = last + 1;
@@ -166,15 +168,25 @@ async function aliases(page, message, oldText, newText) {
     const pairs = [];
     const lost = [];
     let gx = [], gy = [];
+    const compatible = (o, n) => o.n === n.n && (o.kind === n.kind || o.kind === 'heading' && n.kind === 'paragraph');
     const flush = () => {
       const changed = gy.filter(block => block.kind !== 'code');
       if (gx.length === changed.length) gx.forEach((o, k) => {
         const n = changed[k];
-        if (o.n === n.n && (o.kind === n.kind || o.kind === 'heading' && n.kind === 'paragraph')) {
-          pairs.push({ from: o.key, to: n.key, role, previous: o.text, text: n.text });
-        } else lost.push(o.text.slice(0, 40));
+        if (compatible(o, n)) pairs.push({ from: o.key, to: n.key, role, previous: o.text, text: n.text });
+        else lost.push(o.text.slice(0, 40));
       });
-      else lost.push(...gx.map(o => o.text.slice(0, 40)));
+      else {
+        // 一段拆成幾段（或幾段併成一段）：舊段落的註解跟到含有它開頭文字的第一個新段落
+        const used = new Set();
+        const head = value => value.replace(/\s+/g, '').slice(0, 16);
+        for (const o of gx) {
+          const n = changed.find(item => !used.has(item) && compatible(o, item) &&
+            (o.text.replace(/\s+/g, '').includes(head(item.text)) || item.text.replace(/\s+/g, '').includes(head(o.text))));
+          if (n) { used.add(n); pairs.push({ from: o.key, to: n.key, role, previous: o.text, text: n.text }); }
+          else lost.push(o.text.slice(0, 40));
+        }
+      }
       gx = []; gy = [];
     };
     let i = 0, j = 0;
@@ -186,6 +198,19 @@ async function aliases(page, message, oldText, newText) {
     flush();
     return { pairs, lost };
   }, [String(message.id ?? message.role), message.role, oldText, newText]);
+}
+
+// 新別名併入舊別名：Reader 只認一跳，舊別名若已指向這次被改的段落（A→B，現在 B→C），改成 A→C，
+// 讓還沒看過 B 版本的學生註解直接跟到 C。Reader 只接受兩端都是第一次出現的段落。
+function mergeAliases(existing = [], pairs) {
+  const result = existing.map(alias => ({ ...alias }));
+  for (const pair of pairs) {
+    if (!/:1$/.test(pair.from) || !/:1$/.test(pair.to)) continue;
+    const chained = result.find(alias => alias.to === pair.from);
+    if (chained) Object.assign(chained, { to: pair.to, text: pair.text, previous: chained.previous ?? chained.text });
+    else result.push(pair);
+  }
+  return result;
 }
 
 async function main([captureDir, ...flags]) {
@@ -213,7 +238,7 @@ async function main([captureDir, ...flags]) {
       const message = next.messages.find(item => item.role === 'assistant');
       const before = message.text;
       const eolText = before.includes('\r\n') ? '\r\n' : '\n';
-      const { text, report } = rewrite(before.replace(/\r\n/g, '\n'), grids);
+      const { text, report } = rewrite(before.replace(/\r\n/g, '\n'), grids, { split: flags.includes('--split') });
       for (const item of report) {
         if (item.done) summary.done = (summary.done ?? 0) + 1;
       else if (item.widget) summary.widgets = (summary.widgets ?? 0) + 1;
@@ -223,7 +248,7 @@ async function main([captureDir, ...flags]) {
       if (text === before.replace(/\r\n/g, '\n')) continue;
       message.text = text.replace(/\n/g, eolText);
       const { pairs, lost } = await aliases(page, message, before, message.text);
-      if (pairs.length) next.annotationAliases = [...(next.annotationAliases ?? []), ...pairs];
+      if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
       summary.aliases += pairs.length;
       summary.lostAnnotations.push(...lost.map(value => `${id.slice(0, 8)} ${value}`));
       if (write) fs.writeFileSync(file, wrap(next, eol));
@@ -236,7 +261,7 @@ async function main([captureDir, ...flags]) {
   if (flags.includes('--check') && summary.applied) process.exitCode = 1;
 }
 
-module.exports = { rewrite };
+module.exports = { rewrite, readLesson, wrap, aliases, mergeAliases };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);
