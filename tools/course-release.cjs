@@ -59,6 +59,8 @@ function releaseEvidence(root) {
   function readerVersion(siteInfo) {
     if (!siteInfo.readerVersion) {
       const hash = createHash('sha256');
+      // 保留入口的呈現結構，只排除其他篇目的目錄資料。
+      hash.update(siteInfo.html.replace(/(<script id="course-catalog" type="application\/json">)[\s\S]*?(<\/script>)/, '$1$2')).update('\0');
       for (const name of readerAssets(siteInfo.html)) {
         const file = path.join(siteInfo.directory, name);
         hash.update(name).update('\0');
