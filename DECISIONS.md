@@ -4,6 +4,7 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-05 | 網站分頁圖示用「冊字」（`favicon.svg`，與頁首標誌同字同色）；其他三個候選存在 `docs/plans/favicon.md` | user：「用 A 冊字」「其他幾個也記著 之後可以參考」 | 低：刪 `favicon.svg` 與 `index.html` 的一行 `link` | 不適用：視覺素材 |
 | 2026-12-05 | 側欄標題改為完整換行：短編號做懸掛縮排，中文用 `Intl.Segmenter` 切詞後只在詞間斷行（`keep-all` + `<wbr>`），加 `text-wrap: balance`；側欄寬改 `clamp(10rem, 17vw, 16rem)`。`balance` 單用會切斷詞、`pretty` 在 Chromium 不處理兩行中文的孤字，所以兩者都不單用 | user：「有沒有修掉左側文字在特定寬度變為... 右側文字的換行問題…提出可以適應各種寬度下行為的方案並實作」 | 還原 `reader.css`、`reader.js` 的 `navLabel()`；不影響資料 | 量測腳本（1100／1280／1440 px 截斷 0、尾行 ≤2 字 0）未進稽核，見 ROADMAP |
 | 2026-12-05 | 學生介面拿掉「＋ 匯入筆記」（可把對話匯入成新教材）與「開啟範例」，連同 `importFiles`、`loadSample` 與 `sample.js`；偏離 `docs/spec.md`〈範圍〉的匯入條目，規格修改提案在 `docs/spec.proposed.md`（Q5） | user 答 Q4：「兩個都拿掉」 | 從 git 還原 `index.html` 按鈕、`reader.js` 兩個函式與 `sample.js`；學生下載的備份檔目前無法再讀回 | `audit-course-browser.js` 全站稽核 |
 | 2026-12-05 | 學生介面的開發者用語改寫：「匯入對話」→「匯入筆記」、「匯出含註解與作答的 JSON」→「下載我的筆記與作答」，「未匯出」改「未下載」，拿掉 PNG、JSON、匯入資料、設定正解、專案等字眼與原始錯誤訊息；匯入、匯出、作答判分等行為與匯出檔格式都不變；課程目錄模式下重述標題的副標改為不顯示 | agent 依 `DESIGN.md` 1.1–1.2 與 `docs/spec.md` 的受眾自選字句；user：「做下一步」 | 低：`git revert` 該 commit；稽核的三條字串斷言要一起回退 | audit-course-browser.js |
