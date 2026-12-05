@@ -121,6 +121,15 @@ function readPublished(file, id) {
   return { data, record };
 }
 
+function listedLessons(page) {
+  let conversations;
+  try {
+    conversations = JSON.parse(page.match(catalogScript)[0].replace(/^<script[^>]*>|<\/script>$/g, '')).conversations;
+  } catch {}
+  if (!Array.isArray(conversations)) throw new Error('發布頁的舊目錄無法讀取');
+  return conversations.map(entry => String(entry.conversationId).toLowerCase());
+}
+
 function publish(targets, matches = new Map(), page = output, site = publicSite, updates = new Set()) {
   const isRelease = page === releasePage;
   const pageDirectory = path.dirname(page);
@@ -146,6 +155,12 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
   const kept = new Map();
   const keptDiffering = [];
   for (const id of updates) if (!targets.has(id)) throw new Error(`要更新的篇目不在清單：${id}`);
+  // 舊目錄列過的篇目就是已發布：檔案不見時不能當成新篇目，用舊匯出檔補回去。
+  for (const id of isRelease ? listedLessons(template) : []) {
+    if (targets.has(id) && !updates.has(id) && !fs.existsSync(path.join(pageDirectory, 'course-content', `${id}.js`))) {
+      throw new Error(`舊目錄引用的教材檔不見了：${id}（要用匯出檔重生請加 --update=${id}）`);
+    }
+  }
   for (const [id, project] of targets) {
     const folder = path.join(directory, project.subject, `${project.project} [${project.projectId}]`);
     const file = path.join(folder, `${id}.json`);
