@@ -6,7 +6,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const plain = text => String(text ?? '')
-  .replace(/\\\(|\\\)|\\\[|\\\]|\$|\*\*|`|<\/?[a-z][^>]*>/gi, '')
+  // HTML 標籤要有標籤名後接空白或 >，否則「K_a<K_b … >」這類不等式會被當成標籤吃掉一大段
+  .replace(/\\\(|\\\)|\\\[|\\\]|\$|\*\*|`|<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/gi, '')
   .replace(/[\s|#>*_~\-：:，,。．.、；;（）()「」]/g, '');
 
 function lessonText(file) {
