@@ -1,17 +1,17 @@
 {
   "edition": "pages",
   "checks": {
-    "catalog": 109,
-    "lessons": 109,
-    "groupSubmitDisabledWhenUnanswered": 389,
-    "groupQuestions": 827,
-    "groupSubmissions": 791,
+    "catalog": 146,
+    "lessons": 146,
+    "groupSubmitDisabledWhenUnanswered": 554,
+    "groupQuestions": 1283,
+    "groupSubmissions": 1247,
     "leadInQuestions": 73,
     "leadInAnswers": 73,
-    "tables": 730,
-    "formulas": 17699,
+    "tables": 1442,
+    "formulas": 20240,
     "groupHints": 19,
-    "scoredPoints": 28,
+    "scoredPoints": 315,
     "legacyQuestions": 20,
     "legacySubmissions": 20,
     "recoveredGroups": 36,
@@ -24,6 +24,23 @@
     "interactiveTrianglePointer": 1,
     "chemistryKeyboardSubmission": 1
   },
-  "issues": [],
-  "version": "bf557c69487f0477a30f2b70af51c77fd75a34158ad3e778c789aa4de3168394"
+  "issues": [
+    {
+      "id": "6b12fd28-e680-83ec-9a97-0fceee708f37",
+      "type": "source-widget-lost",
+      "location": {
+        "occurrence": 1,
+        "kind": "choice-options"
+      }
+    },
+    {
+      "id": "6b12ff03-b260-83ee-8930-3517b830c7d0",
+      "type": "source-widget-lost",
+      "location": {
+        "occurrence": 1,
+        "kind": "choice-options"
+      }
+    }
+  ],
+  "version": "e1b6f0c806446b9cfc8b0efc61fa3e3c9173588e1519c9b246dfe463b37bc01f"
 }
