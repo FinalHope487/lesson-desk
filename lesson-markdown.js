@@ -1,7 +1,18 @@
 "use strict";
 
 const LessonMarkdown = (() => {
-  const options = { gfm: true };
+  // CommonMark 規定「）**是」這種結尾的 ** 不算粗體結束，中文教材常見，於是星號原樣露出。
+  // 這裡只要 ** 內側緊貼文字就當粗體；數學式在 render 前已換成佔位符，不受影響。
+  const cjkStrong = {
+    name: "cjkStrong",
+    level: "inline",
+    start: src => { const at = src.indexOf("**"); return at < 0 ? undefined : at; },
+    tokenizer(src) {
+      const match = /^\*\*(?![\s*])([^\n]*?[^\s*\\])\*\*(?!\*)/.exec(src);
+      if (match) return { type: "strong", raw: match[0], text: match[1], tokens: this.lexer.inlineTokens(match[1]) };
+    }
+  };
+  const options = new marked.Marked({ gfm: true, extensions: [cjkStrong] }).defaults;
   const allowed = new Set("A B BLOCKQUOTE BR CODE DEL DIV EM H1 H2 H3 H4 H5 H6 HR I IMG INPUT LI OL P PRE S SPAN STRONG SUB SUP TABLE TBODY TD TH THEAD TR UL".split(" "));
   const placeholder = /\uE110(\d+)\uE111/g;
   const bracketMath = /\\[a-zA-Z]|[\^_=<>+]|\d\s*[-*/]\s*\d|\([^)]*\)\s*\(/;

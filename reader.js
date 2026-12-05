@@ -1255,20 +1255,22 @@ function renderAnnotation(view, annotation) {
   const action = annotation ? "編輯段落註解" : "加入段落註解";
   view.trigger.title = action;
   view.trigger.setAttribute("aria-label", `${action}：${view.preview}`);
-  for (const [kind, label, placement] of [["guide", "引導問題", "beforebegin"], ["note", "我的註解", "afterend"]]) {
-    if (!annotation?.[kind]) continue;
-    const details = element("details", undefined, "annotation-copy");
-    if (kind === "guide") details.classList.add("is-guide");
-    if (annotation.side !== "left") details.classList.add("is-right");
-    details.open = true;
-    details.append(element("summary", label), appendMarkdown(element("div"), annotation[kind]));
-    const edit = element("button", "編輯註解", "note-edit");
-    edit.type = "button";
-    edit.addEventListener("click", () => editAnnotation(view, edit));
-    details.append(edit);
-    view.content.insertAdjacentElement(placement, details);
-    view.bubbles.push(details);
-  }
+  const text = annotationText(annotation);
+  if (!text) return;
+  const details = element("details", undefined, "annotation-copy annotation-note");
+  details.open = true;
+  details.append(element("summary", "我的註解"), appendMarkdown(element("div"), text));
+  const edit = element("button", "編輯註解", "note-edit");
+  edit.type = "button";
+  edit.addEventListener("click", () => editAnnotation(view, edit));
+  details.append(edit);
+  view.content.insertAdjacentElement("afterend", details);
+  view.bubbles.push(details);
+}
+
+// 舊存檔可能另有「引導問題」：不再分欄，併在註解前面顯示，編輯後存成一則註解
+function annotationText(annotation) {
+  return [annotation?.guide, annotation?.note].filter(Boolean).join("\n\n");
 }
 
 function leadInDisclosure(label, text, className) {
@@ -2282,10 +2284,7 @@ function editAnnotation(view, origin) {
   annotationBlock = { view, origin };
   const saved = doc.annotations.get(view.key);
   $("excerpt").textContent = view.text;
-  $("guide").value = saved?.guide ?? "";
-  $("note").value = saved?.note ?? "";
-  $("annotation-left").checked = saved?.side === "left";
-  $("annotation-right").checked = !$("annotation-left").checked;
+  $("note").value = annotationText(saved);
   $("annotation").showModal();
 }
 
@@ -2313,10 +2312,8 @@ $("annotation-form").addEventListener("submit", event => {
   if (!doc || !annotationBlock) return;
   const { view } = annotationBlock;
   const note = $("note").value.trim();
-  const guide = $("guide").value.trim();
-  const side = $("annotation-left").checked ? "left" : "right";
   const top = view.content.getBoundingClientRect().top;
-  updateAnnotation(doc, view.key, { note, guide, side });
+  updateAnnotation(doc, view.key, { note, guide: "", side: "right" });
   let persisted = true;
   if (doc.catalog) {
     persisted = saveCatalogAnnotations(doc);
@@ -2326,7 +2323,7 @@ $("annotation-form").addEventListener("submit", event => {
   annotationBlock.origin = view.trigger;
   $("annotation").close();
   window.scrollBy(0, view.content.getBoundingClientRect().top - top);
-  $("status").textContent = !persisted ? "" : note || guide ? "已儲存段落註解。" : "已移除段落註解。";
+  $("status").textContent = !persisted ? "" : note ? "已儲存段落註解。" : "已移除段落註解。";
 });
 function lessonExportData(doc) {
   const data = {
