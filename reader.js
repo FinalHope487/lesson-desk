@@ -1226,10 +1226,17 @@ function quiz(question, doc, key) {
   const submit = element("button", question.answers.length ? "檢查答案" : "記下作答", "primary");
   submit.type = "submit";
   form.append(fieldset, submit, feedback);
-  if (remembered) show(judge(question, remembered));
+  const answered = () => new FormData(form).getAll("answer").map(value => value.trim()).filter(Boolean);
+  const edited = () => {
+    updateAnswer(doc, key, answered());
+    feedback.textContent = "";
+    feedback.className = "quiz-status";
+  };
+  form.addEventListener("input", edited);
+  form.addEventListener("change", edited);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const values = new FormData(form).getAll("answer").map(value => value.trim()).filter(Boolean);
+    const values = answered();
     updateAnswer(doc, key, values);
     if (!values.length) fieldset.querySelector("input")?.focus();
     show(judge(question, values));
@@ -1308,7 +1315,8 @@ function fillMatches(value, accepted, tolerance) {
 }
 
 // 題組答案留在教材作答資料，隨「下載我的筆記與作答」一起匯出。
-function quizGroup(group, doc, anchorKey, headings, exercises) {
+// intro：單題題組緊接在已列入習題的題名之後時，沿用那個題名，不再加「第 1 題」
+function quizGroup(group, doc, anchorKey, exercises, intro) {
   const kinds = new Set(group.questions.map(question => question.type));
   const label = kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
   const form = element("form", undefined, "annotation-copy is-guide lead-in quiz-group");
@@ -1319,14 +1327,18 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
     const responseKey = `group:${anchorKey}:${index}`;
     const remembered = doc.answers.get(responseKey) ?? [];
     const item = element("section", undefined, "quiz-item");
-    const title = inline(element("h3"), question.title || `第 ${index + 1} 題`);
-    title.id = `section-${headings.length + 1}`;
-    headings.push({ id: title.id, text: title.textContent, level: 3 });
-    exercises.push({ id: title.id, text: title.textContent });
-    item.append(title);
+    const titleText = inline(element("span"), question.title || `第 ${index + 1} 題`).textContent;
+    item.dataset.title = titleText;
+    const title = intro ? undefined : inline(element("h3"), question.title || `第 ${index + 1} 題`);
+    if (title) {
+      title.id = `exercise-item-${exercises.length + 1}`;
+      exercises.push({ id: title.id, text: titleText });
+      item.append(title);
+    }
+    const name = intro?.text ?? titleText;
     let field;
     const inputs = [];
-    const label = `${title.textContent} 作答`;
+    const label = `${name} 作答`;
     const prompt = element("div", undefined, "quiz-prompt");
     const hint = question.hint ? element("details", undefined, "annotation-copy quiz-hint") : null;
     if (hint) hint.append(element("summary", "查看提示"),
@@ -1386,7 +1398,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
         item.append(field);
       } else {
         field = element("fieldset");
-        field.setAttribute("aria-labelledby", title.id);
+        field.setAttribute("aria-labelledby", title?.id ?? intro.id);
         for (const option of question.options) {
           const row = element("label", undefined, "option");
           const input = element("input");
@@ -1407,7 +1419,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
       const checkbox = element("input");
       checkbox.type = "checkbox";
       checkbox.checked = (doc.answers.get(completionKey) ?? []).includes("done");
-      checkbox.setAttribute("aria-label", `${title.textContent} 已完成`);
+      checkbox.setAttribute("aria-label", `${name} 已完成`);
       checkbox.addEventListener("change", () => updateAnswer(doc, completionKey, checkbox.checked ? ["done"] : []));
       completion.append(checkbox, element("span", "已完成"));
       item.append(completion);
@@ -1422,7 +1434,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
     slot.setAttribute("aria-live", "polite");
     item.append(slot);
     form.append(item);
-    return { question, field, inputs, slot, responseKey };
+    return { question, field, inputs, slot, responseKey, node: item };
   }).filter(Boolean);
   if (!items.length) return form;
   const submit = element("button", "提交", "primary");
@@ -1435,17 +1447,24 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
     submit.disabled = !items.some(hasResponse);
   };
   syncSubmitState();
-  form.addEventListener("input", syncSubmitState);
-  form.addEventListener("change", syncSubmitState);
   const score = element("p", undefined, "quiz-score");
   score.setAttribute("role", "status");
   const actions = element("div", undefined, "quiz-actions");
   actions.append(submit, score);
   form.append(actions);
+  // 改了答案，該題舊的判分與本組得分就不再成立
+  const edited = event => {
+    syncSubmitState();
+    if (event.target.closest(".quiz-completion")) return;
+    items.find(item => item.node.contains(event.target))?.slot.replaceChildren();
+    score.textContent = "";
+  };
+  form.addEventListener("input", edited);
+  form.addEventListener("change", edited);
   form.addEventListener("submit", event => {
     event.preventDefault();
     syncSubmitState();
-    let graded = 0, correct = 0, gradable = 0;
+    let graded = 0, correct = 0, keyed = 0;
     for (const { question, field, inputs, slot } of items) {
       let panel;
       if (question.type === "essay") {
@@ -1457,7 +1476,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
           panel.append(body);
         }
       } else if (question.type === "fill") {
-        gradable += group.scoreFillPerBlank ? inputs.length : 1;
+        if (!question.answers.some(accepted => !accepted.length)) keyed += group.scoreFillPerBlank ? inputs.length : 1;
         const filled = inputs.filter(input => input.value.trim()).length;
         if (!filled) panel = feedbackPanel("", "尚未作答。");
         else if (question.answers.some(accepted => !accepted.length)) panel = feedbackPanel("", "已送出。這題沒有提供正解，無法判分。");
@@ -1471,7 +1490,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
               question.guidance || "答案還不完全正確，可以修改後重新提交。");
         }
       } else {
-        gradable++;
+        if (question.answers.length) keyed++;
         const values = [...field.querySelectorAll("input:checked")].map(input => input.value);
         if (!values.length) panel = feedbackPanel("", "尚未作答。");
         else if (!question.answers.length) panel = feedbackPanel("", "已送出。這題沒有提供正解，無法判分。");
@@ -1485,8 +1504,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
       }
       slot.replaceChildren(...(panel ? [panel] : []));
     }
-    score.textContent = graded ? `本組得分：${correct} / ${group.scoreFillPerBlank ? gradable : graded}`
-      : gradable ? group.scoreFillPerBlank ? "尚未作答。" : "目前沒有可計分的作答。" : "";
+    score.textContent = graded ? `本組得分：${correct} / ${keyed}` : keyed ? "尚未作答。" : "";
   });
   return form;
 }
@@ -1694,7 +1712,10 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         parent.append(row);
       }
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
-      parent.append(quizGroup(group, doc, key, headings, exercises));
+      const lastExercise = exercises.at(-1);
+      const intro = group.questions.length === 1 && !group.questions[0].title && lastExercise &&
+        parent.lastElementChild?.querySelector(`[id="${lastExercise.id}"]`) ? lastExercise : undefined;
+      parent.append(quizGroup(group, doc, key, exercises, intro));
       const end = quizGroupEndIndex(blocks, index, group);
       for (let next = index + 1; next < end; next++) {
         const skipped = fingerprint(blocks[next].text);
@@ -1732,7 +1753,8 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     }
     if (isNumberedExercise || question) {
       if (!node.id) node.id = "exercise-text-" + (exercises.length + 1);
-      exercises.push({ id: node.id, text: isAssistantHeading && !display?.continuation ? node.textContent : title.split("\n")[0].slice(0, 88) });
+      exercises.push({ id: node.id, text: isAssistantHeading && !display?.continuation ? node.textContent
+        : inline(element("span"), block.text.split("\n")[0]).textContent.slice(0, 88) });
     }
     const annotation = block.kind === "rule" || node.hidden ? undefined : annotationForBlock(doc, key, message.role, block);
     if (display?.continuation && !annotation && !doc.leadIns.has(key)) {
@@ -1803,7 +1825,7 @@ function renderLibrary() {
   const renderRow = (parent, item) => {
     const row = element("li");
     const open = navLabel(element("button", undefined, "open"), item.title);
-    open.title = item.dirty ? `${item.title}（有未下載的筆記或作答）` : item.title;
+    open.title = item.dirty ? `${item.title}，尚未保存` : item.title;
     if (item.dirty) {
       open.lastChild.append(element("span", " •", "draft-marker"));
       open.setAttribute("aria-label", open.title);
@@ -1813,10 +1835,7 @@ function renderLibrary() {
       if ($("navigation-dialog").open) $("navigation-dialog").close("reading");
       openLesson(item);
     });
-    const close = element("button", "×", "close");
-    close.setAttribute("aria-label", `關閉 ${item.title}`);
-    close.addEventListener("click", () => closeLesson(item));
-    row.append(open, close);
+    row.append(open);
     parent.append(row);
   };
   for (const [subject, projects] of subjects) {
@@ -1864,6 +1883,8 @@ function render() {
     .flatMap(({ blocks }) => blocks.filter(block => block.kind === "code" && block.language === "lesson-quiz" &&
       /^\d+$/.test(block.text)).map(block => Number(block.text))));
   for (const { message, blocks } of messages) {
+    // 原始提問是製作者給 AI 的指令；只有學生在裡面留過註解時才顯示，註解才找得回來
+    if (message.role === "user" && ![...doc.annotations.keys(), ...doc.leadIns.keys()].some(key => key.startsWith(`${message.id}:`))) continue;
     if (message.role === "user") {
       const details = element("details", undefined, "user-turn");
       details.append(element("summary", "原始提問"));
@@ -1952,6 +1973,28 @@ function select(id) {
   render();
   $("lesson").focus({ preventScroll: true });
   window.scrollTo(0, library.get(id)?.scroll ?? 0);
+  rememberPosition();
+}
+
+const lastReadKey = "lesson-desk-last-read";
+function rememberPosition() {
+  if (!library.get(activeId)?.catalog) return;
+  try {
+    window.localStorage.setItem(lastReadKey, JSON.stringify({ id: activeId, scroll: Math.round(window.scrollY) }));
+  } catch {}
+}
+
+async function resumeLastLesson() {
+  let last;
+  try {
+    last = JSON.parse(window.localStorage.getItem(lastReadKey));
+  } catch {
+    return;
+  }
+  const item = library.get(last?.id);
+  if (!item || activeId) return;
+  await openLesson(item);
+  if (activeId === item.id && Number.isFinite(last.scroll)) window.scrollTo(0, last.scroll);
 }
 
 async function openLesson(item) {
@@ -2020,7 +2063,32 @@ function draftCount() {
 
 function updateDraftCount() {
   const pending = draftCount();
-  $("draft-count").textContent = pending ? `未下載 ${pending} 篇` : "";
+  $("draft-count").textContent = pending ? `${pending} 篇未保存` : "";
+  const doc = library.get(activeId);
+  const text = doc?.dirty ? "這篇的註解與作答沒有保存在這台裝置，請下載備份。"
+    : doc?.storageProblem ? "讀不到這篇先前保存在這台裝置的註解與作答，目前從空白開始。" : "";
+  const warning = $("save-warning");
+  if ($("save-warning-text").textContent !== text) $("save-warning-text").textContent = text;
+  warning.hidden = !text || warningDismissed;
+}
+// 按「×」到重新開啟網頁前不再提醒；按「不再顯示」記在這台裝置。頁首的未保存篇數一直都在。
+const hideWarningKey = "lesson-desk-hide-save-warning";
+let warningDismissed = (() => {
+  try {
+    return window.localStorage.getItem(hideWarningKey) === "1";
+  } catch {
+    return false;
+  }
+})();
+function dismissWarning(forever) {
+  warningDismissed = true;
+  if (forever) {
+    try {
+      window.localStorage.setItem(hideWarningKey, "1");
+    } catch {}
+  }
+  $("save-warning").hidden = true;
+  $("lesson").focus({ preventScroll: true });
 }
 
 function updateDirty(doc) {
@@ -2048,10 +2116,12 @@ function updateAnswer(doc, key, values) {
     response.every((value, index) => value === previous[index]);
   const changed = hasResponse ? !unchanged : doc.answers.delete(key);
   if (hasResponse && changed) doc.answers.set(key, response);
-  if (changed) {
-    updateDirty(doc);
-    updateDraftCount();
-  }
+  if (!changed) return;
+  const wasDirty = doc.dirty;
+  if (doc.catalog) saveCatalogAnnotations(doc);
+  else updateDirty(doc);
+  if (doc.dirty !== wasDirty) renderLibrary();
+  else updateDraftCount();
 }
 
 function updateAnnotation(doc, key, entry) {
@@ -2062,7 +2132,7 @@ function updateAnnotation(doc, key, entry) {
 }
 
 function closeLesson(doc) {
-  if (doc.dirty && !window.confirm("這篇有尚未下載的註解或作答。確定關閉？")) return;
+  if (doc.dirty && !window.confirm("這篇有尚未保存的註解或作答。確定關閉？")) return;
   if (requestedLesson?.id === doc.id) requestedLesson = undefined;
   library.delete(doc.id);
   if (doc.id === activeId) {
@@ -2076,7 +2146,10 @@ function normalizeCatalogLesson(record, storage) {
   const doc = normalize(record, "未命名教材");
   doc.catalog = true;
   const draft = readCatalogAnnotations(doc.id, storage);
-  if (draft) {
+  if (draft?.failed) doc.storageProblem = true;
+  else if (draft) {
+    doc.answers = normalizeResponses(draft.responses);
+    doc.savedAnswers = new Map(doc.answers);
     doc.annotations = new Map(draft.annotations);
     doc.savedAnnotations = new Map(draft.annotations);
     doc.annotationAliasConflicts = normalizeAnnotationAliasConflicts(draft.annotationAliasConflicts);
@@ -2126,22 +2199,29 @@ function catalogAnnotationKey(id) {
   return `lesson-desk-catalog-annotations:${id}`;
 }
 
+// 讀不懂的舊資料先另存一份，下次自動保存才不會把它蓋掉
 function readCatalogAnnotations(id, storage) {
+  const store = storage ?? window.localStorage;
+  let raw;
   try {
-    const raw = (storage ?? window.localStorage).getItem(catalogAnnotationKey(id));
+    raw = store.getItem(catalogAnnotationKey(id));
     if (!raw) return;
     const entries = JSON.parse(raw);
     if (Array.isArray(entries)) return { annotations: entries, annotationAliasConflicts: [] };
-    if (entries && typeof entries === "object" && Array.isArray(entries.annotations)) {
-      const annotationAliasConflicts = entries.annotationAliasConflicts ?? [];
-      if (!Array.isArray(annotationAliasConflicts)) {
-        console.warn("忽略格式不正確的本機註記錨點衝突記錄");
-        return { annotations: entries.annotations, annotationAliasConflicts: [] };
-      }
-      return { annotations: entries.annotations, annotationAliasConflicts };
+    if (!entries || typeof entries !== "object" || !Array.isArray(entries.annotations)) throw new TypeError("格式不符");
+    const annotationAliasConflicts = entries.annotationAliasConflicts ?? [];
+    if (!Array.isArray(annotationAliasConflicts)) {
+      console.warn("忽略格式不正確的本機註記錨點衝突記錄");
+      return { annotations: entries.annotations, annotationAliasConflicts: [], responses: entries.responses };
     }
+    return { annotations: entries.annotations, annotationAliasConflicts, responses: entries.responses };
   } catch (error) {
     console.warn("無法讀取本機課程註解", error.name);
+    try {
+      const backup = `lesson-desk-catalog-annotations-unreadable:${id}`;
+      if (raw && !store.getItem(backup)) store.setItem(backup, raw);
+    } catch {}
+    return { failed: true };
   }
 }
 
@@ -2149,14 +2229,17 @@ function saveCatalogAnnotations(doc, storage) {
   try {
     (storage ?? window.localStorage).setItem(catalogAnnotationKey(doc.id), JSON.stringify({
       annotations: [...doc.annotations],
-      annotationAliasConflicts: [...doc.annotationAliasConflicts]
+      annotationAliasConflicts: [...doc.annotationAliasConflicts],
+      responses: Object.fromEntries(doc.answers)
     }));
     doc.savedAnnotations = new Map(doc.annotations);
     doc.savedAnnotationAliasConflicts = new Set(doc.annotationAliasConflicts);
+    doc.savedAnswers = new Map(doc.answers);
     updateDirty(doc);
     return true;
   } catch (error) {
     console.warn("無法保存本機課程註解", error.name);
+    updateDirty(doc);
     return false;
   }
 }
@@ -2211,8 +2294,7 @@ $("annotation-form").addEventListener("submit", event => {
   annotationBlock.origin = view.trigger;
   $("annotation").close();
   window.scrollBy(0, view.content.getBoundingClientRect().top - top);
-  $("status").textContent = !persisted ? "這個瀏覽器無法自動保存註解，請按「下載我的筆記與作答」備份。"
-    : note || guide ? "已儲存段落註解。" : "已移除段落註解。";
+  $("status").textContent = !persisted ? "" : note || guide ? "已儲存段落註解。" : "已移除段落註解。";
 });
 function lessonExportData(doc) {
   const data = {
@@ -2244,6 +2326,9 @@ $("save").addEventListener("click", () => {
   renderLibrary();
   $("status").textContent = "已開始下載筆記檔。";
 });
+$("save-warning-download").addEventListener("click", () => $("save").click());
+$("save-warning-dismiss").addEventListener("click", () => dismissWarning(false));
+$("save-warning-never").addEventListener("click", () => dismissWarning(true));
 window.addEventListener("beforeunload", event => {
   if (![...library.values()].some(doc => doc.dirty)) return;
   event.preventDefault();
@@ -2255,3 +2340,9 @@ setupNavigation();
 render();
 const catalog = $("course-catalog");
 if (catalog) loadCourseCatalog(catalog);
+history.scrollRestoration = "manual";
+window.addEventListener("pagehide", rememberPosition);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") rememberPosition();
+});
+resumeLastLesson();

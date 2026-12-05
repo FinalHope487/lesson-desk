@@ -80,7 +80,6 @@ button:disabled { cursor: default; opacity: .65 }
 .library li:has([aria-current="true"]) { background: var(--wash) }
 .library li button { border: 0; background: transparent }
 .library .open { display: flex; align-items: baseline; gap: .3em; text-align: left; flex: 1; min-width: 0; padding: .4rem .45rem; line-height: 1.4 }
-.library .close { flex: none; padding: .4rem .4rem; font-size: 1.1rem; line-height: 1.4 }
 .nav-num { flex: none; font-variant-numeric: tabular-nums }
 .library .nav-num { min-inline-size: 1.5em; text-align: end }
 .nav-num.is-cjk { margin-inline-end: -.3em }
@@ -106,6 +105,11 @@ main { min-width: 0; border: 1px solid var(--line); border-radius: 14px; backgro
 .reading-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .72rem clamp(1rem, 3.6vw, 2.6rem); border-bottom: 1px solid var(--line) }
 .reading-tools button { font-size: .87rem }
 .annotation-hint { margin: 0; color: var(--muted); font-size: .87rem }
+.save-warning { position: sticky; inset-block-end: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; padding: .6rem clamp(1rem, 3.6vw, 2.6rem); background: var(--paper); border-block-start: 1px solid var(--line); color: var(--bad) }
+.save-warning[hidden] { display: none }
+.save-warning p { margin: 0 }
+.save-warning-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem }
+#save-warning-dismiss { min-inline-size: 42px; font-size: 1.1rem }
 main:has(#body[hidden]) { border: 0; background: transparent; overflow: visible }
 main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 14px }
 #body { padding: .45rem clamp(1rem, 3.6vw, 2.6rem) 2.4rem; overflow-wrap: anywhere }

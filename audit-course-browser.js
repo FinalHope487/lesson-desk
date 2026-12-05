@@ -427,7 +427,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     const titles = group.questions.map((q, i) => q.title?.trim() || `第 ${i + 1} 題`);
     // Different groups can share all their titles. Match in document order as well.
     const candidate = groupForms[position];
-    const form = candidate && [...candidate.querySelectorAll(".quiz-item > h3")].map(node => node.textContent).join("\0") ===
+    const form = candidate && [...candidate.querySelectorAll(".quiz-item")].map(node => node.dataset.title).join("\0") ===
       titles.map(title => inline(document.createElement("span"), title).textContent).join("\0") ? candidate : undefined;
     if (form) {
       claimed.add(form);
@@ -999,7 +999,7 @@ async function markdownFixtures() {
   expectations["quiz-group-submit-enables-for-radio-answer"] = responseButton?.disabled === false;
   expectations["quiz-group-records-response"] = [...(responseDoc?.answers.values() ?? [])].some(values => values.includes("a"));
   expectations["quiz-group-response-marks-unsaved-work"] = responseDoc?.dirty === true;
-  expectations["quiz-group-response-updates-draft-count"] = document.getElementById("draft-count").textContent.includes("未下載");
+  expectations["quiz-group-response-updates-draft-count"] = document.getElementById("draft-count").textContent.includes("未保存");
   const exportedResponse = typeof lessonExportData === "function" && responseDoc ? lessonExportData(responseDoc) : null;
   expectations["quiz-group-export-includes-response"] = Object.values(exportedResponse?.responses ?? {})
     .some(values => values.includes("a"));
