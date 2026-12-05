@@ -1,22 +1,48 @@
 {
   "edition": "online",
   "checks": {
-    "catalog": 103,
-    "lessons": 103,
-    "groupQuestions": 570,
-    "groupSubmissions": 570,
+    "catalog": 146,
+    "lessons": 146,
+    "groupSubmitDisabledWhenUnanswered": 554,
+    "groupQuestions": 1283,
+    "groupSubmissions": 1247,
     "leadInQuestions": 73,
     "leadInAnswers": 73,
-    "tables": 704,
-    "formulas": 15679,
+    "tables": 1442,
+    "formulas": 20240,
+    "groupHints": 19,
+    "scoredPoints": 315,
     "legacyQuestions": 20,
     "legacySubmissions": 20,
     "recoveredGroups": 36,
     "recoveredQuestions": 75,
     "recoveredControls": 262,
     "recoveredSubmissions": 75,
+    "revealAnswers": 36,
     "chemistryChapterRecovered": 5,
+    "interactiveTriangleKeyboard": 1,
+    "interactiveTrianglePointer": 1,
     "chemistryKeyboardSubmission": 1
   },
-  "issues": []
+  "issues": [
+    {
+      "id": "6b12fd28-e680-83ec-9a97-0fceee708f37",
+      "type": "source-widget-lost",
+      "location": {
+        "occurrence": 1,
+        "kind": "choice-options"
+      }
+    },
+    {
+      "id": "6b12ff03-b260-83ee-8930-3517b830c7d0",
+      "type": "source-widget-lost",
+      "location": {
+        "occurrence": 1,
+        "kind": "choice-options"
+      }
+    }
+  ],
+  "version": "e1b6f0c806446b9cfc8b0efc61fa3e3c9173588e1519c9b246dfe463b37bc01f",
+  "verifiedOnlineLessons": 146,
+  "verifiedOnlineAssets": 208
 }
