@@ -42,6 +42,7 @@
 | 檔案 | 讀者 | 何時讀 |
 |---|---|---|
 | `AGENTS.md`、`STATE.md` | 人、agent | 每次開工先讀（有 `CLAUDE.md` 匯入的平台自動載入） |
+| `DESIGN.md` | 人、agent | 涉及 UI、UX、樣式、版面或視覺元件時先讀，優先複用現有 Design Tokens 與 UI Components。和 `AGENTS.md` 一樣只由 user 要求時改；各功能的 UI 方案放 `docs/plans/` |
 | `DECISIONS.md` | 人、agent | 對某個決定有疑問時 |
 | `ROADMAP.md`、`ROADMAP/` | 人、agent | 選工作時 |
 | `QUESTIONS.md` | 人、agent | 有待決問題時 |
