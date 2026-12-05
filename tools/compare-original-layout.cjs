@@ -4,6 +4,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+// ChatGPT 的人名標記：私用區字元包住 ["people","人名",...]
+const entityMark = /entity(\[[^]*\])/g;
 
 const plain = text => String(text ?? '')
   // HTML 標籤要有標籤名後接空白或 >，否則「K_a<K_b … >」這類不等式會被當成標籤吃掉一大段
@@ -70,13 +72,28 @@ function features(html) {
 const skipText = new RegExp([
   /你(提供|指定|列出)|課綱|課程綱要|資料依據|(官方|參考|原始)(資料|來源)/.source,
   /已作答|已完成|作答(欄位|進度)|評分|計分|給分|得分|每題 ?\d+ ?分|須完全正確|滿分|小題|題(客觀|選擇)題|章末測驗|需訂正/.source,
-  /^(第\s*\S{1,3}\s*[章單元]|Ch(apter)?\s*\d|高[一二三]|高中)/.source,
+  /^(第\s*\S{1,3}\s*[章單元]|Ch(apter)?\s*\d|高[一二三]|高中|選修[^｜]*｜)/.source,
+  /^(單選|多選)\s*\d+\s*題|完成題目後再展開/.source,
 ].join('|'));
-function lostTexts(texts, recordText) {
-  const norm = value => plain(value).replace(/\\[a-z]*|[{}^_\\]/gi, '');
+// 人工確認過、不必補的段落（id 前 8 碼 → 段落開頭）。理由寫在每列註解。
+const reviewed = {
+  '6af8b7e4': ['下圖為示意', '動能 0 J', '動能 40 J', '動能 100 J'], // 已改寫成數值表
+  '6af8c796': ['波峰與波峰重疊'], // 互動元件的即時讀數
+  '6af95743': ['概念示意', '圖形校正', '數值座標圖', '觀念檢查 3'], // 網站只留正確的那張圖，校正說明不需要；題組標題由 Reader 重畫
+  '6b12efad': ['電場線由正電荷出發'], // 正文已改寫成更完整的說法（含孤立負電荷）
+  '6afd6e80': ['示意色帶'], // 色帶已改成指示劑表，說明刪除
+  '6b12edf6': ['絕對溫度：', '甲的溫度較高', '但乙的粒子數量'], // 內能比較例子已在正文改寫（600 K 與 300 K）
+};
+function lostTexts(texts, recordText, id = '') {
+  // 比對時忽略標點、空白、Markdown 跳脫與 LaTeX 指令；人名標記只留人名
+  // 順序要緊：跳脫與指令要在刪空白之前拿掉，否則「\mathrm m」「2\. AgCl」會把後面的字母當成指令一起刪
+  const norm = value => plain(value.replace(/\\(?=[^A-Za-z])/g, '').replace(/\\[A-Za-z]+/g, ' ')
+    .replace(entityMark, (raw, json) => { try { return String(JSON.parse(json)[1]); } catch { return raw; } }))
+    .replace(/[{}^_\\]|[\s\p{P}\p{S}\p{Cf}]/gu, '');
   const local = norm(recordText);
+  const skip = reviewed[id.slice(0, 8)] ?? [];
   return texts
-    .filter(value => /[一-鿿]/.test(value) && !skipText.test(value))
+    .filter(value => /[一-鿿]/.test(value) && !skipText.test(value) && !skip.some(head => value.startsWith(head)))
     .map(value => ({ value, key: norm(value.replace(/^(\d+\.|第 ?\d+ ?題[｜|]?)\s*/, '')) }))
     .filter(({ key }) => key.length >= 8 && !local.includes(key.slice(0, 14)))
     .map(({ value }) => value);
@@ -127,7 +144,7 @@ async function main([captureDir, output]) {
         tables: { original: original.tables.length, missing: missingTables.map(table => table.head.slice(0, 30)) },
         figures: { original: original.figures, local: localFigures },
         grids: { original: grids.length, local: cardSyntax, detail: grids },
-        lostText: lostTexts(original.texts, recordStrings(record)),
+        lostText: lostTexts(original.texts, recordStrings(record), id),
       });
     }
   } finally {
