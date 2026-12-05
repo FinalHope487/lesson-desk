@@ -16,6 +16,6 @@ test('必修自然科併入高中自然，選修與數學維持原分類', async
   })));
   const projects = Object.fromEntries(groups.map(group => [group.label, group.projects]));
   assert.deepEqual(groups.map(group => group.label), ['高中數學', '高中自然', '高中物理', '高中化學']);
-  assert.deepEqual([...projects['高中自然']].sort(), ['必修化學', '必修地球科學', '必修生物'].sort());
+  assert.deepEqual([...projects['高中自然']].sort(), ['必修化學', '必修地球科學', '必修物理', '必修生物'].sort());
   assert.ok([...projects['高中物理'], ...projects['高中化學']].every(name => name.startsWith('選修')));
 });
