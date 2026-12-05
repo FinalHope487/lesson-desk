@@ -22,7 +22,7 @@
 
 - 指定教材的載入與渲染檢查：`node audit-course-browser.js --lesson=6af8b3dc-5ad4-83ee-9a6c-e98105cb5cd8`。
 - 全部教材的本機發布版檢查：`node audit-course-browser.js`。
-- 側欄寬度、文字溢出、焦點與捲動等互動驗收，依 DESIGN.md 的手動瀏覽器檢查項目執行。
+- 側欄寬度、文字溢出、焦點與捲動等互動驗收，依 `docs/plans/reader-sidebar.md` 的手動瀏覽器檢查項目執行。
 
 ## 子規格
 
