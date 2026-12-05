@@ -17,6 +17,10 @@ const LessonMarkdown = (() => {
   const placeholder = /\uE110(\d+)\uE111/g;
   const bracketMath = /\\[a-zA-Z]|[\^_=<>+]|\d\s*[-*/]\s*\d|\([^)]*\)\s*\(/;
   const customCode = new Set(["lesson-image", "lesson-quiz", "svg", "lesson-cards", "lesson-card", "lesson-cards-end"]);
+  // ChatGPT 的人名等實體標記：私用區字元包住 JSON，第二項是要顯示的名稱；解析不了就拿掉標記
+  const entityMark = new RegExp(String.fromCharCode(0xE200) + "entity" + String.fromCharCode(0xE202) +
+    "(\\[[^" + String.fromCharCode(0xE201) + "]*\\])" + String.fromCharCode(0xE201), "g");
+  const entityName = (raw, json) => { try { return String(JSON.parse(json)[1] ?? ""); } catch { return ""; } };
   const special = block => block.kind === "math" || block.kind === "chart" ||
     block.kind === "code" && customCode.has(block.language);
 
@@ -34,6 +38,7 @@ const LessonMarkdown = (() => {
     };
     const input = source
       .replace(/\uE200cite\uE202[^\uE201]*\uE201/g, "")
+      .replace(entityMark, entityName)
       .replace(/（無法取得目前的值。）/g, "")
       .replace(/\s*\\?\(目前的選取項目無法使用。\)/g, "")
       .replace(/[\uE110\uE111]/g, "\uFFFD")
@@ -214,5 +219,5 @@ const LessonMarkdown = (() => {
     }
   }
 
-  return { plan, render, chapterQuizGaps, gapNotice, renderWithKatex };
+  return { plan, render, chapterQuizGaps, gapNotice, renderWithKatex, entityMark, entityName };
 })();

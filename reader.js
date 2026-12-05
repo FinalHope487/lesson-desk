@@ -540,6 +540,7 @@ function appendMarkdownMath(parent, raw, display) {
 function legacyInline(parent, raw) {
   // 匯出時殘留的引用標記與輸入元件說明，都不是教材內容。
   const text = raw.replace(/\uE200cite\uE202[^\uE201]*\uE201/g, "")
+    .replace(LessonMarkdown.entityMark, LessonMarkdown.entityName)
     .replace(/（無法取得目前的值。）/g, "").replace(/\s*\\?\(目前的選取項目無法使用。\)/g, "");
   const pattern = /\\\(([^\\()\n]{1,40})\)|\\\(([\s\S]+?)\\\)|\\\[([^\n]+?)\\\]|(?<![\\$])\$([^$\n]+)\$(?!\$)|\*\*([^*]+)\*\*|`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\\([.\\*#|$])/g;
   let end = 0;

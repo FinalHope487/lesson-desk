@@ -256,6 +256,23 @@ test('全形標點旁的粗體能顯示，分隔線緊接大標題時只畫一�
   assert.equal(result.visibleRules, 0);
 });
 
+test('原頁的人名標記只顯示人名，不露出標記原文', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const text = await page.evaluate(() => {
+    const mark = name => 'entity' + JSON.stringify(['people', name, '說明']) + '';
+    const doc = normalizeCatalogLesson({ id: 'test-reader-entity', title: '人名',
+      markdown: `1. **1662 年｜${mark('羅伯特·波以耳')}（Robert Boyle）**\n\n   研究氣體。\n\n${mark('德布羅意')}提出物質波。` });
+    library.set(doc.id, doc);
+    select(doc.id);
+    return document.querySelector('#body').textContent;
+  });
+  assert.match(text, /1662 年｜羅伯特·波以耳（Robert Boyle）/);
+  assert.match(text, /德布羅意提出物質波/);
+  assert.doesNotMatch(text, /entity|people|[-]/);
+});
+
 test('原頁的多欄卡片排成並排卡片，卡片裡的段落仍可註解，窄螢幕改成一欄', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
