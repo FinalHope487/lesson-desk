@@ -157,6 +157,40 @@ test('--pages 保留的教材缺圖或與清單分類不符時停手，不寫任
   failsUntouched(/分類不一致/);
 });
 
+test('--pages 舊目錄引用的教材檔不見時停手，指名 --update 才用匯出檔重生', t=>{
+  const c=candidate(t);
+  const listed=`<script id="course-catalog" type="application/json">{"conversations":[{"conversationId":"${id}"}]}</script>`;
+  fs.writeFileSync(c.page,listed);
+  fs.rmSync(c.published);
+  const untouched=()=>{
+    const result=run(c.dir,'--pages');
+    assert.notEqual(result.status,0,result.stdout);
+    assert.match(result.stderr,/舊目錄引用的教材檔不見了/);
+    assert.equal(fs.readFileSync(c.page,'utf8'),listed);
+    assert.equal(fs.existsSync(c.published),false);
+    assert.equal(fs.existsSync(path.join(c.dir,'course-content',`${c.added}.js`)),false);
+  };
+  untouched();
+  fs.rmSync(c.exported(id));
+  untouched();
+  write(c.exported(id),JSON.stringify({conversationId:id,title:'匯出版',messages:[{id:'m1',role:'assistant',text:'舊內容'}]}));
+  const result=run(c.dir,'--pages',`--update=${id}`);
+  assert.equal(result.status,0,result.stderr);
+  assert.match(fs.readFileSync(c.published,'utf8'),/舊內容/);
+});
+
+test('--pages 舊目錄讀不出篇目清單時停手，不當成沒有已發布教材', t=>{
+  const c=candidate(t);
+  for (const body of ['{}','壞掉的目錄']) {
+    const broken=`<script id="course-catalog" type="application/json">${body}</script>`;
+    fs.writeFileSync(c.page,broken);
+    const result=run(c.dir,'--pages');
+    assert.notEqual(result.status,0,body);
+    assert.match(result.stderr,/舊目錄無法讀取/);
+    assert.equal(fs.readFileSync(c.page,'utf8'),broken);
+  }
+});
+
 test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告',()=>{
   const dir=site();
   const r=run(dir,'--private');
