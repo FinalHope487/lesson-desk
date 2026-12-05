@@ -1250,7 +1250,8 @@ function quiz(question, doc, key) {
 function renderAnnotation(view, annotation) {
   for (const bubble of view.bubbles) bubble.remove();
   view.bubbles = [];
-  view.trigger.textContent = annotation ? "✎" : "＋";
+  // 觸控裝置顯示文字標籤（reader.css 的 pointer: coarse），電腦只顯示圖示
+  view.trigger.replaceChildren(annotation ? "✎" : "＋", element("span", "註解", "annotation-trigger-label"));
   const action = annotation ? "編輯段落註解" : "加入段落註解";
   view.trigger.title = action;
   view.trigger.setAttribute("aria-label", `${action}：${view.preview}`);

@@ -267,9 +267,15 @@ body:has(.navigation-dialog[open]) { overflow-y: hidden }
 @media (max-height: 32rem) {
   .cover { min-height: 0; padding-block: clamp(.8rem, 4dvh, 1.5rem) }
 }
+.annotation-trigger-label { display: none }
 @media (pointer: coarse) {
-  .block-content { grid-template-columns: minmax(0, 1fr) 44px }
-  .annotation-trigger { inline-size: 44px; min-height: 44px }
+  /* 觸控不替每段保留按鈕欄：點段落後，按鈕帶文字出現在段落下方 */
+  .block-content { position: relative; grid-template-columns: minmax(0, 1fr); margin-inline-end: 0 }
+  .annotation-trigger { position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 1px; block-size: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }
+  .block-content.annotation-revealed > .annotation-trigger, .annotation-trigger:focus-visible {
+    position: static; justify-self: end; display: inline-flex; align-items: center; gap: .3rem; inline-size: auto; block-size: auto; min-height: 44px;
+    margin-block: .2rem .4rem; padding: 0 .95rem; overflow: visible; clip-path: none; border-radius: 22px; font-size: 1rem }
+  .annotation-trigger-label { display: inline; font-size: .95rem; font-weight: 650 }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important }

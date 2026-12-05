@@ -195,3 +195,22 @@ test('教材文字改寫後，原本的段落註解跟到新段落', async t => 
   });
   assert.match(shown, /舊註解/);
 });
+
+test('觸控裝置不替段落保留按鈕欄，點段落才出現帶字的註解按鈕', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto(url);
+  await openFixture(page);
+  const block = page.locator('#body .block-content').first();
+  const trigger = block.locator('.annotation-trigger');
+  assert.equal(await block.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), 1);
+  assert.ok((await trigger.boundingBox()).height <= 2);
+  await block.locator(':scope > :first-child').click();
+  const box = await trigger.boundingBox();
+  assert.ok(box.height >= 44);
+  assert.match(await trigger.innerText(), /註解/);
+  await trigger.click();
+  assert.equal(await page.locator('#annotation').evaluate(node => node.open), true);
+});
