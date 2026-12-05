@@ -9,7 +9,7 @@
     "leadInQuestions": 73,
     "leadInAnswers": 73,
     "tables": 1442,
-    "formulas": 20238,
+    "formulas": 20209,
     "groupHints": 19,
     "scoredPoints": 315,
     "legacyQuestions": 20,
@@ -42,5 +42,5 @@
       }
     }
   ],
-  "version": "e88f4d00aa08e615d7e6b1cc3b562bb42da7f861a3e5d1c5d2ec63256a06feb4"
+  "version": "71675505a14b0ef0b704156b5810c62aaddd666d3e07b9cf9702eea04e0038ad"
 }

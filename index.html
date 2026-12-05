@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta id="theme-color" name="theme-color" content="#f5f6f8">
   <title>講義桌</title>
-  <link rel="stylesheet" href="reader.css?v=e432ea7bae72">
+  <link rel="stylesheet" href="reader.css?v=e0989931bbda">
 
   <script defer src="katex.min.js?v=0.16.11"></script>
   <script defer src="marked.umd.js?v=17.0.5"></script>
   <script defer src="lesson-markdown.js?v=cb3f1bf3740f"></script>
   <script defer src="lesson-visualization.js?v=165cc048c069"></script>
   <script defer src="lesson-legacy-widgets.js?v=7e64bdbc7efe"></script>
-  <script defer src="reader.js?v=f861a86c6b37"></script>
+  <script defer src="reader.js?v=fb78669a24ec"></script>
 </head>
 <body>
   <a class="skip" href="#lesson">跳至教材</a>
@@ -49,6 +49,14 @@
         <button id="save" type="button">下載我的筆記與作答</button>
       </div>
       <article id="body" aria-labelledby="title"></article>
+      <div id="save-warning" class="save-warning" role="alert" hidden>
+        <p id="save-warning-text"></p>
+        <button id="save-warning-dismiss" type="button" aria-label="關閉提醒">×</button>
+        <div class="save-warning-actions">
+          <button id="save-warning-download" type="button">下載我的筆記與作答</button>
+          <button id="save-warning-never" type="button">不再顯示</button>
+        </div>
+      </div>
     </main>
     <div id="outline-slot" class="side-slot">
       <nav class="contents" aria-label="目錄與習題">

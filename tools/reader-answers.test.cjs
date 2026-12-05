@@ -1,0 +1,142 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+
+const url = pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href;
+const record = {
+  id: 'test-reader-answers',
+  title: '作答測試',
+  markdown: '## 練習\n\n[slot]',
+  questions: [{ type: 'single-choice', prompt: '舊式單題', options: ['A. 甲', 'B. 乙'], answers: ['A'] }],
+  quizGroups: [{ start: '[slot]', count: 1, questions: [
+    { type: 'choice', prompt: '第一題', multiple: false, answers: ['a'],
+      options: [{ value: 'a', label: '對' }, { value: 'b', label: '錯' }] },
+    { type: 'choice', prompt: '第二題', multiple: false, answers: ['a'],
+      options: [{ value: 'a', label: '對' }, { value: 'b', label: '錯' }] },
+  ] }],
+};
+
+async function openFixture(page) {
+  await page.evaluate(fixture => {
+    const doc = normalizeCatalogLesson(fixture);
+    library.set(doc.id, doc);
+    select(doc.id);
+  }, record);
+}
+
+async function fresh(browser) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(url);
+  return { context, page };
+}
+
+test('作答自動保存，重新整理後還在，不先顯示對錯', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await openFixture(page);
+  await page.locator('form.quiz input[value="B"]').check();
+  await page.locator('.quiz-group input[name="answer-0"][value="a"]').check();
+  await page.reload();
+  await openFixture(page);
+  assert.equal(await page.locator('form.quiz input[value="B"]').isChecked(), true, '舊式單題沒按檢查也要保存');
+  assert.equal(await page.locator('.quiz-group input[name="answer-0"][value="a"]').isChecked(), true);
+  assert.equal(await page.locator('form.quiz .quiz-status').textContent(), '', '恢復作答時不直接揭曉對錯');
+  assert.equal(await page.locator('#draft-count').textContent(), '', '已保存就不算未保存');
+});
+
+test('改答案後舊的判分消失；得分分母是可判分題數', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await openFixture(page);
+  const group = page.locator('.quiz-group');
+  await group.locator('input[name="answer-0"][value="a"]').check();
+  await group.locator('button[type="submit"]').click();
+  assert.equal(await group.locator('.quiz-score').textContent(), '本組得分：1 / 2');
+  await group.locator('input[name="answer-0"][value="b"]').check();
+  assert.equal(await group.locator('.quiz-item').first().locator('.quiz-slot').textContent(), '');
+  assert.equal(await group.locator('.quiz-score').textContent(), '');
+  const legacy = page.locator('form.quiz');
+  await legacy.locator('input[value="A"]').check();
+  await legacy.locator('button[type="submit"]').click();
+  assert.match(await legacy.locator('.quiz-status').textContent(), /答對了/);
+  await legacy.locator('input[value="B"]').check();
+  assert.equal(await legacy.locator('.quiz-status').textContent(), '');
+});
+
+test('保存失敗時在畫面上持續提醒並可下載', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  });
+  await openFixture(page);
+  await page.locator('.quiz-group input[name="answer-0"][value="a"]').check();
+  const warning = page.locator('#save-warning');
+  assert.equal(await warning.isVisible(), true);
+  assert.match(await warning.textContent(), /沒有保存/);
+  assert.equal(await warning.getByRole('button', { name: '下載我的筆記與作答' }).isVisible(), true);
+  assert.match(await page.locator('#draft-count').textContent(), /1 篇未保存/);
+});
+
+test('讀不到先前保存的資料時告知，並保留原始資料', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await page.evaluate(id => localStorage.setItem(`lesson-desk-catalog-annotations:${id}`, '{broken'), record.id);
+  await openFixture(page);
+  assert.match(await page.locator('#save-warning').textContent(), /讀不到/);
+  await page.locator('.quiz-group input[name="answer-0"][value="a"]').check();
+  assert.equal(await page.evaluate(id => localStorage.getItem(`lesson-desk-catalog-annotations-unreadable:${id}`), record.id), '{broken');
+});
+
+test('目錄教材旁沒有關閉鈕', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  assert.equal(await page.locator('#library .close').count(), 0);
+});
+
+test('重新開啟網站回到上次的教材與位置', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const id = '6af954d9-f778-83ee-a844-d106aa582725';
+  await page.evaluate(async id => { await openLesson(library.get(id)); }, id);
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.reload();
+  await page.waitForFunction(id => activeId === id && document.querySelector('#body').childElementCount > 0, id);
+  await page.waitForFunction(() => Math.abs(window.scrollY - 1500) < 2);
+});
+
+test('按 × 後到重新開啟網頁前都不提醒；按「不再顯示」重開也不提醒', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const key = `lesson-desk-catalog-annotations:${record.id}`;
+  await page.evaluate(key => localStorage.setItem(key, '{broken'), key);
+  await openFixture(page);
+  const warning = page.locator('#save-warning');
+  assert.equal(await warning.isVisible(), true);
+  await page.getByRole('button', { name: '關閉提醒' }).click();
+  assert.equal(await warning.isVisible(), false);
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  });
+  await page.locator('.quiz-group input[name="answer-0"][value="a"]').check();
+  assert.equal(await warning.isVisible(), false, '換成保存失敗的提醒也不再跳出');
+  assert.match(await page.locator('#draft-count').textContent(), /1 篇未保存/);
+
+  await page.reload();
+  await openFixture(page);
+  assert.equal(await warning.isVisible(), true, '重新開啟網頁後再提醒');
+  await page.getByRole('button', { name: '不再顯示' }).click();
+  await page.reload();
+  await openFixture(page);
+  assert.equal(await warning.isVisible(), false);
+});
