@@ -6,6 +6,8 @@
 
 在原工作副本執行 `node tools/course-batch.cjs status`（Node 24，內建 SQLite）。看 `workflow` 的步驟、待處理篇目、證據與下一個動作。只知道範圍時會顯示 `stepRange` 和缺少的紀錄。`item` 只提供單篇資訊，`rev` 供寫入防止重放。查指定交付類型用 `status pages` 或 `status private`。Codex 的 `resume` 用同一摘要；查狀態不代表授權。
 
+從主專案執行 `node tools/course-batch.cjs status all` 查同一 Git 儲存庫的工作副本。每列顯示該副本的批次進度、逐篇驗收和版本稽核結果。讀取失敗時顯示 `unavailable` 和原因，其他副本照常列出。各副本仍各自保管私有紀錄與證據，登記驗收須回到該副本執行。
+
 接手匯入或重匯時，摘要列出符合目前分支的擷取與候選。需查單次證據時再用 `node tools/course-import.cjs status 對話ID run`。舊版的 `verified` 保留供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。
 
 同時只讓一名操作者控制同一個瀏覽器工作階段。停機先停外部動作。只在所有程序退出後備份整個私有 .course-batch/（含 SQLite、附件與證據），不得提交或公開。換工作副本須帶最新備份。資料缺失、版本不符、外部狀態不明時停手；禁止刪紀錄、改庫、另開批次重置次數。

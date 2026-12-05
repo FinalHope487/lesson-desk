@@ -4,6 +4,8 @@
 
 啟動、換 session 或 compact 後，若根目錄有 `.course-batch/`，先跑 `node tools/course-batch.cjs status`，依 `workflow` 的步驟、缺證據及下一步接手。新增或續做講義必讀 `docs/course-batch.md`。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
 
+在主專案查所有工作副本的驗收進度，執行 `node tools/course-batch.cjs status all`。驗收仍登記在各副本原有的批次紀錄。
+
 ## 目標
 
 - 產品：讓使用者在瀏覽器閱讀高中數學、物理與化學教材，加入段落註解和引導問題，並保存作答。

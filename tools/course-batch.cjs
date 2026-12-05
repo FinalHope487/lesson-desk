@@ -1,14 +1,13 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { createHash, randomInt } = require('node:crypto');
 const { releaseEvidence, versionHash } = require('./course-release.cjs');
 const root = path.resolve(__dirname, '..');
 const templates = require('../docs/course-prompts.json');
 const hash = s => createHash('sha256').update(s).digest('hex');
 const version = 'deb7b6c4bc98e2548bd33ee35cb35e9346b325af6854a91e6e1d8098f6596e78';
-const dir = path.join(root, '.course-batch');
-const file = path.join(dir, 'checkpoint.sqlite');
 const hints = {
   draft:'核對 A → outline-send', sendingA:'查原課綱對話，勿重送 → outline-link',
   outline:'等使用者確認完整課綱 → plan', plan:'預覽 B、確認清單 → approve',
@@ -347,15 +346,36 @@ function status(s,rev,evidence,edition) {
   return {rev,phase:s.phase,scope:s.scope.slice(0,80),project:s.project,url:s.url,counts,
     nextSend:s.nextSend,next:workflow.next,item,workflow};
 }
-function main([cmd,arg,editionArg]) {
+function worktreeStatus() {
+  const listing=execFileSync('git',['worktree','list','--porcelain','-z'],{cwd:root,encoding:'utf8'});
+  const worktrees=[];
+  for (const record of listing.split('\0\0')) {
+    const [location,...fields]=record.split('\0');
+    if (!location || fields.includes('bare')) continue;
+    const checkout=location.slice('worktree '.length);
+    const branch=fields.find(field=>field.startsWith('branch refs/heads/'))?.slice('branch refs/heads/'.length)??null;
+    try {
+      check(fs.statSync(checkout).isDirectory(),'工作副本不是目錄');
+      const {rev,phase,scope,counts,workflow,next}=main(['status'],checkout,summary=>summary);
+      worktrees.push({path:checkout,branch,rev,phase,scope,counts,workflow:workflow??{state:'no_batch',next}});
+    } catch (error) {
+      worktrees.push({path:checkout,branch,workflow:{state:'unavailable',next:'到該工作副本查明讀取錯誤'},error:error.message});
+    }
+  }
+  return {worktrees};
+}
+
+function main([cmd,arg,editionArg],checkout=root,print=x=>console.log(JSON.stringify(x))) {
+  if(cmd==='status'&&arg==='all'&&!editionArg) return print(worktreeStatus());
+  const dir=path.join(checkout,'.course-batch');
+  const file=path.join(dir,'checkpoint.sqlite');
   if(cmd==='resume'&&!fs.existsSync(dir)) return;
   const DatabaseSync=process.getBuiltinModule?.('node:sqlite')?.DatabaseSync;
   check(DatabaseSync && Number(process.versions.node.split('.')[0])>=24,'需要 Node 24 以上並啟用內建 SQLite');
   check(hash(JSON.stringify(templates))===version,'模板變動，停止送出');
   const write=cmd==='apply';
   const e=write?JSON.parse(fs.readFileSync(arg,'utf8')):null;
-  const evidence=releaseEvidence(root);
-  const print=x=>console.log(JSON.stringify(x));
+  const evidence=releaseEvidence(checkout);
   if(!fs.existsSync(file)) {
     if(cmd==='status'&&!fs.existsSync(dir)) return print(status(null,0));
     check(write&&e.action==='start'&&e.rev===0&&!fs.existsSync(dir),'找不到進度；請確認工作副本或恢復備份');
@@ -422,7 +442,7 @@ function main([cmd,arg,editionArg]) {
       const found=db.prepare('SELECT record FROM events WHERE rev=?').get(Number(arg));
       check(found); return print(JSON.parse(found.record));
     }
-    throw Error('用法：status [pages或private | id [pages或private]] | release [pages或private] | list | prompt A或id | event rev | apply JSON檔');
+    throw Error('用法：status [all | pages或private | id [pages或private]] | release [pages或private] | list | prompt A或id | event rev | apply JSON檔');
   } finally { db.close(); }
 }
 module.exports={change,prompt,status};
