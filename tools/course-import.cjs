@@ -169,6 +169,9 @@ function status(dir, id) {
     verifyEvidence(dir, gate, evidence, state);
     state.stage = gate;
     state.artifactHash = evidence.artifactHash;
+    // 批次對帳以 LF 換行的內容算雜湊，供兩邊比對同一候選。
+    state.textHash = createHash('sha256')
+      .update(fs.readFileSync(path.join(dir, evidence.artifact), 'utf8').replace(/\r\n/g, '\n')).digest('hex');
   }
   return state;
 }
