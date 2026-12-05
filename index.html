@@ -12,7 +12,7 @@
   <script defer src="lesson-markdown.js?v=cb3f1bf3740f"></script>
   <script defer src="lesson-visualization.js?v=165cc048c069"></script>
   <script defer src="lesson-legacy-widgets.js?v=7e64bdbc7efe"></script>
-  <script defer src="reader.js?v=3f58f989dd91"></script>
+  <script defer src="reader.js?v=6a27ae4fc06f"></script>
 </head>
 <body>
   <a class="skip" href="#lesson">跳至教材</a>
@@ -21,8 +21,6 @@
     <div class="actions">
       <span id="draft-count" class="draft-count" aria-live="polite"></span>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" hidden><span aria-hidden="true">☾</span> 暗色</button>
-      <button id="import" class="primary" type="button">＋ 匯入筆記</button>
-      <input id="files" type="file" accept=".json,.md,.txt" multiple hidden>
     </div>
   </header>
   <nav class="compact-navigation" aria-label="閱讀導航">
@@ -36,7 +34,6 @@
         <h2 id="library-heading">已開啟教材</h2>
         <p id="catalog-status" role="status" hidden></p>
         <ul id="library"></ul>
-        <button id="sample" type="button">開啟範例</button>
       </nav>
     </div>
     <main id="lesson" tabindex="-1">

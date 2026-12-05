@@ -4,6 +4,7 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-05 | 學生介面拿掉「＋ 匯入筆記」（可把對話匯入成新教材）與「開啟範例」，連同 `importFiles`、`loadSample` 與 `sample.js`；偏離 `docs/spec.md`〈範圍〉的匯入條目，規格修改提案在 `docs/spec.proposed.md`（Q5） | user 答 Q4：「兩個都拿掉」 | 從 git 還原 `index.html` 按鈕、`reader.js` 兩個函式與 `sample.js`；學生下載的備份檔目前無法再讀回 | `audit-course-browser.js` 全站稽核 |
 | 2026-12-05 | 學生介面的開發者用語改寫：「匯入對話」→「匯入筆記」、「匯出含註解與作答的 JSON」→「下載我的筆記與作答」，「未匯出」改「未下載」，拿掉 PNG、JSON、匯入資料、設定正解、專案等字眼與原始錯誤訊息；匯入、匯出、作答判分等行為與匯出檔格式都不變；課程目錄模式下重述標題的副標改為不顯示 | agent 依 `DESIGN.md` 1.1–1.2 與 `docs/spec.md` 的受眾自選字句；user：「做下一步」 | 低：`git revert` 該 commit；稽核的三條字串斷言要一起回退 | audit-course-browser.js |
 | 2026-12-05 | 套用兩層版 `DESIGN.md`；`docs/spec.md` 的受眾由 user 自寫為「完全不理解技術、只負責閱讀現存講義的高中學生」，取代提案的「高中學生」 | user：「你套用q2 q3我改好了」 | 低：再套回舊版 `DESIGN.md` | 不適用：規則文件 |
 | 2026-12-05 | 介面規範改為兩層的提案：底線一律守，預設風格 v1 只有 user 指定的上限探索任務可偏離；ChatGPT 對話的實作契約改編成 `docs/uiux-exploration.md`，刪去與 `AGENTS.md` 重複或衝突的授權、commit／push、委派條文，改成探索結果經 `DESIGN.proposed.md` 由 user 套用；資源清單改編成 `docs/uiux-resources.md`，保留全部條目並逐列標明內容與何時用；受眾「高中學生」寫成 `docs/spec.proposed.md` 待 user 套用 | user：「這是保下限且能出貨的最初版本 但若要追求上限部分就不應照著design.md做」「可以，照兩層寫」「刪掉與 AGENTS.md 重複或衝突的部分」「補上對話後兩輪的受眾與文字准入 無關項目先留著 每筆資源都要標明其內容」；受眾答「高中學生」 | 低：刪兩份提案檔與兩份 docs 即可；user 套用後要改回須再套舊版 `DESIGN.md` | 不適用：規則文件 |
