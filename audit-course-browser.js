@@ -374,7 +374,8 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       if (kind === "svg") drawings++;
       img.scrollIntoView({ block: "center" });
       try {
-        await img.decode();
+        // 外部主機可能一直不回應，逾時視為載入失敗。
+        await Promise.race([img.decode(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000))]);
         if (!img.naturalWidth || img.getBoundingClientRect().width === 0) throw new Error("Invisible image");
         count(`${kind}Rendered`);
       } catch (error) { issue("image-render", { occurrence: i + 1, kind, name: error.name }); }
@@ -1344,7 +1345,10 @@ async function main() {
     });
     let active;
     page.on("pageerror", error => report.issues.push({ id: active, type: "page-error", location: { name: error.name } }));
-    await page.route(/^https?:/, route => online && route.request().url().startsWith(onlinePage) ? route.continue() : route.abort());
+    // 教材引用的外部圖片只放行圖片請求，照讀者實際看到的方式驗證；腳本、樣式等仍封鎖。
+    await page.route(/^https?:/, route => online && route.request().url().startsWith(onlinePage) ||
+      route.request().resourceType() === "image" && route.request().url().startsWith("https:")
+      ? route.continue() : route.abort());
     const response = await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
     if (online && (response?.status() !== 200 ||
       normalizedLines(await response.text()) !== normalizedLines(releaseHtml))) {

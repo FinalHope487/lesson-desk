@@ -81,6 +81,8 @@ const LessonMarkdown = (() => {
           if (tag === "IMG") {
             output.alt = restore(node.alt);
             output.loading = "lazy";
+            // 外部圖片不帶本站網址給對方伺服器。
+            output.referrerPolicy = "no-referrer";
           }
           if (node.title) output.title = restore(node.title);
         } else if (tag === "INPUT") {
