@@ -126,6 +126,13 @@ main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 1
 /* 大標題自帶上框線；教材在它前面再寫 --- 會畫出兩條線 */
 #body > hr:has(+ hr, + .reading-block > .block-content > h2) { display: none }
 .table-wrap, pre, .formula.block { max-width: 100%; overflow-x: auto }
+/* 捲動條隱藏，改用淡出邊緣提示還有內容（reader.js markOverflow 依捲動位置加 class） */
+.table-wrap, pre, .formula.block { scrollbar-width: none }
+:is(.table-wrap, pre, .formula.block)::-webkit-scrollbar { display: none }
+:is(.table-wrap, pre, .formula.block).more-end { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent) }
+:is(.table-wrap, pre, .formula.block).more-start { mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent) }
+:is(.table-wrap, pre, .formula.block).more-start.more-end { mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent) }
+:is(.table-wrap, pre, .formula.block):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
 table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: .94rem }
 th, td { text-align: left; padding: .55rem .65rem; border-bottom: 1px solid var(--line) }
 th { background: var(--wash) }
