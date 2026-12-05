@@ -220,13 +220,15 @@ function normalizeAnnotationAliases(raw) {
   const candidates = raw.filter(alias => alias && typeof alias.from === "string" && alias.from.length <= 512 &&
     typeof alias.to === "string" && alias.to.length <= 512 && alias.from !== alias.to &&
     Object.hasOwn(sourceLabel, alias.role) && typeof alias.text === "string" && alias.text.trim() && alias.text.length <= 30000)
-    .map(alias => ({ from: alias.from, to: alias.to, role: alias.role, text: alias.text }))
+    // previous：教材改寫前的區塊文字；沒有代表文字沒變、只是位置換了
+    .map(alias => ({ from: alias.from, to: alias.to, role: alias.role, text: alias.text,
+      ...(typeof alias.previous === "string" && alias.previous.length <= 30000 && { previous: alias.previous }) }))
     .filter(alias => {
       const from = parseAnnotationAnchor(alias.from);
       const to = parseAnnotationAnchor(alias.to);
       const print = fingerprint(alias.text);
       return from?.occurrence === 1 && to?.occurrence === 1 &&
-        from.fingerprint === print && to.fingerprint === print;
+        from.fingerprint === fingerprint(alias.previous ?? alias.text) && to.fingerprint === print;
     });
   const fromCounts = new Map();
   const toCounts = new Map();
@@ -1583,19 +1585,22 @@ function indexAnnotationAnchors(messages) {
 function annotationForBlock(doc, key, role, block) {
   const current = doc.annotations.get(key);
   const alias = doc.annotationAliases?.get(key);
-  if (block.kind !== "paragraph" || !alias || alias.role !== role || alias.text !== block.text) return current;
+  if (!alias || alias.role !== role || alias.text !== block.text) return current;
+  const rewritten = alias.previous !== undefined;
+  if (!rewritten && block.kind !== "paragraph") return current;
   const from = parseAnnotationAnchor(alias.from);
   const to = parseAnnotationAnchor(key);
   const print = fingerprint(block.text);
-  if (from?.occurrence !== 1 || to?.occurrence !== 1 || from.fingerprint !== print || to.fingerprint !== print) {
+  if (from?.occurrence !== 1 || to?.occurrence !== 1 ||
+      from.fingerprint !== fingerprint(alias.previous ?? block.text) || to.fingerprint !== print) {
     return current;
   }
   const index = doc.annotationAnchorIndex;
   const target = index?.byKey.get(key);
   const identity = JSON.stringify([role, block.text]);
   const collidingTexts = index?.fingerprintTexts.get(to.messageId)?.get(print);
-  if (!target || target.length !== 1 || target[0].role !== role || target[0].kind !== "paragraph" ||
-      target[0].text !== block.text || !index.uniqueParagraphs.has(identity) || index.byKey.has(alias.from) ||
+  if (!target || target.length !== 1 || target[0].role !== role || target[0].kind !== block.kind ||
+      target[0].text !== block.text || (!rewritten && !index.uniqueParagraphs.has(identity)) || index.byKey.has(alias.from) ||
       collidingTexts?.size !== 1 || !collidingTexts.has(block.text)) return current;
 
   if (doc.annotationAliasConflicts.has(alias.from)) return current;
