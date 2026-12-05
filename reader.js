@@ -96,7 +96,7 @@ function exportedMessages(data) {
 }
 
 function normalize(data, fileName) {
-  if (!data || typeof data !== "object") throw new Error("找不到可閱讀的對話。");
+  if (!data || typeof data !== "object") throw new Error("這個檔案沒有可閱讀的內容。");
   let messages;
   if (typeof data.turn?.assistantMarkdownPrefix === "string") {
     let markdown = data.turn.assistantMarkdownPrefix;
@@ -117,7 +117,7 @@ function normalize(data, fileName) {
   if (!messages.length && typeof data.markdown === "string" && data.markdown.trim()) {
     messages = [{ id: "document", role: "assistant", text: data.markdown }];
   }
-  if (!messages.length) throw new Error("沒有可閱讀的使用者或助理訊息。");
+  if (!messages.length) throw new Error("這個檔案沒有可閱讀的內容。");
   const firstAnswer = messages.find(message => message.role === "assistant");
   const heading = firstAnswer?.text.match(/^#\s+(.+)$/m)?.[1];
   const title = typeof data.title === "string" && data.title.trim() ? data.title : heading || fileName;
@@ -1003,7 +1003,7 @@ function drawChart(figure, spec) {
   viewToggle.addEventListener("click", () => setMode(figure.dataset.mode === "chart" ? "table" : "chart"));
   download.addEventListener("click", async () => {
     download.disabled = true;
-    status.textContent = "正在產生 PNG…";
+    status.textContent = "正在產生圖片…";
     try {
       const image = await chartPngBlob(canvas, figure);
       const url = URL.createObjectURL(image);
@@ -1019,22 +1019,25 @@ function drawChart(figure, spec) {
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      status.textContent = "圖表 PNG 已下載。";
+      status.textContent = "圖表圖片已下載。";
     } catch (error) {
       console.warn("無法下載圖表影像", error);
-      status.textContent = `圖表下載失敗：${error.message}`;
+      status.textContent = "圖表下載失敗，請再試一次。";
     } finally {
       download.disabled = false;
     }
   });
   copy.addEventListener("click", async () => {
     try {
-      if (typeof navigator.clipboard?.writeText !== "function") throw new Error("此瀏覽器不支援剪貼簿");
+      if (typeof navigator.clipboard?.writeText !== "function") {
+        status.textContent = "這個瀏覽器不支援複製，請改用表格檢視。";
+        return;
+      }
       await navigator.clipboard.writeText(chartTableText(table));
       status.textContent = "圖表資料表已複製。";
     } catch (error) {
       console.warn("無法複製圖表資料表", error);
-      status.textContent = `資料表複製失敗：${error.message}`;
+      status.textContent = "資料表複製失敗，請再試一次。";
     }
   });
 }
@@ -1138,7 +1141,7 @@ function blockElement(block, display) {
 
 function judge(question, values) {
   if (!values.length) return { text: "請先作答。", state: "incorrect" };
-  if (!question.answers.length) return { text: "已記下作答。匯入資料沒有可用正解。", state: "" };
+  if (!question.answers.length) return { text: "已記下作答。這題沒有提供正解。", state: "" };
   let correct;
   if (question.type === "fill-in") {
     const normalize = value => value.normalize("NFKC").trim().toLocaleLowerCase("zh-TW").replace(/−/g, "-");
@@ -1437,7 +1440,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
         gradable += group.scoreFillPerBlank ? inputs.length : 1;
         const filled = inputs.filter(input => input.value.trim()).length;
         if (!filled) panel = feedbackPanel("", "尚未作答。");
-        else if (question.answers.some(accepted => !accepted.length)) panel = feedbackPanel("", "已送出，這題尚未設定正解，無法判分。");
+        else if (question.answers.some(accepted => !accepted.length)) panel = feedbackPanel("", "已送出。這題沒有提供正解，無法判分。");
         else {
           const matches = inputs.filter((input, i) => fillMatches(input.value, question.answers[i], question.tolerance)).length;
           const right = matches === inputs.length;
@@ -1451,7 +1454,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
         gradable++;
         const values = [...field.querySelectorAll("input:checked")].map(input => input.value);
         if (!values.length) panel = feedbackPanel("", "尚未作答。");
-        else if (!question.answers.length) panel = feedbackPanel("", "已送出，這題尚未設定正解，無法判分。");
+        else if (!question.answers.length) panel = feedbackPanel("", "已送出。這題沒有提供正解，無法判分。");
         else {
           graded++;
           const right = values.length === question.answers.length && values.every(value => question.answers.includes(value));
@@ -1463,7 +1466,7 @@ function quizGroup(group, doc, anchorKey, headings, exercises) {
       slot.replaceChildren(...(panel ? [panel] : []));
     }
     score.textContent = graded ? `本組得分：${correct} / ${group.scoreFillPerBlank ? gradable : graded}`
-      : gradable ? group.scoreFillPerBlank ? "尚未作答。" : "尚未設定正解，無法計分。" : "";
+      : gradable ? group.scoreFillPerBlank ? "尚未作答。" : "目前沒有可計分的作答。" : "";
   });
   return form;
 }
@@ -1685,8 +1688,8 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     if (leftover) {
       if (leftover === "lost" || leftover === "set") {
         parent.append(element("p", leftover === "lost"
-          ? "這題的選項原本是互動元件，匯出時沒有保存下來，目前只能閱讀題幹。"
-          : "這一節的作答題目原本是互動元件，匯出時沒有保存下來。", "widget-lost"));
+          ? "這題的選項無法顯示，目前只能閱讀題幹。"
+          : "這一節的作答題目無法顯示。", "widget-lost"));
       }
       continue;
     }
@@ -1770,7 +1773,7 @@ function renderLibrary() {
   }
   for (const item of library.values()) {
     if (!item.project) continue;
-    const subject = librarySubject(item) ?? "其他專案";
+    const subject = librarySubject(item) ?? "其他教材";
     if (!subjects.has(subject)) subjects.set(subject, new Map());
     const projects = subjects.get(subject);
     const key = item.projectId ?? item.project;
@@ -1780,7 +1783,7 @@ function renderLibrary() {
   const renderRow = (parent, item) => {
     const row = element("li");
     const open = element("button", item.title, "open");
-    open.title = item.dirty ? `${item.title}（有未匯出的變更）` : item.title;
+    open.title = item.dirty ? `${item.title}（有未下載的筆記或作答）` : item.title;
     if (item.dirty) {
       open.append(element("span", " •", "draft-marker"));
       open.setAttribute("aria-label", open.title);
@@ -1834,7 +1837,7 @@ function render() {
   subtitle.textContent = doc
     ? (questionCount + groupQuestionCount ? `${questionCount + groupQuestionCount} 道互動題` : "")
     : $("course-catalog")
-      ? "從課程資料庫挑一份講義，或匯入自己的對話。"
+      ? ""
       : "匯入 JSON、Markdown 或純文字對話，或從範例開始。";
   subtitle.hidden = !subtitle.textContent;
   document.title = doc ? `${doc.title}｜講義桌` : "講義桌";
@@ -2004,7 +2007,7 @@ function draftCount() {
 
 function updateDraftCount() {
   const pending = draftCount();
-  $("draft-count").textContent = pending ? `未匯出 ${pending} 篇` : "";
+  $("draft-count").textContent = pending ? `未下載 ${pending} 篇` : "";
 }
 
 function updateDirty(doc) {
@@ -2046,7 +2049,7 @@ function updateAnnotation(doc, key, entry) {
 }
 
 function closeLesson(doc) {
-  if (doc.dirty && !window.confirm("這篇有尚未匯出的註解或作答。確定關閉？")) return;
+  if (doc.dirty && !window.confirm("這篇有尚未下載的註解或作答。確定關閉？")) return;
   if (requestedLesson?.id === doc.id) requestedLesson = undefined;
   library.delete(doc.id);
   if (doc.id === activeId) {
@@ -2059,7 +2062,7 @@ function closeLesson(doc) {
 function loadSample() {
   if (library.has(window.lessonSampleId)) return;
   if (typeof window.readLessonSample !== "function") {
-    $("status").textContent = "找不到範例。請手動匯入匯出檔。";
+    $("status").textContent = "找不到範例。";
     return;
   }
   const doc = normalize(window.readLessonSample(), "範例");
@@ -2155,6 +2158,13 @@ function saveCatalogAnnotations(doc, storage) {
   }
 }
 
+// 自訂的 Error 是寫給學生看的；其他型別（解析失敗、資料形狀不符）只進 console。
+function importErrorText(error) {
+  if (error?.constructor === Error) return error.message;
+  console.warn("無法匯入檔案", error);
+  return "檔案內容無法讀取，請改選從講義桌下載的筆記檔。";
+}
+
 async function importFiles(files) {
   if (importing || !files.length) return;
   importing = true;
@@ -2173,7 +2183,7 @@ async function importFiles(files) {
         const raw = (await file.text()).replace(/^\uFEFF/, "");
         const parsed = /\.json$/i.test(file.name) ? JSON.parse(raw) : { markdown: raw };
         const records = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.conversations) ? parsed.conversations : [parsed];
-        if (!records.length) throw new Error("檔案沒有對話。");
+        if (!records.length) throw new Error("這個檔案沒有可閱讀的內容。");
         for (const [index, record] of records.entries()) {
           try {
             const doc = normalize(record, records.length > 1 ? `${name} ${index + 1}` : name);
@@ -2182,11 +2192,11 @@ async function importFiles(files) {
               added++;
             } else duplicates++;
           } catch (error) {
-            errors.push(`${file.name}${records.length > 1 ? ` #${index + 1}` : ""}：${error.message}`);
+            errors.push(`${file.name}${records.length > 1 ? ` #${index + 1}` : ""}：${importErrorText(error)}`);
           }
         }
       } catch (error) {
-        errors.push(`${file.name}：${error.message}`);
+        errors.push(`${file.name}：${importErrorText(error)}`);
       }
     }
   } finally {
@@ -2196,7 +2206,7 @@ async function importFiles(files) {
     else render();
     $("status").textContent = [
       added ? `已匯入 ${added} 篇。` : "",
-      duplicates ? `略過 ${duplicates} 篇重複對話。` : "",
+      duplicates ? `略過 ${duplicates} 篇重複的教材。` : "",
       errors.length ? errors.join("　") : ""
     ].filter(Boolean).join(" ");
   }
@@ -2259,7 +2269,7 @@ $("annotation-form").addEventListener("submit", event => {
   annotationBlock.origin = view.trigger;
   $("annotation").close();
   window.scrollBy(0, view.content.getBoundingClientRect().top - top);
-  $("status").textContent = !persisted ? "瀏覽器無法保存註解，請匯出含註解與作答的 JSON。"
+  $("status").textContent = !persisted ? "這個瀏覽器無法自動保存註解，請按「下載我的筆記與作答」備份。"
     : note || guide ? "已儲存段落註解。" : "已移除段落註解。";
 });
 function lessonExportData(doc) {
@@ -2290,7 +2300,7 @@ $("save").addEventListener("click", () => {
   doc.savedAnswers = new Map(doc.answers);
   updateDirty(doc);
   renderLibrary();
-  $("status").textContent = "已送出 JSON 下載。";
+  $("status").textContent = "已開始下載筆記檔。";
 });
 window.addEventListener("beforeunload", event => {
   if (![...library.values()].some(doc => doc.dirty)) return;

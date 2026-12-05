@@ -1,7 +1,7 @@
 {
   "edition": "pages",
   "checks": {
-    "catalog": 109,
+    "catalog": 146,
     "lessons": 1,
     "chartsExpected": 0,
     "rasterExpected": 0,
@@ -20,5 +20,5 @@
     "formulas": 149
   },
   "issues": [],
-  "version": "bf557c69487f0477a30f2b70af51c77fd75a34158ad3e778c789aa4de3168394"
+  "version": "9386bc61ac4ee7abd08052a7a69ae8d3a62922d56878a3d7549cc11145bab361"
 }
