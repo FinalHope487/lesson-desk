@@ -21,3 +21,4 @@
 | 2026-12-05 | 推送併入物理的 main，刪除 science/gsat-physics 分支；工作副本資料夾保留 | user：「推 main 刪除物理分支」 | 分支可用 git branch science/gsat-physics b1cf5f8 重建（工作副本仍指向它）；發布撤回需 revert 再推 | 不適用：授權決策 |
 | 2026-12-05 | 超寬公式不收物理分支的行內公式樣式，改成只讓加框的行內公式橫向捲動 | 原樣式在全站切掉 47 個公式（表格內 33 個）；user 要求照四步修，停損訊號要求不得讓原本好的東西變差 | 還原 reader.css 該行與 index.html 的版本參數即可 | audit-course-browser.js |
 | 2026-12-05 | `--pages` 保留已發布的教材，只寫入新篇目；舊篇目要指名 `--update` 才用匯出檔重生 | user：「照第二種做」 | 回到全量重建須 revert；revert 後重跑會讓舊匯出檔蓋掉教材 | tools/build-private.test.cjs |
+| 2026-12-05 | 匯入程序第 16 步改為描述現行 `--pages`（保留已發布教材、舊篇目加 `--update`），正式工作樹禁跑的條款保留 | user：「改第 16 步」 | revert 該 commit；文件會回到與程式不一致 | tools/build-private.test.cjs |
