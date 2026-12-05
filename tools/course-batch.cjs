@@ -15,7 +15,7 @@ const hints = {
   waiting:'讀取原對話 → result', retry:'首輪結束後核對原訊息 → regenerate',
   clicking:'核對原分支與點擊結果，勿再按 → clicked',
   blocked:'人工處理 → resolve', complete:'核對匯出與分支 → stage',
-  staged:'逐篇畫面驗收 → verify', stale:'教材版本已變或缺少版本證據，重新驗收 → verify',
+  staged:'逐篇畫面驗收 → verify', stale:'教材版本已變，或缺少版本／瀏覽器驗收證據，重新驗收 → verify',
   verified:'已驗證', reuse:'沿用',
   finish:'對帳、全站稽核與使用者驗收 → finish', done:'已結案'
 };
@@ -66,7 +66,12 @@ function plan(outline, targets) {
 const firstPass = s=>s.units.some(u=>['ready','sending'].includes(u.state)||(u.state==='waiting'&&!u.tries));
 function currentState(unit,evidence) {
   if (unit.state!=='verified') return unit.state;
-  return unit.lessonVersion && unit.lessonVersion===evidence?.lessonVersion(unit.edition,unit.cid) ? 'verified' : 'stale';
+  return unit.lessonVersion && unit.lessonVersion===evidence?.lessonVersion(unit.edition,unit.cid) &&
+    browserAccepted(unit,evidence) ? 'verified' : 'stale';
+}
+// 舊版沒有 stageRun 的紀錄沒有對應的匯入目錄可查。
+function browserAccepted(unit,evidence) {
+  return !unit.stageRun || evidence.browserArtifactHash(unit.cid,unit.stageRun)===unit.stageArtifactHash;
 }
 
 function deliveryEdition(s) {
@@ -284,7 +289,7 @@ function change(s,e,now,delay,evidence) {
         '教材版本與驗證證據不符；請查單篇 status');
       if (u.stageArtifactHash) check(u.stageArtifactHash===evidence.artifactHash(edition,u.cid),
         '正式教材與對帳候選版本不符；請先更新對帳');
-      if (u.stageRun) check(evidence.browserArtifactHash(u.cid,u.stageRun)===u.stageArtifactHash,
+      check(browserAccepted(u,evidence),
         '同一候選缺少瀏覽器驗收紀錄；請在該次匯入登記 build 與 browser');
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;

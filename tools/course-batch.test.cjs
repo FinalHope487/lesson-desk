@@ -415,6 +415,25 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.equal(before.workflow.state,'ready_to_deliver');
   assert.equal(JSON.parse(run('status')).rev,before.rev);
   assert.match(run('resume'),/第 23\/23 步.*交付/);
+  // 以真實檔案確認：讀不出來的新重匯、事後失效的驗收證據都不能交付。
+  const workflowState=()=>JSON.parse(run('status')).workflow.state;
+  const redo=path.join(tmp,'.course-batch','imports',id,'capture-3');
+  for(const [name,files] of [['尚未取得來源',{}],['來源損壞',{'source-capture.json':'{'}],['候選損壞',{'source-capture.json':source,'candidate.json':'{'}]]) {
+    fs.mkdirSync(redo);
+    for(const [file,data] of Object.entries(files)) fs.writeFileSync(path.join(redo,file),data);
+    assert.equal(workflowState(),'pending_reimport',name);
+    assert.throws(()=>apply('deliver',{edition:'private',releaseVersion}),/重匯/,name);
+    fs.rmSync(redo,{recursive:true});
+  }
+  for(const file of ['browser.json','candidate.json']) {
+    const target=path.join(dir,file), original=fs.readFileSync(target);
+    fs.writeFileSync(target,'{');
+    assert.notEqual(workflowState(),'ready_to_deliver',file);
+    assert.equal(JSON.parse(run('status')).counts.verified,undefined,file);
+    assert.throws(()=>apply('deliver',{edition:'private',releaseVersion}),/驗證/,file);
+    fs.writeFileSync(target,original);
+  }
+  assert.equal(workflowState(),'ready_to_deliver');
   apply('deliver',{edition:'private',releaseVersion});
   assert.equal(JSON.parse(run('status')).workflow.state,'waiting_user');
   apply('accept',{edition:'private',releaseVersion,userApproval:'驗收通過'});

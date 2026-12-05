@@ -188,7 +188,7 @@ function importAttempts(imports, id) {
           const attempt=path.join(directory,run);
           const startedAt=fs.statSync(attempt).birthtimeMs;
           try { return {id:name,run,startedAt,...status(attempt,name)}; }
-          catch(error) { return {id:name,run,stage:'blocked',error:error.code??error.message}; }
+          catch(error) { return {id:name,run,startedAt,stage:'blocked',error:error.code??error.message}; }
         });
     });
 }
