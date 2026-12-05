@@ -23,3 +23,4 @@
 | 2026-12-05 | `--pages` 保留已發布的教材，只寫入新篇目；舊篇目要指名 `--update` 才用匯出檔重生 | user：「照第二種做」 | 回到全量重建須 revert；revert 後重跑會讓舊匯出檔蓋掉教材 | tools/build-private.test.cjs |
 | 2026-12-05 | 匯入程序第 16 步改為描述現行 `--pages`（保留已發布教材、舊篇目加 `--update`），正式工作樹禁跑的條款保留 | user：「改第 16 步」 | revert 該 commit；文件會回到與程式不一致 | tools/build-private.test.cjs |
 | 2026-12-05 | `--pages` 遇到舊目錄列過、教材檔卻不見的篇目時停手；指名 `--update` 的篇目除外，不在清單的舊條目不查 | user：「補第三條缺口」 | revert 該 commit；漏檔的候選又會用舊匯出檔重生 | tools/build-private.test.cjs |
+| 2026-12-05 | 匯入程序第 17 步納入經核准以 `--update` 重生的舊教材，只保留未指名更新的舊條目與版本 | user：「改第 17 步」 | revert 該 commit；第 17 步會回到與第 16 步矛盾 | 不適用：程序文件 |
