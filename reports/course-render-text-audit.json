@@ -3,12 +3,11 @@
   "scanned": 146,
   "catalog": 146,
   "confirmed": {
-   "total": 191,
-   "blocks": 171,
+   "total": 190,
+   "blocks": 170,
    "lessons": 11,
    "byRule": {
-    "dead-component": 190,
-    "broken-cards": 1
+    "dead-component": 190
    }
   },
   "suspected": {
@@ -14214,7 +14213,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:12ykz58:1",
    "quiz": null,
    "field": null,
-   "block": 863
+   "block": 883
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14227,7 +14226,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:i1gkzv:1",
    "quiz": null,
    "field": null,
-   "block": 2093
+   "block": 2113
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14240,7 +14239,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:10wkgbj:1",
    "quiz": null,
    "field": null,
-   "block": 2590
+   "block": 2610
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14253,7 +14252,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:zw8216:1",
    "quiz": null,
    "field": null,
-   "block": 2610
+   "block": 2630
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14266,7 +14265,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:xbwucq:1",
    "quiz": null,
    "field": null,
-   "block": 2615
+   "block": 2635
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14279,7 +14278,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:xbwucq:1",
    "quiz": null,
    "field": null,
-   "block": 2615
+   "block": 2635
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14292,7 +14291,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:13yju4f:1",
    "quiz": null,
    "field": null,
-   "block": 2894
+   "block": 2914
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14305,7 +14304,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:117ohnp:1",
    "quiz": null,
    "field": null,
-   "block": 3102
+   "block": 3122
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14318,7 +14317,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:17giy6c:1",
    "quiz": null,
    "field": null,
-   "block": 3132
+   "block": 3152
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14331,7 +14330,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:sfgdsk:1",
    "quiz": null,
    "field": null,
-   "block": 4019
+   "block": 4039
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14344,7 +14343,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:13mr5lv:1",
    "quiz": null,
    "field": null,
-   "block": 4024
+   "block": 4044
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14357,7 +14356,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:yg5s71:1",
    "quiz": null,
    "field": null,
-   "block": 4029
+   "block": 4049
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14370,7 +14369,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:to5si5:1",
    "quiz": null,
    "field": null,
-   "block": 4034
+   "block": 4054
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14383,7 +14382,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:otk7tg:1",
    "quiz": null,
    "field": null,
-   "block": 4044
+   "block": 4064
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14396,7 +14395,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:syxmb6:1",
    "quiz": null,
    "field": null,
-   "block": 4049
+   "block": 4069
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14409,7 +14408,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:15utmo8:1",
    "quiz": null,
    "field": null,
-   "block": 4054
+   "block": 4074
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14422,7 +14421,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1m864p7:1",
    "quiz": null,
    "field": null,
-   "block": 4059
+   "block": 4079
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14435,7 +14434,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1q6gl3h:1",
    "quiz": null,
    "field": null,
-   "block": 4064
+   "block": 4084
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14448,7 +14447,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:12k3a53:1",
    "quiz": null,
    "field": null,
-   "block": 4074
+   "block": 4094
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14461,7 +14460,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:v53dge:1",
    "quiz": null,
    "field": null,
-   "block": 4079
+   "block": 4099
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14474,7 +14473,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:omkvhn:1",
    "quiz": null,
    "field": null,
-   "block": 4084
+   "block": 4104
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14487,7 +14486,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:svvixl:1",
    "quiz": null,
    "field": null,
-   "block": 4089
+   "block": 4109
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14500,7 +14499,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1rsw1z0:1",
    "quiz": null,
    "field": null,
-   "block": 4094
+   "block": 4114
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14513,7 +14512,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1tv2uqg:1",
    "quiz": null,
    "field": null,
-   "block": 4104
+   "block": 4124
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14526,7 +14525,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1l0vhfd:1",
    "quiz": null,
    "field": null,
-   "block": 4109
+   "block": 4129
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14539,7 +14538,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:m2csv:1",
    "quiz": null,
    "field": null,
-   "block": 4114
+   "block": 4134
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14552,7 +14551,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1mkdsjv:1",
    "quiz": null,
    "field": null,
-   "block": 4119
+   "block": 4139
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14565,7 +14564,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:hjijd3:1",
    "quiz": null,
    "field": null,
-   "block": 4129
+   "block": 4149
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14578,7 +14577,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1oqe42g:1",
    "quiz": null,
    "field": null,
-   "block": 4134
+   "block": 4154
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14591,7 +14590,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:16okwoa:1",
    "quiz": null,
    "field": null,
-   "block": 4139
+   "block": 4159
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14604,7 +14603,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1hyvpes:1",
    "quiz": null,
    "field": null,
-   "block": 4144
+   "block": 4164
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14617,7 +14616,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1dewbhc:1",
    "quiz": null,
    "field": null,
-   "block": 4149
+   "block": 4169
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14630,7 +14629,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:1",
    "quiz": null,
    "field": null,
-   "block": 4154
+   "block": 4174
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14643,7 +14642,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:1",
    "quiz": null,
    "field": null,
-   "block": 4154
+   "block": 4174
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14656,7 +14655,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:16oxona:1",
    "quiz": null,
    "field": null,
-   "block": 4182
+   "block": 4202
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14669,7 +14668,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:ljcg2s:1",
    "quiz": null,
    "field": null,
-   "block": 4193
+   "block": 4213
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14682,7 +14681,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:dori1c:1",
    "quiz": null,
    "field": null,
-   "block": 4204
+   "block": 4224
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14695,7 +14694,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:6sdxe7:1",
    "quiz": null,
    "field": null,
-   "block": 4220
+   "block": 4240
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14708,7 +14707,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:gwkt90:1",
    "quiz": null,
    "field": null,
-   "block": 4231
+   "block": 4251
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14721,7 +14720,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1ljgxqz:1",
    "quiz": null,
    "field": null,
-   "block": 4242
+   "block": 4262
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14734,7 +14733,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1hkky93:1",
    "quiz": null,
    "field": null,
-   "block": 4253
+   "block": 4273
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14747,7 +14746,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1n5onh3:1",
    "quiz": null,
    "field": null,
-   "block": 4269
+   "block": 4289
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14760,7 +14759,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:uk1z41:1",
    "quiz": null,
    "field": null,
-   "block": 4280
+   "block": 4300
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14773,7 +14772,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:fh6z1f:1",
    "quiz": null,
    "field": null,
-   "block": 4291
+   "block": 4311
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14786,7 +14785,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:2",
    "quiz": null,
    "field": null,
-   "block": 4301
+   "block": 4321
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14799,7 +14798,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:2",
    "quiz": null,
    "field": null,
-   "block": 4301
+   "block": 4321
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14812,7 +14811,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:95yr8a:1",
    "quiz": null,
    "field": null,
-   "block": 4370
+   "block": 4390
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14825,7 +14824,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:1",
    "quiz": null,
    "field": null,
-   "block": 4375
+   "block": 4395
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14838,7 +14837,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:1",
    "quiz": null,
    "field": null,
-   "block": 4375
+   "block": 4395
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14851,7 +14850,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1bnulj7:1",
    "quiz": null,
    "field": null,
-   "block": 4386
+   "block": 4406
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14864,7 +14863,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:2",
    "quiz": null,
    "field": null,
-   "block": 4391
+   "block": 4411
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14877,20 +14876,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:2",
    "quiz": null,
    "field": null,
-   "block": 4391
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "broken-cards",
-   "level": "confirmed",
-   "match": "鼓面＋註解",
-   "context": "鼓面＋註解",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": 219
+   "block": 4411
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14903,7 +14889,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:19ca1d4:1",
    "quiz": null,
    "field": null,
-   "block": 2131
+   "block": 2151
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14916,7 +14902,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:15fho9m:1",
    "quiz": null,
    "field": null,
-   "block": 2147
+   "block": 2167
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14929,7 +14915,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1fkb16b:1",
    "quiz": null,
    "field": null,
-   "block": 2217
+   "block": 2237
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
