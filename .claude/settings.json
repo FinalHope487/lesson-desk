@@ -1,12 +1,25 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'f=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/tools/hooks/collab_hook.py\"; [ -f \"$f\" ] || { echo \"collab hook: 找不到 $f\" >&2; exit 1; }; exec python3 \"$f\" --agent claude --allow-push-main'",
+            "timeout": 10,
+            "statusMessage": "載入待答問題"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "^(?:Bash|PowerShell|Edit|Write|MultiEdit|Read|mcp__.*(?:browser|playwright|devtools|cua_repl).*)$",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B -c \"import subprocess, sys; root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], encoding='utf-8').strip(); sys.exit(subprocess.call([sys.executable, '-B', 'tools/hooks/collab_hook.py', '--agent', 'claude', '--allow-push-main'], cwd=root))\"",
+            "command": "sh -c 'f=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}/tools/hooks/collab_hook.py\"; [ -f \"$f\" ] || { echo \"collab hook: 找不到 $f\" >&2; exit 1; }; exec python3 \"$f\" --agent claude --allow-push-main'",
             "timeout": 10,
             "statusMessage": "檢查 collab 規則"
           }
@@ -15,7 +28,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "matcher": "^(?:Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell)$",
         "hooks": [
           {
             "type": "command",

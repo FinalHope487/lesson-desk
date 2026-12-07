@@ -9,12 +9,17 @@
             "command": "node -e \"const root=require('child_process').execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();require('child_process').execFileSync(process.execPath,['tools/course-batch.cjs','resume'],{cwd:root,stdio:'inherit'})\"",
             "timeout": 10,
             "statusMessage": "檢查講義斷點"
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
           {
             "type": "command",
             "command": "sh -c 'f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/hooks/collab_hook.py\"; [ -f \"$f\" ] || { echo \"collab hook: 找不到 $f\" >&2; exit 1; }; exec python3 \"$f\" --agent codex --allow-push-main'",
             "timeout": 10,
-            "statusMessage": "載入 STATE.md",
+            "statusMessage": "載入 STATE.md 與待答問題",
             "additionalContextLimit": 6000
           }
         ]
@@ -26,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B -c \"import subprocess, sys; root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], encoding='utf-8').strip(); sys.exit(subprocess.call([sys.executable, '-B', 'tools/hooks/collab_hook.py', '--agent', 'codex', '--allow-push-main'], cwd=root))\"",
+            "command": "sh -c 'f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/hooks/collab_hook.py\"; [ -f \"$f\" ] || { echo \"collab hook: 找不到 $f\" >&2; exit 1; }; exec python3 \"$f\" --agent codex --allow-push-main'",
             "timeout": 10,
             "statusMessage": "檢查 collab 規則"
           }
@@ -35,7 +40,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "apply_patch",
+        "matcher": "^(?:apply_patch|Bash|PowerShell)$",
         "hooks": [
           {
             "type": "command",
