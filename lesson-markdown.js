@@ -39,6 +39,8 @@ const LessonMarkdown = (() => {
     const input = source
       .replace(/\uE200cite\uE202[^\uE201]*\uE201/g, "")
       .replace(entityMark, entityName)
+      // 匯出把「+5 m」存成「**+5****m**」；只在顯示時還原空格，原文與註解錨點不動
+      .replace(/(?<=\d)\*\*\*\*(?=[A-Za-z])/g, " ")
       .replace(/（無法取得目前的值。）/g, "")
       .replace(/\s*\\?\(目前的選取項目無法使用。\)/g, "")
       .replace(/[\uE110\uE111]/g, "\uFFFD")

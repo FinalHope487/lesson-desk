@@ -83,11 +83,15 @@ test('Reader 把空心字與花體字畫成 Unicode 字母，不靠 Chrome 不�
         const table = document.createElement('div');
         appendMarkdown(table, `$\\${command}{${letters}}$`);
         const shown = table.querySelector('math')?.textContent ?? '';
-        return shown === letters || shown.normalize('NFKC') !== letters;
+        const chars = Array.from(shown);
+        return chars.length !== letters.length || chars.some((char, i) => char === letters[i] || char.normalize('NFKC') !== letters[i]);
       }).map(([command]) => command);
-      return { ...converted, unmapped: variants(), wrong };
+      // 匯出殘留的「數字****單位」只在顯示時修，教材原文（註解錨點）不動
+      const heading = document.createElement('div');
+      appendMarkdown(heading, '# **+5****m**');
+      return { ...converted, unmapped: variants(), wrong, heading: heading.textContent.trim() };
     });
-    assert.deepEqual(result, { text: ['ℝℚ𝕒', 'ℒ𝒜', '𝟙𝟘𝟡'], variants: 0, unmapped: 1, wrong: [] });
+    assert.deepEqual(result, { text: ['ℝℚ𝕒', 'ℒ𝒜', '𝟙𝟘𝟡'], variants: 0, unmapped: 1, wrong: [], heading: '+5 m' });
   } finally {
     await browser.close();
   }
