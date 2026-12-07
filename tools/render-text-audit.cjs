@@ -11,6 +11,8 @@ const formulaSpan = /\$\$[^$]+\$\$|\$(?=[^$]{0,400}?[\\^_=+<>])[^$]{1,400}\$(?!\
 // 不成對的殘片：同一區塊合併算一處
 const texFragment = /\\[a-zA-Z]{2,}|\\[()[\]]|\$\$|[A-Za-z0-9)\]][_^]\{/;
 const textRules = {
+  // 滑桿、按鈕、選項框等元件被匯出成字面佔位字，學生無法操作
+  'dead-component': /\[(?:滑桿|按鈕|下拉選單|輸入框|核取方塊|開關)[：:][^\]\n]{0,30}\]|[☐☑]\s*[A-E]/g,
   'markdown': /\*\*|~~|```|(?:^|\n)#{1,6}\s|!\[|\]\(https?:|\|\s*:?-{3,}|\\[.*#|_]/g,
   // 標籤名後只能接 >、/> 或「屬性=」，否則「a<b 且 b>c」這種不等式會被當成標籤
   'html': /<\/?(?:br|sub|sup|div|span|p|b|i|em|strong|table|tr|td|svg|path|img)\s*\/?>|<(?:div|span|p|table|td|svg|path|img)\s+[a-z-]+=[^>]*>|&(?:nbsp|amp|lt|gt|quot|#\d+);/gi,

@@ -39,6 +39,13 @@ test('不可能答錯的選擇題，引導文字不會顯示', () => {
   assert.deepEqual(answerTexts({ groups, questions: [] }).map(item => item.field), ['quizGroups.0.questions.2.guidance']);
 });
 
+test('被匯出成佔位字的元件要算', () => {
+  assert.deepEqual(rules('[滑桿：8]'), ['dead-component']);
+  assert.deepEqual(rules('☐ A. 持續向右移動'), ['dead-component']);
+  assert.deepEqual(rules('想一想。[按鈕：檢查答案]'), ['dead-component']);
+  assert.deepEqual(rules('濃度 [H+] 與選項 A.'), []);
+});
+
 test('正常中文、不等式、化學式不誤報', () => {
   assert.deepEqual(rules('若 a<b 且 b>c，則 [Ar] 與 |x| 照常顯示；價格 $5。'), []);
 });
