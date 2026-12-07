@@ -1,0 +1,477 @@
+{
+ "summary": {
+  "scanned": 146,
+  "catalog": 146,
+  "confirmed": {
+   "total": 41,
+   "places": 27,
+   "lessons": 13,
+   "byRule": {
+    "import-marker": 3,
+    "math-font-ignored": 21,
+    "tex-command": 14,
+    "markdown": 3
+   }
+  },
+  "suspected": {
+   "total": 0,
+   "places": 0,
+   "lessons": 0,
+   "byRule": {}
+  },
+  "failed": []
+ },
+ "findings": [
+  {
+   "id": "6af8b2ab-59ec-83ee-ad40-ab08b031bac4",
+   "subject": "物理",
+   "title": "3. 直線運動",
+   "rule": "import-marker",
+   "level": "confirmed",
+   "match": "目前的選取項目無法使用",
+   "context": "申論題 目前的選取項目無法使用。",
+   "anchor": "0d4ad751-f240-4592-a663-a36c50d5b7b8:sis7s8:1",
+   "quiz": null
+  },
+  {
+   "id": "6afd5605-635c-83ee-80e0-5bec3e6c7759",
+   "subject": "化學",
+   "title": "2. 原子軌域",
+   "rule": "import-marker",
+   "level": "confirmed",
+   "match": "目前的選取項目無法使用",
+   "context": "4 目前的選取項目無法使用。",
+   "anchor": "4e7cfd5d-fd24-40a0-bff9-f85bfccaa5c7:q4ycop:1",
+   "quiz": null
+  },
+  {
+   "id": "6afd52ed-e4e0-83e8-80ed-187991462cf6",
+   "subject": "化學",
+   "title": "2. 化學反應中的能量變化",
+   "rule": "import-marker",
+   "level": "confirmed",
+   "match": "目前的選取項目無法使用",
+   "context": "吸熱反應 目前的選取項目無法使用。",
+   "anchor": "3dcaee9f-be82-4277-ac9d-9602af2db2de:abumb5:1",
+   "quiz": null
+  },
+  {
+   "id": "6af958ad-fad4-83ec-8ec3-466384b2d73e",
+   "subject": "數學",
+   "title": "2. 空間中的平面與直線",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "其中 t∈R，稱為參數，表示沿方向向量前進或後退的倍數。",
+   "anchor": "ee58bd10-ae2c-433e-81ac-456eb157285e:17z5af:1",
+   "quiz": null
+  },
+  {
+   "id": "6af958ad-fad4-83ec-8ec3-466384b2d73e",
+   "subject": "數學",
+   "title": "2. 空間中的平面與直線",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "兩式相加：2x+2z=4⇒x+z=2；相減：2y=2⇒y=1。令 z=t：x=2−t,y=1,z=t，即 (x,y,z)",
+   "anchor": null,
+   "quiz": "第 2 題｜平面夾角與交線"
+  },
+  {
+   "id": "6af956fc-4454-83ec-b84a-08c70b2af2a8",
+   "subject": "數學",
+   "title": "1. 三角函數",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "R",
+   "anchor": "87cb3f62-9d96-4054-ae6e-7f5d8c82d270:651ao3:1",
+   "quiz": null
+  },
+  {
+   "id": "6af956fc-4454-83ec-b84a-08c70b2af2a8",
+   "subject": "數學",
+   "title": "1. 三角函數",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "R",
+   "anchor": "87cb3f62-9d96-4054-ae6e-7f5d8c82d270:651ao3:1",
+   "quiz": null
+  },
+  {
+   "id": "6af956fc-4454-83ec-b84a-08c70b2af2a8",
+   "subject": "數學",
+   "title": "1. 三角函數",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "R",
+   "anchor": "87cb3f62-9d96-4054-ae6e-7f5d8c82d270:651ao3:1",
+   "quiz": null
+  },
+  {
+   "id": "6af956fc-4454-83ec-b84a-08c70b2af2a8",
+   "subject": "數學",
+   "title": "1. 三角函數",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "其中 k∈Z，表示 k 可以是任何整數。",
+   "anchor": "87cb3f62-9d96-4054-ae6e-7f5d8c82d270:mzdkoe:1",
+   "quiz": null
+  },
+  {
+   "id": "6af95661-c488-83ec-9b13-986d06cf2b7f",
+   "subject": "數學",
+   "title": "3. 集合、邏輯與數據分析",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "A={x∈Z∣0<x<10, x為偶數}",
+   "anchor": "01c0a771-1eff-4697-a584-bdcecc93bc2a:11hl9ak:1",
+   "quiz": null
+  },
+  {
+   "id": "6af95661-c488-83ec-9b13-986d06cf2b7f",
+   "subject": "數學",
+   "title": "3. 集合、邏輯與數據分析",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "Z：所有整數的集合。",
+   "anchor": "01c0a771-1eff-4697-a584-bdcecc93bc2a:xzd27r:1",
+   "quiz": null
+  },
+  {
+   "id": "6af95661-c488-83ec-9b13-986d06cf2b7f",
+   "subject": "數學",
+   "title": "3. 集合、邏輯與數據分析",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "{x∈R∣x2<0}",
+   "anchor": "01c0a771-1eff-4697-a584-bdcecc93bc2a:snder8:1",
+   "quiz": null
+  },
+  {
+   "id": "6af95661-c488-83ec-9b13-986d06cf2b7f",
+   "subject": "數學",
+   "title": "3. 集合、邏輯與數據分析",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "其中 R 代表實數集合。",
+   "anchor": "01c0a771-1eff-4697-a584-bdcecc93bc2a:1ozuab8:1",
+   "quiz": null
+  },
+  {
+   "id": "6af954d9-f778-83ee-a844-d106aa582725",
+   "subject": "數學",
+   "title": "1. 數與式",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "實數 R",
+   "anchor": "d457c560-4bc8-4960-ab26-d56ccca71b75:2sxal8:1",
+   "quiz": null
+  },
+  {
+   "id": "6af954d9-f778-83ee-a844-d106aa582725",
+   "subject": "數學",
+   "title": "1. 數與式",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Q",
+   "context": "有理數 Q",
+   "anchor": "d457c560-4bc8-4960-ab26-d56ccca71b75:fsrq50:1",
+   "quiz": null
+  },
+  {
+   "id": "6af954d9-f778-83ee-a844-d106aa582725",
+   "subject": "數學",
+   "title": "1. 數與式",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "整數 Z",
+   "anchor": "d457c560-4bc8-4960-ab26-d56ccca71b75:euyhba:1",
+   "quiz": null
+  },
+  {
+   "id": "6af954d9-f778-83ee-a844-d106aa582725",
+   "subject": "數學",
+   "title": "1. 數與式",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "pq,p,q∈Z, q≠0",
+   "anchor": "d457c560-4bc8-4960-ab26-d56ccca71b75:x6ldbm:1",
+   "quiz": null
+  },
+  {
+   "id": "6af954d9-f778-83ee-a844-d106aa582725",
+   "subject": "數學",
+   "title": "1. 數與式",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck Z",
+   "context": "符號 ∈ 表示「屬於」，Z 是整數的集合。",
+   "anchor": "d457c560-4bc8-4960-ab26-d56ccca71b75:m96iyp:1",
+   "quiz": null
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\begin",
+   "context": "對 對稱時交換 ： 聯立兩條直線： $\\begin{cases} 2x-y+3=0\\ 2y-x+3=0 \\en",
+   "anchor": null,
+   "quiz": "第2題｜直線對稱與交點"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\end",
+   "context": "gin{cases} 2x-y+3=0\\ 2y-x+3=0 \\end{cases}$得： 交點在對稱軸 上，符合幾何預期。",
+   "anchor": null,
+   "quiz": "第2題｜直線對稱與交點"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\left",
+   "context": "解區域是頂點為 $(0,0),\\ (4,0),\\left(\\frac83,\\frac83\\right),\\ (0,4",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "解區域是頂點為 $(0,0),\\ (4,0),\\left(\\frac83,\\frac83\\right),\\ (0,4)$的四邊形",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": " $(0,0),\\ (4,0),\\left(\\frac83,\\frac83\\right),\\ (0,4)$的四邊形。 沿原點到 ",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\right",
+   "context": ",\\ (4,0),\\left(\\frac83,\\frac83\\right),\\ (0,4)$的四邊形。 沿原點到 分成兩個三角形：",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\text",
+   "context": "\\ (0,4)$的四邊形。 沿原點到 分成兩個三角形： $\\text{面積}= \\frac12(4)\\frac83+ \\frac",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "形。 沿原點到 分成兩個三角形： $\\text{面積}= \\frac12(4)\\frac83+ \\frac12(4)\\frac8",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "成兩個三角形： $\\text{面積}= \\frac12(4)\\frac83+ \\frac12(4)\\frac83 =\\boxed{",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "\\text{面積}= \\frac12(4)\\frac83+ \\frac12(4)\\frac83 =\\boxed{\\frac{32}",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": " \\frac12(4)\\frac83+ \\frac12(4)\\frac83 =\\boxed{\\frac{32}{3}}$",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\boxed",
+   "context": "4)\\frac83+ \\frac12(4)\\frac83 =\\boxed{\\frac{32}{3}}$",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "83+ \\frac12(4)\\frac83 =\\boxed{\\frac{32}{3}}$",
+   "anchor": null,
+   "quiz": "第3題｜聯立不等式的面積"
+  },
+  {
+   "id": "6af95540-cc94-83ee-a684-394882b52822",
+   "subject": "數學",
+   "title": "2. 直線與圓",
+   "rule": "tex-command",
+   "level": "confirmed",
+   "match": "\\frac",
+   "context": "相切表示圓心到直線的距離等於半徑： $r=\\frac{|3(1)+4(-1)-19|}{5} =4$圓方程式： ",
+   "anchor": null,
+   "quiz": "第5題｜由相切條件求圓"
+  },
+  {
+   "id": "6af9558a-5144-83e8-b71a-6caa5c591a9c",
+   "subject": "數學",
+   "title": "3. 多項式與函數",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "若沒有額外限制，任何實數都可以代入，所以定義域為全體實數 R。",
+   "anchor": "94bc5c72-ac76-4a4b-b9d5-2dadb5bf2895:vi28qp:1",
+   "quiz": null
+  },
+  {
+   "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
+   "subject": "物理",
+   "title": "6. 電磁波",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "script E",
+   "context": "∣E∣≈N∣ΔΦB∣Δt",
+   "anchor": "4b8645a7-614f-4823-aeeb-0a28667c0413:405axs:1",
+   "quiz": null
+  },
+  {
+   "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
+   "subject": "物理",
+   "title": "6. 電磁波",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "script E",
+   "context": "E",
+   "anchor": "4b8645a7-614f-4823-aeeb-0a28667c0413:168tlly:1",
+   "quiz": null
+  },
+  {
+   "id": "6b10ccba-0370-83ee-9f49-e3135aeecd4f",
+   "subject": "數學",
+   "title": "2. 函數與函數的極限",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "f:[1,∞)→R",
+   "anchor": "394d1ead-568f-4597-8a73-6cbc11693539:10dzkqp:1",
+   "quiz": null
+  },
+  {
+   "id": "6b10ccba-0370-83ee-9f49-e3135aeecd4f",
+   "subject": "數學",
+   "title": "2. 函數與函數的極限",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "則對應域是 R，但值域只是 [0,∞)。",
+   "anchor": "394d1ead-568f-4597-8a73-6cbc11693539:1o5u2uu:1",
+   "quiz": null
+  },
+  {
+   "id": "6b10ccba-0370-83ee-9f49-e3135aeecd4f",
+   "subject": "數學",
+   "title": "2. 函數與函數的極限",
+   "rule": "math-font-ignored",
+   "level": "confirmed",
+   "match": "double-struck R",
+   "context": "符號補充：R 是全體實數；[1,∞) 表示大於或等於 1 的所有實數，方括號代表包含端點。",
+   "anchor": "394d1ead-568f-4597-8a73-6cbc11693539:1mmndq4:1",
+   "quiz": null
+  },
+  {
+   "id": "6b12f116-a83c-83ec-a7b0-56263d6b83e7",
+   "subject": "化學",
+   "title": "2. 元素週期表與物質的狀態",
+   "rule": "markdown",
+   "level": "confirmed",
+   "match": "![",
+   "context": " ![주니어전자]톡톡 과학 - 물은 왜 0도에서 얼고 100",
+   "anchor": "4d269eeb-ef76-4f55-9bb8-f159f3cc83ba:bb98qy:1",
+   "quiz": null
+  },
+  {
+   "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
+   "subject": "物理",
+   "title": "3. 物體運動與運動學的發展",
+   "rule": "markdown",
+   "level": "confirmed",
+   "match": "**",
+   "context": "+5****m",
+   "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:1nlubyk:1",
+   "quiz": null
+  },
+  {
+   "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
+   "subject": "物理",
+   "title": "3. 物體運動與運動學的發展",
+   "rule": "markdown",
+   "level": "confirmed",
+   "match": "**",
+   "context": "+5****m",
+   "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:1nlubyk:1",
+   "quiz": null
+  }
+ ]
+}
