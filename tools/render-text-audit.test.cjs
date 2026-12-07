@@ -19,13 +19,24 @@ test('一條壞公式只算一處，不按指令數算', () => {
 });
 
 test('作答後文字只取該題型會顯示的欄位', () => {
-  const question = extra => ({ type: 'choice', answers: ['A'], explanation: '解', guidance: '引', reference: '參', ...extra });
+  const question = extra => ({ type: 'choice', answers: ['A'], options: [{ value: 'A' }, { value: 'B' }], explanation: '解', guidance: '引', reference: '參', ...extra });
   const groups = [{ questions: [question(), question({ answers: [] }), question({ type: 'essay' }), question({ type: 'reveal' }),
     question({ type: 'fill', answers: [['1'], []] })] }];
   const questions = [{ answers: ['A'], feedback: '回饋' }, { answers: [], feedback: '不會顯示' }];
   assert.deepEqual(answerTexts({ groups, questions }).map(item => item.field), [
     'quizGroups.0.questions.0.explanation', 'quizGroups.0.questions.0.guidance',
     'quizGroups.0.questions.2.reference', 'questions.0.feedback']);
+});
+
+test('跨行的簡單公式也算；兩個金額不算', () => {
+  assert.deepEqual(rules('例如 $x+\ny$。'), ['tex-raw']);
+  assert.deepEqual(rules('價格 $5 + $3 起'), []);
+});
+
+test('不可能答錯的選擇題，引導文字不會顯示', () => {
+  const choice = extra => ({ type: 'choice', answers: ['A'], options: [{ value: 'A' }], guidance: '引', ...extra });
+  const groups = [{ questions: [choice(), choice({ multiple: true }), choice({ options: [{ value: 'A' }, { value: 'B' }] })] }];
+  assert.deepEqual(answerTexts({ groups, questions: [] }).map(item => item.field), ['quizGroups.0.questions.2.guidance']);
 });
 
 test('正常中文、不等式、化學式不誤報', () => {

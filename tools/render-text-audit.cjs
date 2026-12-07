@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 
 // 文字規則：套在「畫面上看得到的一個區塊」上；公式、程式碼與 .math-fallback 已先拿掉。
 // 一條露出原始碼的公式算一處，不按裡面的指令數算。
-const formulaSpan = /\$\$[^$]+\$\$|\$(?=[^$]{0,400}?[\\^_=])[^$]{1,400}\$|\\\([\s\S]{1,400}?\\\)|\\\[[\s\S]{1,400}?\\\]/g;
+const formulaSpan = /\$\$[^$]+\$\$|\$(?=[^$]{0,400}?[\\^_=+<>])[^$]{1,400}\$(?!\d)|\\\([\s\S]{1,400}?\\\)|\\\[[\s\S]{1,400}?\\\]/g;
 // 不成對的殘片：同一區塊合併算一處
 const texFragment = /\\[a-zA-Z]{2,}|\\[()[\]]|\$\$|[A-Za-z0-9)\]][_^]\{/;
 const textRules = {
@@ -99,7 +99,10 @@ function answerTexts({ groups, questions }) {
       : question.type === 'choice' && question.answers.length > 0;
     if (graded) {
       add(`${at}.explanation`, question.explanation);
-      add(`${at}.guidance`, question.guidance);
+      // 沒有任何錯誤選法的選擇題，引導不會顯示
+      const canMiss = question.type === 'fill' || (question.multiple ? question.options.length > 1
+        : question.options.some(option => !question.answers.includes(option.value)));
+      if (canMiss) add(`${at}.guidance`, question.guidance);
     }
   }));
   questions.forEach((question, q) => {
