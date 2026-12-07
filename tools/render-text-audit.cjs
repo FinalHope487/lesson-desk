@@ -68,49 +68,60 @@ function collect(selector = '#body') {
   const report = (el, rule, match) => math.push({ rule, level: 'confirmed', match: match.slice(0, 80),
     context: (el.closest(blockSelector)?.textContent ?? '').replace(/\s+/g, ' ').slice(0, 60), ...where(el) });
   for (const el of root.querySelectorAll('.math-fallback')) if (visible(el)) report(el, 'math-fallback', el.textContent);
-  // Chrome（MathML Core）只認 mathvariant="normal"；空心字、花體等屬性會被默默忽略，顯示成普通字母
-  for (const el of root.querySelectorAll('math [mathvariant]:not([mathvariant="normal"])')) {
-    if (visible(el)) report(el, 'math-font-ignored', `${el.getAttribute('mathvariant')} ${el.textContent}`);
-  }
+  // 一條公式（一個 <math>）最多算一處
   for (const el of root.querySelectorAll('math')) {
-    if (visible(el) && /\\/.test(el.textContent.replace(el.querySelector('annotation')?.textContent ?? '', ''))) {
+    if (!visible(el)) continue;
+    // Chrome（MathML Core）只認 mathvariant="normal"；空心字、花體等屬性會被默默忽略，顯示成普通字母
+    const ignored = [...el.querySelectorAll('[mathvariant]:not([mathvariant="normal"])')];
+    if (ignored.length) {
+      report(el, 'math-font-ignored', ignored.map(node => `${node.getAttribute('mathvariant')} ${node.textContent}`).join(', '));
+    } else if (/\\/.test(el.textContent.replace(el.querySelector('annotation')?.textContent ?? '', ''))) {
       report(el, 'math-backslash', el.textContent);
     }
   }
   return { texts, math };
 }
 
-// 「看解答」題的參考答案本來就在畫面上，又會由 reveal 另畫一次：同樣內容只算畫面上那處
-function findingsOf({ texts, math }) {
-  const all = [
-    ...texts.flatMap(({ text, ...place }) => findInText(text).map(item => ({ ...item, ...place }))),
-    ...math,
-  ];
-  const key = item => [item.rule, item.match, item.context].join('\n');
-  const shown = new Map();
-  for (const item of all) if (!item.field) shown.set(key(item), (shown.get(key(item)) ?? 0) + 1);
-  return all.filter(item => {
-    const left = item.field ? shown.get(key(item)) ?? 0 : 0;
-    if (!left) return true;
-    shown.set(key(item), left - 1);
-    return false;
+const findingsOf = ({ texts, math }) => [
+  ...texts.flatMap(({ text, ...place }) => findInText(text).map(item => ({ ...item, ...place }))),
+  ...math,
+];
+
+// 送出作答後才會出現的文字。輸入是 Reader 整理過的題目；只取 reader.js 該題型真的會顯示的欄位。
+// 「看解答」的參考答案與申論的引導一開始就在畫面上，不在這裡重畫。
+function answerTexts({ groups, questions }) {
+  const found = [];
+  const add = (field, text) => { if (text) found.push({ field, text }); };
+  groups.forEach((group, g) => group.questions.forEach((question, q) => {
+    const at = `quizGroups.${g}.questions.${q}`;
+    if (question.type === 'essay') add(`${at}.reference`, question.reference);
+    const graded = question.type === 'fill' ? !question.answers.some(accepted => !accepted.length)
+      : question.type === 'choice' && question.answers.length > 0;
+    if (graded) {
+      add(`${at}.explanation`, question.explanation);
+      add(`${at}.guidance`, question.guidance);
+    }
+  }));
+  questions.forEach((question, q) => {
+    if (question?.answers.length) add(`questions.${q}.feedback`, question.feedback);
   });
+  return found;
 }
 
-// 作答後才出現的文字（解析、引導、參考答案、回饋）：不模擬作答，直接從教材資料取出
-function answerTexts(record) {
-  const found = [];
-  const walk = (value, field) => {
-    if (!value || typeof value !== 'object') return;
-    for (const [key, child] of Object.entries(value)) {
-      const name = field ? `${field}.${key}` : key;
-      if (typeof child === 'string' && /^(explanation|guidance|reference|feedback)$/.test(key) && child) {
-        found.push({ field: name, text: child });
-      } else if (key !== 'messages') walk(child, name);
-    }
-  };
-  walk(record, '');
-  return found;
+// 在頁面裡用 Reader 自己的函式整理題目
+function normalizedQuiz(record) {
+  return { groups: normalizeQuizGroups(record.quizGroups ?? []), questions: (record.questions ?? []).map(normalizeQuestion) };
+}
+
+// 缺任何一個渲染元件，Reader 仍會畫出正文，掃描結果就不可信
+function missingRenderers() {
+  const missing = [];
+  if (typeof marked === 'undefined') missing.push('marked');
+  if (typeof katex === 'undefined') missing.push('katex');
+  if (typeof LessonMarkdown === 'undefined') missing.push('LessonMarkdown');
+  if (!globalThis.LessonLegacyWidgets) missing.push('LessonLegacyWidgets');
+  if (!globalThis.LessonVisualization) missing.push('LessonVisualization');
+  return missing;
 }
 
 // 展開收合區，並用 Reader 同一個渲染函式把作答後的文字畫出來
@@ -147,7 +158,12 @@ async function main(args) {
     await page.route(/^https?:/, route => route.abort());
     let pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'domcontentloaded' });
+    page.on('requestfailed', request => {
+      if (request.url().startsWith('file:')) pageErrors.push('載入失敗：' + request.url().split('/').pop());
+    });
+    await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
+    const missing = await page.evaluate(missingRenderers);
+    if (missing.length || pageErrors.length) throw new Error('網站沒有完整載入：' + [...missing, ...pageErrors].join('、'));
     const catalog = await page.evaluate(() => JSON.parse(document.getElementById('course-catalog').textContent).conversations);
     const ids = new Set(catalog.map(item => item.conversationId));
     if (ids.size !== catalog.length) throw new Error('目錄的對話 ID 重複');
@@ -160,7 +176,8 @@ async function main(args) {
         await page.evaluate(async id => openLesson(library.get(id)), id);
         const loaded = await page.evaluate(id => activeId === id && !document.getElementById('body').hidden, id);
         if (!loaded) throw new Error('教材未載入');
-        await page.evaluate(reveal, answerTexts(lessonRecord(path.join(root, 'course-content', `${id}.js`))));
+        const quiz = await page.evaluate(normalizedQuiz, lessonRecord(path.join(root, 'course-content', `${id}.js`)));
+        await page.evaluate(reveal, answerTexts(quiz));
         const snapshot = await page.evaluate(collect);
         if (pageErrors.length) throw new Error('頁面錯誤：' + pageErrors[0]);
         findings.push(...findingsOf(snapshot).map(item => ({ id, subject, title, ...item })));
@@ -186,7 +203,7 @@ async function main(args) {
   if (failed.length || !lessons.length) process.exitCode = 1;
 }
 
-module.exports = { findInText, findingsOf, answerTexts, collect };
+module.exports = { findInText, findingsOf, answerTexts, collect, missingRenderers };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

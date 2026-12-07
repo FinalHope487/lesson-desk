@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { findInText, findingsOf, answerTexts, collect } = require('./render-text-audit.cjs');
+const { findInText, findingsOf, answerTexts, collect, missingRenderers } = require('./render-text-audit.cjs');
 
 const rules = text => findInText(text).map(item => item.rule);
 
@@ -18,17 +18,14 @@ test('一條壞公式只算一處，不按指令數算', () => {
   assert.deepEqual(rules('面積 $\\frac12(4)\\frac83=\\boxed{\\frac{32}{3}}$'), ['tex-raw']);
 });
 
-test('作答後才出現的文字從教材資料取出', () => {
-  const record = { messages: [{ guidance: '不取' }], quizGroups: [{ questions: [{ guidance: '再想', explanation: '因為' }] }] };
-  assert.deepEqual(answerTexts(record).map(item => item.field),
-    ['quizGroups.0.questions.0.guidance', 'quizGroups.0.questions.0.explanation']);
-});
-
-test('畫面上已有的參考答案不重複計；只在作答後出現的照算', () => {
-  const found = findingsOf({ math: [], texts: [
-    { text: '**壞', field: null }, { text: '**壞', field: 'reference' }, { text: '**另一段', field: 'guidance' },
-  ] });
-  assert.deepEqual(found.map(item => item.field), [null, 'guidance']);
+test('作答後文字只取該題型會顯示的欄位', () => {
+  const question = extra => ({ type: 'choice', answers: ['A'], explanation: '解', guidance: '引', reference: '參', ...extra });
+  const groups = [{ questions: [question(), question({ answers: [] }), question({ type: 'essay' }), question({ type: 'reveal' }),
+    question({ type: 'fill', answers: [['1'], []] })] }];
+  const questions = [{ answers: ['A'], feedback: '回饋' }, { answers: [], feedback: '不會顯示' }];
+  assert.deepEqual(answerTexts({ groups, questions }).map(item => item.field), [
+    'quizGroups.0.questions.0.explanation', 'quizGroups.0.questions.0.guidance',
+    'quizGroups.0.questions.2.reference', 'questions.0.feedback']);
 });
 
 test('正常中文、不等式、化學式不誤報', () => {
@@ -41,10 +38,12 @@ test('公式層級：失敗標記與被忽略的字型都算，正常公式不�
   try {
     const page = await browser.newPage();
     await page.setContent('<div id="body"><p data-anchor="a">實數 <math><mi mathvariant="double-struck">R</mi></math>' +
-      '<math><mi mathvariant="normal">m</mi></math><span class="math-fallback">\\bad{x}</span></p>' +
+      '<math><mi mathvariant="normal">m</mi></math><math><mi mathvariant="double-struck">Q</mi><mi mathvariant="double-struck">Z</mi></math><span class="math-fallback">\\bad{x}</span></p>' +
       '<p hidden>**看不到**</p></div>');
     const found = findingsOf(await page.evaluate(collect));
-    assert.deepEqual(found.map(item => item.rule).sort(), ['math-fallback', 'math-font-ignored']);
+    // 渲染元件沒載入要被認出來
+    assert.equal((await page.evaluate(missingRenderers)).length, 5);
+    assert.deepEqual(found.map(item => item.rule).sort(), ['math-fallback', 'math-font-ignored', 'math-font-ignored']);
   } finally {
     await browser.close();
   }
