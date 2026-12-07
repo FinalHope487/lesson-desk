@@ -984,7 +984,7 @@
         fill: item.count === state.frequency ? "var(--chart-0)" : "var(--chart-1)", "fill-opacity": 0.78 }));
       text(svg, x + barWidth / 2, y0 + 18, typeof item.count === "number" ? item.count.toLocaleString("zh-TW") : item.count);
     });
-    text(svg, x0, 20, "利息部分（本金 1,000 元除外）");
+    svg.append(createSvg("text", { x: x0, y: 20, class: "visualization-label" }, "利息部分（本金 1,000 元除外）"));
   }
 
   function drawRightRiemann(svg, state) {

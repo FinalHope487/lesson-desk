@@ -12,12 +12,12 @@
    }
   },
   "suspected": {
-   "total": 13,
-   "blocks": 13,
+   "total": 12,
+   "blocks": 12,
    "lessons": 12,
    "byRule": {
     "missing-control": 10,
-    "figure-overflow": 3
+    "figure-overflow": 2
    }
   },
   "minor": {
@@ -12083,19 +12083,6 @@
    "quiz": null,
    "field": null,
    "block": 4757
-  },
-  {
-   "id": "6b105e39-37b8-83ee-b52d-69d0b1611217",
-   "subject": "數學",
-   "title": "1. 數列的極限與無窮等比級數",
-   "rule": "figure-overflow",
-   "level": "suspected",
-   "match": "利息部分（本金 1,000 元除外）",
-   "context": "計息頻率與連續複利1212365100,000連續利息部分（本金 1,000 元除外）名目年利率（%）名目年利率（%）滑",
-   "anchor": "a24f9c9d-481d-46fb-bcbf-616678d56c2d:16da3tg:1",
-   "quiz": null,
-   "field": null,
-   "block": 6474
   },
   {
    "id": "6b105e39-37b8-83ee-b52d-69d0b1611217",

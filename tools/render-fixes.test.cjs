@@ -66,3 +66,12 @@ test('食鹽晶格上下左右相鄰的離子電荷相反', () => withReader(asy
   });
   assert.equal(same, 0);
 }));
+
+test('複利圖的標籤不從畫布左緣超出去', () => withReader(async page => {
+  await open(page, '6b105e39');
+  const outside = await page.evaluate(() => {
+    const label = [...document.querySelectorAll('#body svg text')].find(node => node.textContent.startsWith('利息部分'));
+    return label.ownerSVGElement.getBoundingClientRect().left - label.getBoundingClientRect().left;
+  });
+  assert.ok(outside <= 0, '超出 ' + outside);
+}));
