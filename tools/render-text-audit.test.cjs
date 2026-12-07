@@ -59,3 +59,24 @@ test('公式層級：失敗標記與被忽略的字型都算，正常公式不�
     await browser.close();
   }
 });
+
+test('Reader 把空心字與花體字畫成 Unicode 字母，不靠 Chrome 不支援的字型屬性', async () => {
+  const path = require('node:path');
+  const { pathToFileURL } = require('node:url');
+  const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.route(/^https?:/, route => route.abort());
+    await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+    const result = await page.evaluate(() => {
+      const node = document.createElement('div');
+      appendMarkdown(node, String.raw`$\mathbb{RQa}$ 與 $\mathcal{LA}$`);
+      return { text: [...node.querySelectorAll('math')].map(math => math.textContent),
+        variants: node.querySelectorAll('[mathvariant]:not([mathvariant="normal"])').length };
+    });
+    assert.deepEqual(result, { text: ['ℝℚ𝕒', 'ℒ𝒜'], variants: 0 });
+  } finally {
+    await browser.close();
+  }
+});

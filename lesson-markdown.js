@@ -200,6 +200,23 @@ const LessonMarkdown = (() => {
     return note;
   }
 
+  // Chrome 的 MathML Core 不理會 mathvariant="double-struck"／"script"，\mathbb R 會變成普通斜體 R。
+  // 改成直接放對應的 Unicode 字母；早年已收錄的字母不在連續區段，另列。
+  const alphabets = {
+    "double-struck": [0x1D538, 0x1D552, { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" }],
+    script: [0x1D49C, 0x1D4B6, { B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ", e: "ℯ", g: "ℊ", o: "ℴ" }]
+  };
+  function applyMathAlphabets(root) {
+    for (const node of root.querySelectorAll("[mathvariant]")) {
+      const alphabet = alphabets[node.getAttribute("mathvariant")];
+      if (!alphabet) continue;
+      const [upper, lower, exceptions] = alphabet;
+      node.textContent = node.textContent.replace(/[A-Za-z]/g, letter => exceptions[letter] ??
+        String.fromCodePoint(letter <= "Z" ? upper + letter.charCodeAt(0) - 65 : lower + letter.charCodeAt(0) - 97));
+      node.removeAttribute("mathvariant");
+    }
+  }
+
   function renderWithKatex(wrapper, source, block, parserError) {
     try {
       if (typeof katex !== "object") throw new Error("KaTeX 未載入");
@@ -208,6 +225,7 @@ const LessonMarkdown = (() => {
       const root = holder.content.querySelector("math");
       if (!root) throw new Error("KaTeX 未輸出 MathML");
       root.querySelector("annotation")?.remove();
+      applyMathAlphabets(root);
       root.setAttribute("display", block ? "block" : "inline");
       wrapper.append(root);
       wrapper.classList.add("typeset");
