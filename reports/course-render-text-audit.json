@@ -3,23 +3,20 @@
   "scanned": 146,
   "catalog": 146,
   "confirmed": {
-   "total": 200,
-   "blocks": 180,
-   "lessons": 14,
+   "total": 191,
+   "blocks": 171,
+   "lessons": 11,
    "byRule": {
     "dead-component": 190,
-    "matrix-lines": 8,
-    "empty-figure": 1,
     "broken-cards": 1
    }
   },
   "suspected": {
-   "total": 17,
-   "blocks": 17,
-   "lessons": 15,
+   "total": 13,
+   "blocks": 13,
+   "lessons": 12,
    "byRule": {
     "missing-control": 10,
-    "figure-text-overlap": 4,
     "figure-overflow": 3
    }
   },
@@ -817,19 +814,6 @@
    "block": -1
   },
   {
-   "id": "6afd79be-45d4-83ee-bcda-066079974065",
-   "subject": "化學",
-   "title": "12. 環境化學與污染物檢測",
-   "rule": "figure-text-overlap",
-   "level": "suspected",
-   "match": "+",
-   "context": "食鹽或蔗糖的粒子溶解+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−NaCl 晶格：Na⁺、Cl",
-   "anchor": "0f16d869-dbcb-46d1-a19d-66bcb8787b57:3yas40:1",
-   "quiz": null,
-   "field": null,
-   "block": 636
-  },
-  {
    "id": "6afd7a9d-38f0-83e8-bcd4-e23476d2a829",
    "subject": "化學",
    "title": "13. 綠色化學、資源保育與永續發展",
@@ -1051,19 +1035,6 @@
    "block": 1738
   },
   {
-   "id": "6afd578f-69fc-83e8-a5a0-c099e0b343fb",
-   "subject": "化學",
-   "title": "6. 共價鍵",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "電子域數常用混成模型2sp3sp24sp3",
-   "context": "電子域數常用混成模型2sp3sp24sp3",
-   "anchor": "a4da6e5d-3c46-4081-a6ed-992729b09713:nwdv5j:1",
-   "quiz": null,
-   "field": null,
-   "block": 1628
-  },
-  {
    "id": "6afd57ef-bf7c-83ee-9662-ce9fd0e6a08d",
    "subject": "化學",
    "title": "7. 價殼層電子對互斥理論與分子形狀",
@@ -1108,25 +1079,12 @@
    "title": "8. 分子極性與分子間作用力",
    "rule": "figure-overflow",
    "level": "suspected",
-   "match": "−161.5",
+   "match": "100",
    "context": "常壓下三種氫化物的沸點約略數值，單位 °C以表格形式查看下載為圖像常壓下三種氫化物的沸點沸點｜CH₄：−161.5−16",
    "anchor": "d5801458-188f-435d-a40c-1b9d22afd22b:cwoibt:1",
    "quiz": null,
    "field": null,
    "block": 896
-  },
-  {
-   "id": "6afd583c-8a64-83e8-82e1-9b7ee437d461",
-   "subject": "化學",
-   "title": "8. 分子極性與分子間作用力",
-   "rule": "figure-text-overlap",
-   "level": "suspected",
-   "match": "+",
-   "context": "離子或分子在水中的分散+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−NaCl 晶格：Na⁺、C",
-   "anchor": "d5801458-188f-435d-a40c-1b9d22afd22b:3yas40:1",
-   "quiz": null,
-   "field": null,
-   "block": 1430
   },
   {
    "id": "6afd583c-8a64-83e8-82e1-9b7ee437d461",
@@ -1166,19 +1124,6 @@
    "quiz": null,
    "field": "quizGroups.1.questions.0.guidance",
    "block": 3447
-  },
-  {
-   "id": "6afd52ed-e4e0-83e8-80ed-187991462cf6",
-   "subject": "化學",
-   "title": "2. 化學反應中的能量變化",
-   "rule": "figure-text-overlap",
-   "level": "suspected",
-   "match": "+",
-   "context": "鹽或糖在水中的溶解+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−NaCl 晶格：Na⁺、Cl⁻",
-   "anchor": "3dcaee9f-be82-4277-ac9d-9602af2db2de:3yas40:1",
-   "quiz": null,
-   "field": null,
-   "block": 1984
   },
   {
    "id": "6afd52ed-e4e0-83e8-80ed-187991462cf6",
@@ -1374,19 +1319,6 @@
    "quiz": null,
    "field": null,
    "block": 1461
-  },
-  {
-   "id": "6afd54da-7e70-83ec-8771-36f269ff7846",
-   "subject": "化學",
-   "title": "8. 溶液中的溶解特性",
-   "rule": "figure-text-overlap",
-   "level": "suspected",
-   "match": "+",
-   "context": "食鹽或蔗糖的粒子溶解模型+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−+−NaCl 晶格：Na⁺、",
-   "anchor": "e1365503-83ba-4156-add6-2e89363e115c:3yas40:1",
-   "quiz": null,
-   "field": null,
-   "block": 164
   },
   {
    "id": "6afd5572-9ea0-83ee-81b7-0d775b578b48",
@@ -1816,97 +1748,6 @@
    "quiz": null,
    "field": null,
    "block": 2711
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[11162−11312−12]",
-   "context": "[11162−11312−12]",
-   "anchor": "69f62a0f-1f57-4f7b-addc-53d9883c392e:7wpyho:1",
-   "quiz": null,
-   "field": null,
-   "block": 2219
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[11160−3−1−901−2−4]",
-   "context": "[11160−3−1−901−2−4]",
-   "anchor": "69f62a0f-1f57-4f7b-addc-53d9883c392e:1cmehgi:1",
-   "quiz": null,
-   "field": null,
-   "block": 2422
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[111600−7−2101−2−4]",
-   "context": "[111600−7−2101−2−4]",
-   "anchor": "69f62a0f-1f57-4f7b-addc-53d9883c392e:ex1jqs:1",
-   "quiz": null,
-   "field": null,
-   "block": 2512
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[113002]",
-   "context": "[113002]",
-   "anchor": "69f62a0f-1f57-4f7b-addc-53d9883c392e:oaipfk:1",
-   "quiz": null,
-   "field": null,
-   "block": 2597
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[113000]",
-   "context": "[113000]",
-   "anchor": "69f62a0f-1f57-4f7b-addc-53d9883c392e:lpdlyi:1",
-   "quiz": null,
-   "field": null,
-   "block": 2664
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[11142−11812−1−3]",
-   "context": "(1) 增廣矩陣 [11142−11812−1−3]。",
-   "anchor": null,
-   "quiz": null,
-   "field": "quizGroups.0.questions.1.reference",
-   "block": 7686
-  },
-  {
-   "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
-   "subject": "數學",
-   "title": "3. 聯立方程式與矩陣",
-   "rule": "matrix-lines",
-   "level": "confirmed",
-   "match": "[11140−3−1001−2−7]",
-   "context": "(2) R2−2R1、R3−R1：[11140−3−1001−2−7]。交換 R2,R3 後 R3+3R2：第三列變為 ",
-   "anchor": null,
-   "quiz": null,
-   "field": "quizGroups.0.questions.1.reference",
-   "block": 7739
   },
   {
    "id": "6af9590b-e9f8-83ee-86ad-a6f985f07b9d",
@@ -12255,19 +12096,6 @@
    "quiz": null,
    "field": null,
    "block": 6474
-  },
-  {
-   "id": "6b105e39-37b8-83ee-b52d-69d0b1611217",
-   "subject": "數學",
-   "title": "1. 數列的極限與無窮等比級數",
-   "rule": "empty-figure",
-   "level": "confirmed",
-   "match": "學習自我評量",
-   "context": "學習自我評量能正確解釋極限，而不將無窮大視為普通數值。能區分收斂、發散、有界與振盪。能判斷極限四則運算的適用條件。能處理",
-   "anchor": "a24f9c9d-481d-46fb-bcbf-616678d56c2d:x6gk3q:1",
-   "quiz": null,
-   "field": null,
-   "block": 8428
   },
   {
    "id": "6b105e39-37b8-83ee-b52d-69d0b1611217",

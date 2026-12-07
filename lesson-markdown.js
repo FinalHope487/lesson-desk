@@ -226,6 +226,22 @@ const LessonMarkdown = (() => {
     }
   }
 
+  // Chrome 的 MathML Core 也不畫 mtable 的 columnlines／rowlines：改用儲存格邊框，增廣矩陣的直線才看得到
+  function applyTableLines(root) {
+    for (const table of root.querySelectorAll("mtable[columnlines], mtable[rowlines]")) {
+      const list = name => (table.getAttribute(name) ?? "none").trim().split(" ");
+      const columns = list("columnlines"), rows = list("rowlines");
+      // 清單比間隔數短時，最後一個值沿用到底
+      const line = (values, index) => values[Math.min(index, values.length - 1)];
+      Array.from(table.children).forEach((row, y, all) => Array.from(row.children).forEach((cell, x, cells) => {
+        if (x < cells.length - 1 && line(columns, x) !== "none") cell.style.borderRight = "1px " + line(columns, x);
+        if (y < all.length - 1 && line(rows, y) !== "none") cell.style.borderBottom = "1px " + line(rows, y);
+      }));
+      table.removeAttribute("columnlines");
+      table.removeAttribute("rowlines");
+    }
+  }
+
   function renderWithKatex(wrapper, source, block, parserError) {
     try {
       if (typeof katex !== "object") throw new Error("KaTeX 未載入");
@@ -235,6 +251,7 @@ const LessonMarkdown = (() => {
       if (!root) throw new Error("KaTeX 未輸出 MathML");
       root.querySelector("annotation")?.remove();
       applyMathAlphabets(root);
+      applyTableLines(root);
       root.setAttribute("display", block ? "block" : "inline");
       wrapper.append(root);
       wrapper.classList.add("typeset");

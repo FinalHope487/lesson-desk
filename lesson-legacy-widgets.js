@@ -316,7 +316,7 @@
     const caption = document.createElement("figcaption");
     caption.textContent = spec.title;
     const svg = createSvg("svg", { viewBox: "0 0 400 220", role: "img", "aria-label": spec.title });
-    if (spec.type === "selfAssessment") svg.hidden = true;
+    if (spec.type === "selfAssessment") svg.setAttribute("hidden", "");
     const controlsNode = document.createElement("div");
     controlsNode.className = "visualization-controls";
     const widgetId = "legacy-control-" + (++nextWidgetId);
@@ -1365,8 +1365,8 @@
       };
       if (state.stage === 0) {
         for (let pair = 0; pair < 18; pair++) {
-          const x = 91 + (pair % 6) * 42, y = 146 + Math.floor(pair / 6) * 10;
-          drawIon(x - 6, y, true); drawIon(x + 6, y, false);
+          const row = Math.floor(pair / 6), x = 91 + (pair % 6) * 42, y = 143 + row * 13;
+          drawIon(x - 6, y, row % 2 === 0); drawIon(x + 6, y, row % 2 !== 0);
         }
       } else if (state.stage === 1) {
         for (let index = 0; index < 16; index++) {
@@ -1377,8 +1377,8 @@
           if ([4, 5, 10, 11].includes(index)) hydrateIon(x, y, positive);
         }
         for (let pair = 0; pair < 10; pair++) {
-          const x = 105 + (pair % 5) * 42, y = 148 + Math.floor(pair / 5) * 10;
-          drawIon(x - 6, y, true); drawIon(x + 6, y, false);
+          const row = Math.floor(pair / 5), x = 105 + (pair % 5) * 42, y = 148 + row * 13;
+          drawIon(x - 6, y, row % 2 === 0); drawIon(x + 6, y, row % 2 !== 0);
         }
       } else {
         for (let index = 0; index < 36; index++) {

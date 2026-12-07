@@ -852,7 +852,9 @@ function drawChart(figure, spec) {
   const plot = { x: margin.left, y: margin.top, w: width - margin.left - margin.right, h: height - margin.top - margin.bottom };
   const yRange = { low: Math.min(...ys), high: Math.max(...ys) };
   if (kind === "bar") { yRange.low = Math.min(yRange.low, 0); yRange.high = Math.max(yRange.high, 0); }
-  const fixedLow = typeof spec.yAxisMin === "number", fixedHigh = typeof spec.yAxisMax === "number";
+  // 指定的界線蓋不住資料時改用自動範圍，否則長條與點會畫到座標軸外
+  const fixedLow = typeof spec.yAxisMin === "number" && spec.yAxisMin <= Math.min(...ys);
+  const fixedHigh = typeof spec.yAxisMax === "number" && spec.yAxisMax >= Math.max(...ys);
   if (fixedLow) yRange.low = spec.yAxisMin;
   if (fixedHigh) yRange.high = spec.yAxisMax;
   const yAxis = chartDomain(yRange.low, yRange.high, fixedLow, fixedHigh);
