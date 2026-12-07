@@ -11,8 +11,8 @@ const formulaSpan = /\$\$[^$]+\$\$|\$(?=[^$]{0,400}?[\\^_=+<>])[^$]{1,400}\$(?!\
 // 不成對的殘片：同一區塊合併算一處
 const texFragment = /\\[a-zA-Z]{2,}|\\[()[\]]|\$\$|[A-Za-z0-9)\]][_^]\{/;
 const textRules = {
-  // 滑桿、按鈕、選項框等元件被匯出成字面佔位字，學生無法操作
-  'dead-component': /\[(?:滑桿|按鈕|下拉選單|輸入框|核取方塊|開關)[：:][^\]\n]{0,30}\]|[☐☑]\s*[A-E]/g,
+  // 滑桿、按鈕、作答欄、核取方塊、評量外殼等元件被匯出成字面文字，學生無法操作
+  'dead-component': /\[(?:滑桿|按鈕|填答欄位|作答欄位|輸入欄位提示文字)[：:][^\]\n]{0,200}\]|[☐☑]|客觀題總分|已作答\s*\/\s*題/g,
   'markdown': /\*\*|~~|```|(?:^|\n)#{1,6}\s|!\[|\]\(https?:|\|\s*:?-{3,}|\\[.*#|_]/g,
   // 標籤名後只能接 >、/> 或「屬性=」，否則「a<b 且 b>c」這種不等式會被當成標籤
   'html': /<\/?(?:br|sub|sup|div|span|p|b|i|em|strong|table|tr|td|svg|path|img)\s*\/?>|<(?:div|span|p|table|td|svg|path|img)\s+[a-z-]+=[^>]*>|&(?:nbsp|amp|lt|gt|quot|#\d+);/gi,
@@ -81,7 +81,58 @@ function collect(selector = '#body') {
       report(el, 'math-backslash', el.textContent);
     }
   }
+  // 卡片、示意圖與公式版面：沒有露出原始碼，但畫面是壞的
+  const flag = (el, rule, level, match) => math.push({ rule, level, match: match.replace(/\s+/g, ' ').slice(0, 80),
+    context: (el.closest('.reading-block')?.textContent ?? el.textContent).replace(/\s+/g, ' ').slice(0, 60), ...where(el) });
+  for (const el of root.querySelectorAll('.lesson-cards')) {
+    if (visible(el) && el.children.length < 2) flag(el, 'broken-cards', 'confirmed', el.textContent);
+  }
+  for (const svg of root.querySelectorAll('svg')) {
+    if (!visible(svg)) continue;
+    const frame = svg.getBoundingClientRect();
+    if (frame.width < 2 || frame.height < 2 || !svg.querySelector('path, rect, circle, line, text, polyline, polygon, ellipse, image, use')) {
+      flag(svg, 'empty-figure', 'confirmed', svg.getAttribute('aria-label') ?? 'svg');
+      continue;
+    }
+    const labels = [...svg.querySelectorAll('text')].filter(visible)
+      .map(node => ({ text: node.textContent, box: node.getBoundingClientRect() })).filter(item => item.box.width > 0);
+    const outside = labels.find(({ box }) => box.left < frame.left - 3 || box.right > frame.right + 3
+      || box.top < frame.top - 3 || box.bottom > frame.bottom + 3);
+    if (outside) flag(svg, 'figure-overflow', 'confirmed', outside.text);
+    // 重疊可能是刻意的疊字，列為疑似
+    const overlap = labels.find(({ box: a }, i) => labels.slice(i + 1).some(({ box: b }) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4
+      && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.4 * Math.min(a.height, b.height)));
+    if (overlap) flag(svg, 'figure-text-overlap', 'suspected', overlap.text);
+  }
+  for (const el of root.querySelectorAll('math')) {
+    if (!visible(el)) continue;
+    // Chrome 不畫 mtable 的框線屬性：增廣矩陣的直線、表格公式的橫線會消失
+    if ([...el.querySelectorAll('mtable')].some(table => ['columnlines', 'rowlines', 'frame']
+      .some(name => /solid|dashed/.test(table.getAttribute(name) ?? '')))) flag(el, 'matrix-lines', 'confirmed', el.textContent);
+    // 以下兩類讀得懂但不好看，另計
+    for (const node of el.querySelectorAll('msup, msubsup')) {
+      if (node.lastElementChild?.textContent.trim() === '°') flag(el, 'raised-degree', 'minor', node.textContent);
+    }
+    for (const node of el.querySelectorAll('mi')) {
+      if (/^(sin|cos|tan|log|ln)$/.test(node.textContent) && /^(mn|mi)$/.test(node.nextElementSibling?.localName ?? '')) {
+        flag(el, 'function-spacing', 'minor', node.textContent + node.nextElementSibling.textContent);
+      }
+    }
+  }
   return { texts, math };
+}
+
+// 原頁擷取（私有，不一定存在）裡的互動控制項比畫面上多幾個
+function originalControls(capture) {
+  if (!fs.existsSync(capture)) return null;
+  return (JSON.parse(fs.readFileSync(capture, 'utf8')).observations ?? [])
+    .reduce((sum, item) => sum + (item.code?.match(/__dil\.jsx\("(?:slider|segmented-control|select|pressable)"/g)?.length ?? 0), 0);
+}
+
+function shownControls() {
+  return [...document.querySelectorAll('#body input[type=range], #body select, #body [role=tablist], #body .segmented')]
+    .filter(el => !el.closest('.quiz-item, .quiz-group, .annotation, .annotations') && el.checkVisibility()).length;
 }
 
 const findingsOf = ({ texts, math }) => [
@@ -158,6 +209,7 @@ async function main(args) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const findings = [], failed = [];
   let lessons = [];
+  let captured = 0;
   try {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
     await page.route(/^https?:/, route => route.abort());
@@ -186,6 +238,12 @@ async function main(args) {
         const snapshot = await page.evaluate(collect);
         if (pageErrors.length) throw new Error('頁面錯誤：' + pageErrors[0]);
         findings.push(...findingsOf(snapshot).map(item => ({ id, subject, title, ...item })));
+        const original = originalControls(path.join(root, '.course-batch', 'original-pages', `${id}.json`));
+        if (original === null) continue;
+        captured++;
+        const shown = await page.evaluate(shownControls);
+        if (original > shown) findings.push({ id, subject, title, rule: 'missing-control', level: 'suspected',
+          match: `原頁 ${original} 個，畫面 ${shown} 個`, context: '', anchor: null, quiz: null, field: null, block: -1 });
       } catch (error) {
         failed.push({ id, title, error: error.message.split('\n')[0] });
       }
@@ -201,7 +259,8 @@ async function main(args) {
     return { total: list.length, blocks, lessons: new Set(list.map(item => item.id)).size, byRule };
   };
   const summary = { scanned: lessons.length - failed.length, catalog: lessons.length,
-    confirmed: summarize('confirmed'), suspected: summarize('suspected'), failed };
+    confirmed: summarize('confirmed'), suspected: summarize('suspected'), minor: summarize('minor'),
+    originalCaptures: captured, failed };
   const output = path.join(root, 'reports', wanted.length ? 'course-render-text-audit-selected.json' : 'course-render-text-audit.json');
   fs.writeFileSync(output, JSON.stringify({ summary, findings }, null, 1) + '\n');
   console.log(JSON.stringify(summary, null, 1));

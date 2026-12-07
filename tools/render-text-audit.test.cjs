@@ -46,6 +46,31 @@ test('被匯出成佔位字的元件要算', () => {
   assert.deepEqual(rules('濃度 [H+] 與選項 A.'), []);
 });
 
+test('各種匯出名稱的佔位字與任何勾選框都算', () => {
+  assert.deepEqual(rules('☐ 10 顆☑ 100 顆'), ['dead-component', 'dead-component']);
+  assert.deepEqual(rules('[填答欄位：輸入數值] [作答欄位：說明理由] [輸入欄位提示文字：答案]'), Array(3).fill('dead-component'));
+  assert.deepEqual(rules('客觀題總分'), ['dead-component']);
+});
+
+test('卡片、示意圖與公式版面的壞法各自抓得到', async () => {
+  const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<div id="body"><div class="lesson-cards"><div>只剩一張</div></div>' +
+      '<svg width="100" height="50"></svg>' +
+      '<svg width="100" height="50"><text x="10" y="200">超出</text></svg>' +
+      '<svg width="100" height="50"><text x="10" y="20">重疊字</text><text x="12" y="21">重疊字</text></svg>' +
+      '<math><mtable columnlines="solid"><mtr><mtd><mn>1</mn></mtd></mtr></mtable></math>' +
+      '<math><msup><mn>30</mn><mo>°</mo></msup><mi>cos</mi><mn>2</mn></math></div>');
+    const found = findingsOf(await page.evaluate(collect)).map(item => `${item.level} ${item.rule}`).sort();
+    assert.deepEqual(found, ['confirmed broken-cards', 'confirmed empty-figure', 'confirmed figure-overflow',
+      'confirmed matrix-lines', 'minor function-spacing', 'minor raised-degree', 'suspected figure-text-overlap']);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('正常中文、不等式、化學式不誤報', () => {
   assert.deepEqual(rules('若 a<b 且 b>c，則 [Ar] 與 |x| 照常顯示；價格 $5。'), []);
 });
