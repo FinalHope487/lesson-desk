@@ -42,8 +42,8 @@
 **會改變什麼**：教材正文、比對工具；逐篇驗收版本再次失效。
 **做後回退代價**：`git revert` 相關 commit；改版期間學生加在被改段落上的註解，回退後不會自動搬回。
 
-### [now] 畫面上渲染失敗的文字：13 篇 41 處
-**具體細節**：`node tools/render-text-audit.cjs` 於 2026-12-08 掃完 146 篇。公式字型被 Chrome 忽略 21 處（`\mathbb`、`\mathcal`，ℝℚℤ 顯示成普通斜體）；`6af95540` 用 `$…$` 寫的跨行公式整段露出原始碼 14 處；互動元件殘留「目前的選取項目無法使用」3 處；Markdown 記號殘留 3 處（`6b12ec91` 兩處、`6b12f116` 一處）。逐筆位置在 `reports/course-render-text-audit.json`。
+### [now] 畫面上渲染失敗的文字：13 篇 31 處
+**具體細節**：`node tools/render-text-audit.cjs` 於 2026-12-08 掃完 146 篇。公式字型被 Chrome 忽略 21 處（`\mathbb`、`\mathcal`，ℝℚℤ 顯示成普通斜體）；`6af95540` 用 `$…$` 寫的跨行公式整段露出原始碼 4 條；互動元件殘留「目前的選取項目無法使用」3 處；Markdown 記號殘留 3 處（`6b12ec91` 兩處、`6b12f116` 一處）。逐筆位置在 `reports/course-render-text-audit.json`。
 **怎麼做**：字型在 Reader 改成輸出對應的 Unicode 字母（ℝ、ℚ、ℤ、ℰ），一次解決 21 處；其餘改教材，用 `tools/patch-lesson-text.cjs` 保留註解。改完重跑偵測器應為 0。
 **會改變什麼**：`reader.js` 或 `lesson-markdown.js`、`6af95540` 等 6 篇教材；改過的篇目逐篇驗收版本失效。
 **做後回退代價**：`git revert` 該 commit。
