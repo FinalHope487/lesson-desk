@@ -43,6 +43,7 @@ test('自我評量清單上方沒有空白圖框', () => withReader(async page =
 test('長條圖的長條不超出座標軸', () => withReader(async page => {
   for (const short of ['6afd583c', '6afd75aa']) {
     await open(page, short);
+    assert.ok(await page.locator('#body .chart-bar').count() > 0, short + ' 沒畫出長條');
     const outside = await page.evaluate(() => [...document.querySelectorAll('#body .chart-plot')].flatMap(plot => {
       const lines = [...plot.querySelectorAll('.chart-grid line')].flatMap(line => [line.y1.baseVal.value, line.y2.baseVal.value]);
       const top = Math.min(...lines), bottom = Math.max(...lines);
