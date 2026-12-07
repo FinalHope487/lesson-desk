@@ -79,6 +79,10 @@ function collect(selector = '#body') {
       report(el, 'math-font-ignored', ignored.map(node => `${node.getAttribute('mathvariant')} ${node.textContent}`).join(', '));
     } else if (/\\/.test(el.textContent.replace(el.querySelector('annotation')?.textContent ?? '', ''))) {
       report(el, 'math-backslash', el.textContent);
+    } else if ([...el.querySelectorAll('mtable')].some(table => ['columnlines', 'rowlines', 'frame']
+      .some(name => /solid|dashed/.test(table.getAttribute(name) ?? '')))) {
+      // Chrome 不畫 mtable 的框線屬性：增廣矩陣的直線、表格公式的橫線會消失
+      report(el, 'matrix-lines', el.textContent);
     }
   }
   // 卡片、示意圖與公式版面：沒有露出原始碼，但畫面是壞的
@@ -98,7 +102,8 @@ function collect(selector = '#body') {
       .map(node => ({ text: node.textContent, box: node.getBoundingClientRect() })).filter(item => item.box.width > 0);
     const outside = labels.find(({ box }) => box.left < frame.left - 3 || box.right > frame.right + 3
       || box.top < frame.top - 3 || box.bottom > frame.bottom + 3);
-    if (outside) flag(svg, 'figure-overflow', 'confirmed', outside.text);
+    // 圖允許畫到框外時字仍看得到，只列疑似
+    if (outside) flag(svg, 'figure-overflow', getComputedStyle(svg).overflow === 'visible' ? 'suspected' : 'confirmed', outside.text);
     // 重疊可能是刻意的疊字，列為疑似
     const overlap = labels.find(({ box: a }, i) => labels.slice(i + 1).some(({ box: b }) =>
       Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4
@@ -107,9 +112,6 @@ function collect(selector = '#body') {
   }
   for (const el of root.querySelectorAll('math')) {
     if (!visible(el)) continue;
-    // Chrome 不畫 mtable 的框線屬性：增廣矩陣的直線、表格公式的橫線會消失
-    if ([...el.querySelectorAll('mtable')].some(table => ['columnlines', 'rowlines', 'frame']
-      .some(name => /solid|dashed/.test(table.getAttribute(name) ?? '')))) flag(el, 'matrix-lines', 'confirmed', el.textContent);
     // 以下兩類讀得懂但不好看，另計
     for (const node of el.querySelectorAll('msup, msubsup')) {
       if (node.lastElementChild?.textContent.trim() === '°') flag(el, 'raised-degree', 'minor', node.textContent);

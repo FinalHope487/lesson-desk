@@ -61,11 +61,14 @@ test('卡片、示意圖與公式版面的壞法各自抓得到', async () => {
       '<svg width="100" height="50"></svg>' +
       '<svg width="100" height="50"><text x="10" y="200">超出</text></svg>' +
       '<svg width="100" height="50"><text x="10" y="20">重疊字</text><text x="12" y="21">重疊字</text></svg>' +
+      '<svg width="100" height="50" style="overflow:visible"><text x="10" y="200">畫布外看得到</text></svg>' +
       '<math><mtable columnlines="solid"><mtr><mtd><mn>1</mn></mtd></mtr></mtable></math>' +
+      '<math><mtable columnlines="solid"><mtr><mtd><mi mathvariant="double-struck">R</mi></mtd></mtr></mtable></math>' +
       '<math><msup><mn>30</mn><mo>°</mo></msup><mi>cos</mi><mn>2</mn></math></div>');
     const found = findingsOf(await page.evaluate(collect)).map(item => `${item.level} ${item.rule}`).sort();
     assert.deepEqual(found, ['confirmed broken-cards', 'confirmed empty-figure', 'confirmed figure-overflow',
-      'confirmed matrix-lines', 'minor function-spacing', 'minor raised-degree', 'suspected figure-text-overlap']);
+      'confirmed math-font-ignored', 'confirmed matrix-lines', 'minor function-spacing', 'minor raised-degree',
+      'suspected figure-overflow', 'suspected figure-text-overlap']);
   } finally {
     await browser.close();
   }
