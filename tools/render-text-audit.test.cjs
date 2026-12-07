@@ -71,11 +71,23 @@ test('Reader 把空心字與花體字畫成 Unicode 字母，不靠 Chrome 不�
     await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
     const result = await page.evaluate(() => {
       const node = document.createElement('div');
-      appendMarkdown(node, String.raw`$\mathbb{RQa}$ 與 $\mathcal{LA}$`);
-      return { text: [...node.querySelectorAll('math')].map(math => math.textContent),
-        variants: node.querySelectorAll('[mathvariant]:not([mathvariant="normal"])').length };
+      appendMarkdown(node, String.raw`$\mathbb{RQa}$ 與 $\mathcal{LA}$ 與 $\mathbb{109}$`);
+      const variants = () => node.querySelectorAll('[mathvariant]:not([mathvariant="normal"])').length;
+      const converted = { text: [...node.querySelectorAll('math')].map(math => math.textContent), variants: variants() };
+      // 沒有對應字母的符號要保留屬性，偵測器才看得到它沒被畫出來
+      appendMarkdown(node, String.raw`$\mathbb{\Gamma}$`);
+      // 整張對照表：數學字母做 NFKC 正規化應還原成原字母
+      const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const sources = [['mathbb', upper + upper.toLowerCase() + '0123456789'], ['mathcal', upper]];
+      const wrong = sources.filter(([command, letters]) => {
+        const table = document.createElement('div');
+        appendMarkdown(table, `$\\${command}{${letters}}$`);
+        const shown = table.querySelector('math')?.textContent ?? '';
+        return shown === letters || shown.normalize('NFKC') !== letters;
+      }).map(([command]) => command);
+      return { ...converted, unmapped: variants(), wrong };
     });
-    assert.deepEqual(result, { text: ['ℝℚ𝕒', 'ℒ𝒜'], variants: 0 });
+    assert.deepEqual(result, { text: ['ℝℚ𝕒', 'ℒ𝒜', '𝟙𝟘𝟡'], variants: 0, unmapped: 1, wrong: [] });
   } finally {
     await browser.close();
   }

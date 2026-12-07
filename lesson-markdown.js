@@ -202,18 +202,25 @@ const LessonMarkdown = (() => {
 
   // Chrome 的 MathML Core 不理會 mathvariant="double-struck"／"script"，\mathbb R 會變成普通斜體 R。
   // 改成直接放對應的 Unicode 字母；早年已收錄的字母不在連續區段，另列。
+  // 各字型的起點（大寫 A、小寫 a、數字 0；花體沒有數字）與例外字母
   const alphabets = {
-    "double-struck": [0x1D538, 0x1D552, { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" }],
-    script: [0x1D49C, 0x1D4B6, { B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ", e: "ℯ", g: "ℊ", o: "ℴ" }]
+    "double-struck": [0x1D538, 0x1D552, 0x1D7D8, { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" }],
+    script: [0x1D49C, 0x1D4B6, null, { B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ", e: "ℯ", g: "ℊ", o: "ℴ" }]
   };
   function applyMathAlphabets(root) {
     for (const node of root.querySelectorAll("[mathvariant]")) {
       const alphabet = alphabets[node.getAttribute("mathvariant")];
       if (!alphabet) continue;
-      const [upper, lower, exceptions] = alphabet;
-      node.textContent = node.textContent.replace(/[A-Za-z]/g, letter => exceptions[letter] ??
-        String.fromCodePoint(letter <= "Z" ? upper + letter.charCodeAt(0) - 65 : lower + letter.charCodeAt(0) - 97));
-      node.removeAttribute("mathvariant");
+      const [upper, lower, digit, exceptions] = alphabet;
+      let complete = true;
+      node.textContent = Array.from(node.textContent, char => {
+        const [first, base] = /[A-Z]/.test(char) ? ["A", upper] : /[a-z]/.test(char) ? ["a", lower]
+          : /[0-9]/.test(char) ? ["0", digit] : [null, null];
+        if (base === null) { complete = false; return char; }
+        return exceptions[char] ?? String.fromCodePoint(base + char.charCodeAt(0) - first.charCodeAt(0));
+      }).join("");
+      // 有轉不了的字就保留屬性，偵測器才找得到
+      if (complete) node.removeAttribute("mathvariant");
     }
   }
 
