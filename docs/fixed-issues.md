@@ -94,3 +94,4 @@
 | 用 `file:` 網址預覽 | 6993f48 | 有：`tools/hooks/test_browser_guard.py` | |
 | 偵測器計數不準（按指令數算、漏掉作答後文字與跨行公式、部分掃描算成功） | b6d645b、81f6ee6、127366a、4534e07 | 有：`render-text-audit` 測試 | |
 | 原頁比對把跳脫字元、LaTeX 指令、不等式當成缺字 | fee705d、b69071b | 待補 | 測試：`compare-original-layout` 的正規化用這幾個案例 |
+| 《直線運動》章末題組後面殘留原頁成績面板的外框文字 | 手改 `course-content/6af8b2ab` | 有：`render-text-audit` 偵測 | |
