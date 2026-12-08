@@ -292,6 +292,28 @@ test('取代題組的元件載入後操作時出錯，原本的題組回來', as
   await page.locator('#body .quiz-group textarea').waitFor({ timeout: 5000 });
 });
 
+test('《電流與電路》：嵌回計算題後，舊題組寫過的作答重開網頁仍在儲存與備份裡', async t => {
+  const { page } = await openReader(t);
+  const open = widgets => page.evaluate(async widgets => {
+    if (!widgets) window.lessonWidgetIndex = {};
+    await openLesson(library.get([...library.keys()].find(key => key.startsWith('6af8cab5'))));
+  }, widgets);
+  // 換版前：沒有元件，在第四組題組作答並提交
+  await open(false);
+  const group = page.locator('#body .quiz-group').last();
+  await group.locator('textarea').first().fill('我先前的作答');
+  await group.locator('button[type="submit"]').click();
+  await page.reload();
+  await open(true);
+  await page.waitForFunction(() => document.querySelectorAll('#body .lesson-original-widget[data-state="ready"]').length === 4);
+  assert.equal(await page.locator('#body .quiz-group').count(), 3);
+  const frame = await (await page.$('#body .lesson-original-widget iframe')).contentFrame();
+  assert.ok(await frame.locator('input').count() && await frame.locator('button', { hasText: '提交' }).count());
+  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.getElementById('save').click())]);
+  const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  assert.ok(Object.values(backup.responses).some(values => values.includes('我先前的作答')));
+});
+
 test('框不能把自己導到外站', async t => {
   const { page, outside } = await openReader(t);
   outside.length = 0;
