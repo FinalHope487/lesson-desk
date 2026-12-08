@@ -161,8 +161,12 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
   const specifications = rules.widgets.specifications.filter(spec => spec.lessonId === record.conversationId);
   const widgetTypes = new Set([...(requirements.widgets ?? []), ...specifications.map(spec => spec.type)]);
   for (const type of widgetTypes) {
-    const matches = planned.filter(widget => widget.spec.type === type).length;
-    if (matches !== 1) issue('widget-binding', specifications.find(spec => spec.type === type)?.title ?? type, { expected: 1, actual: matches });
+    // 同型模型可以有好幾個，每一份規格都要剛好綁到一次
+    const declared = specifications.filter(spec => spec.type === type);
+    const expected = declared.length || 1;
+    const bound = planned.filter(widget => widget.spec.type === type);
+    const actual = new Set(bound.map(widget => widget.spec)).size;
+    if (bound.length !== expected || actual !== expected) issue('widget-binding', declared[0]?.title ?? type, { expected, actual: bound.length });
   }
   const links = new Set();
   marked.walkTokens(tokens, token => {

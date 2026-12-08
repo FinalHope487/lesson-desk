@@ -199,10 +199,13 @@ test('波動篇章末題卡蓋掉整份原頁考卷', () => withReader(async pag
 
 const physicsModels = {
   '6b12eb86': ['powerOfTen', 'unitConverter', 'atomZoom', 'selfAssessment'],
-  '6b12ebe1': ['particleStates', 'atom', 'inverseSquare', 'fieldDirection', 'elasticity', 'selfAssessment']
+  '6b12ebe1': ['particleStates', 'atom', 'inverseSquare', 'fieldDirection', 'elasticity', 'selfAssessment'],
+  '6b12ec91': ['pathDisplacement', 'averageSpeed', 'instantVelocity', 'kinematics', 'kinematics', 'freeFall', 'motionGraphs', 'selfAssessment'],
+  '6b12ecc9': ['forcePair', 'planetWeight', 'normalForce', 'friction', 'springForce'],
+  '6b12ed3a': ['ellipse', 'orbitPeriod', 'gravityRatio', 'weight', 'altitudeGravity', 'freeFall', 'centripetal', 'selfAssessment']
 };
 
-test('物理第 1、2 章的原頁模型畫得出來，佔位字消失', () => withReader(async page => {
+test('物理第 1–5 章的原頁模型畫得出來，佔位字消失', () => withReader(async page => {
   for (const [short, types] of Object.entries(physicsModels)) {
     await open(page, short);
     const result = await page.evaluate(() => ({
@@ -367,11 +370,130 @@ test('物理模型在手機寬度不超出版面，暫停勾選停住粒子', ()
 test('模型只換掉佔位內容，緊接在後的正文都還在', () => withReader(async page => {
   const after = {
     '6b12eb86': ['每向右移動一格', '理解檢查二', '假設直徑比固定', '本章的核心並不是'],
-    '6b12ebe1': ['粒子間距', '由上面的關係可以理解', '範例：萬有引力', '若放入負試驗電荷', '原子之間並不存在真正的彈簧', '本章最核心的理解']
+    '6b12ebe1': ['粒子間距', '由上面的關係可以理解', '範例：萬有引力', '若放入負試驗電荷', '原子之間並不存在真正的彈簧', '本章最核心的理解'],
+    '6b12ec91': ['速率與速度', '平均速率是純量', '縮短測量時間區間', '這個公式的物理意義就是', '公式包含兩個部分', '若取向上為正方向', '運動實驗與科學推論', '本章最重要的知識架構'],
+    '6b12ecc9': ['合力並不是額外出現的一個力', '正向力（Normal Force）', '正向力不一定等於重量', '靜摩擦力與動摩擦力比較', '虎克定律的適用限制'],
+    '6b12ed3a': ['圖中的幾何名詞', '比較兩顆行星的公轉週期', '距離增加時，引力會快速減弱', '其中：', '典型例題', '在地表附近', '選修銜接', '本章最重要的並不是記住']
   };
   for (const [short, texts] of Object.entries(after)) {
     await open(page, short);
     const body = await page.evaluate(() => document.getElementById('body').textContent);
     assert.deepEqual(texts.filter(text => !body.includes(text)), [], short);
   }
+}));
+
+test('物理第 3–5 章模型的數值符合原頁公式', () => withReader(async page => {
+  const widget = (type, nth = 0) => page.locator(`#body [data-visualization="${type}"]`).nth(nth);
+  const output = type => widget(type).locator('output').textContent();
+  const slide = (type, index, value) => widget(type).locator('input[type=range]').nth(index).evaluate((node, value) => {
+    node.value = value; node.dispatchEvent(new Event('input'));
+  }, String(value));
+  const check = async (type, ...patterns) => {
+    const text = await output(type);
+    for (const pattern of patterns) assert.match(text, pattern, `${type}：${text}`);
+  };
+  await open(page, '6b12ec91');
+  await check('pathDisplacement', /路徑長 11 m/, /位移 \+5 m/);
+  await slide('pathDisplacement', 1, 8);
+  await check('pathDisplacement', /路徑長 16 m/, /位移 0 m/);
+  await check('averageSpeed', /10\.00 m\/s/);
+  await check('instantVelocity', /平均速度 7\.00 m\/s/, /瞬時速度 4\.00 m\/s/);
+  await slide('instantVelocity', 0, 0.1);
+  await check('instantVelocity', /平均速度 4\.10 m\/s/);
+  await check('motionGraphs', /位置 15 m/, /速度 8 m\/s/, /加速度 2 m\/s²/);
+
+  await open(page, '6b12ecc9');
+  await check('forcePair', /合力 \+6 N/, /向右/);
+  await check('planetWeight', /地球重量 58\.8 N/, /月球重量 9\.72 N/);
+  await check('normalForce', /正向力 30 N/);
+  await check('friction', /摩擦力 8 N/, /水平合力 0 N/, /保持靜止/);
+  await slide('friction', 0, 20);
+  await check('friction', /摩擦力 10 N/, /水平合力 10 N/, /向右加速/);
+  await check('springForce', /大小 5 N/, /帶方向 -5 N/);
+
+  await open(page, '6b12ed3a');
+  await check('ellipse', /PF₁ = 1\.34a/, /PF₂ = 0\.66a/, /總和 2\.00a/);
+  await check('orbitPeriod', /8\.00 年/);
+  await check('gravityRatio', /0\.2500 倍/);
+  // 原頁折線圖匯出成只留一位有效數字的清單（2 倍距離寫成 0.3），要畫回曲線
+  assert.equal((await page.locator('#body').textContent()).includes('引力倍率 F/F₀ 0.3'), false);
+  assert.equal(await widget('gravityRatio').locator('svg polyline').count(), 1);
+  await check('weight', /50 N/);
+  await check('altitudeGravity', /25\.00%/, /2\.50 m\/s²/);
+}));
+
+test('滑桿改動後，模型周圍不留寫死的初值算式，圖和摘要一致', () => withReader(async page => {
+  const widget = type => page.locator(`#body [data-visualization="${type}"]`);
+  const slide = (type, index, value) => widget(type).locator('input[type=range]').nth(index).evaluate((node, value) => {
+    node.value = value; node.dispatchEvent(new Event('input'));
+  }, String(value));
+  await open(page, '6b12ecc9');
+  const force = await page.locator('#body').textContent();
+  assert.equal(force.includes('20+10'), false, '正向力模型下方還留著固定算式');
+  assert.match(force, /正向力不一定等於重量/);
+
+  await open(page, '6b12ec91');
+  assert.match(await widget('motionGraphs').textContent(), /初位置設定為 0 m/);
+
+  await open(page, '6b12ed3a');
+  // 縱軸第一個刻度是 r = r₀ 時的倍率；點的高度換算回倍率要等於摘要
+  const plotted = () => widget('gravityRatio').locator('svg').evaluate(svg => {
+    const top = Number([...svg.querySelectorAll('text')].find(node => node.getAttribute('x') === '24').textContent);
+    const point = [...svg.querySelectorAll('circle')].at(-1);
+    return (290 - Number(point.getAttribute('cy'))) / 120 * top;
+  });
+  await slide('gravityRatio', 0, 4);
+  await slide('gravityRatio', 1, 4);
+  assert.match(await widget('gravityRatio').locator('output').textContent(), /4\.0000 倍/);
+  assert.equal(Number((await plotted()).toFixed(4)), 4);
+  // 引力很小也要看得到方向箭頭（兩支，各一個三角形）
+  await slide('gravityRatio', 0, 0.5);
+  await slide('gravityRatio', 1, 0.5);
+  await slide('gravityRatio', 2, 5);
+  assert.equal(await widget('gravityRatio').locator('svg polygon').count(), 2);
+}));
+
+test('模型換掉的段落裡原有的公式與常數，模型上看得到', () => withReader(async page => {
+  const widgets = type => page.locator(`#body [data-visualization="${type}"]`);
+  const hasFormula = async (type, nth = 0) => assert.equal(await widgets(type).nth(nth).locator('math').count() > 0, true, `${type} ${nth} 沒有公式`);
+  await open(page, '6b12ec91');
+  await hasFormula('averageSpeed');
+  await hasFormula('kinematics', 0);
+  await hasFormula('kinematics', 1);
+  await hasFormula('freeFall');
+  assert.match(await widgets('freeFall').textContent(), /g = 9\.8 m\/s²/);
+  await open(page, '6b12ecc9');
+  assert.match(await widgets('planetWeight').textContent(), /9\.8 m\/s².*1\.62 m\/s²/);
+  await open(page, '6b12ed3a');
+  for (const type of ['weight', 'freeFall', 'centripetal']) await hasFormula(type);
+  // 橢圓最圓時，P 點與標籤仍在畫布內
+  await widgets('ellipse').locator('input[type=range]').nth(0).evaluate(node => { node.value = '0.1'; node.dispatchEvent(new Event('input')); });
+  await widgets('ellipse').locator('input[type=range]').nth(1).evaluate(node => { node.value = '90'; node.dispatchEvent(new Event('input')); });
+  assert.deepEqual(await widgets('ellipse').locator('svg').evaluate(svg => {
+    const frame = svg.getBoundingClientRect();
+    return [...svg.querySelectorAll('circle, text')].filter(node => node.getBoundingClientRect().top < frame.top - 0.5).map(node => node.tagName + ' ' + node.textContent + ' ' + (frame.top - node.getBoundingClientRect().top).toFixed(1));
+  }), []);
+}));
+
+test('模型的代入算式隨滑桿改變，彈簧圖有刻度與單位', () => withReader(async page => {
+  const widget = type => page.locator(`#body [data-visualization="${type}"]`);
+  const check = async (type, values, expected) => {
+    for (const [index, value] of values.entries()) await widget(type).locator('input[type=range]').nth(index).evaluate((node, value) => {
+      node.value = value; node.dispatchEvent(new Event('input'));
+    }, String(value));
+    const text = await widget(type).locator('output').textContent();
+    assert.equal(text.includes(expected), true, `${type}：${text}`);
+  };
+  await open(page, '6b12ec91');
+  await check('pathDisplacement', [], '算式：路徑長 8 + 3，位移 8 − 3。');
+  await check('pathDisplacement', [6, 2], '算式：路徑長 6 + 2，位移 6 − 2。');
+  await check('instantVelocity', [1], '算式：(9.00 − 4) / 1.0。');
+  await open(page, '6b12ecc9');
+  await check('forcePair', [7, 9], '算式：7 − 9。');
+  await check('springForce', [300, -10], '算式：−300 × (-0.1 m)。');
+  const labels = await widget('springForce').locator('svg text').allTextContents();
+  for (const label of ['Fₛ (N)', 'x (cm)', '30', '-30', '10', '-10']) assert.equal(labels.includes(label), true, label);
+  await open(page, '6b12ed3a');
+  await check('gravityRatio', [2, 3, 2], '算式：2 × 3 / 2²。');
+  await check('altitudeGravity', [2], '算式：10 / 3.0² m/s²。');
 }));

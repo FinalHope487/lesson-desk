@@ -151,3 +151,14 @@ test('用六篇的正式產物注入真實退化，檢查能指出被移除的�
     if (requirement.links?.length) assert.ok(alter(m => { m.text = m.text.replaceAll(requirement.links[0], 'https://example.org/'); }).includes('source-link'), id);
   }
 });
+
+test('同一篇放兩個同型模型時各自綁定；少綁一個要報', () => {
+  const { checkLesson, readLesson } = quality();
+  const record = readLesson(path.join(root,'course-content','6b12ec91-3d18-83ee-a8b5-e7509fe65158.js')).record;
+  const binding = lesson => checkLesson(lesson).filter(issue => issue.code === 'widget-binding');
+  assert.deepEqual(binding(record), []);
+  const mutated = structuredClone(record);
+  const message = mutated.messages.find(item => item.role === 'assistant');
+  message.text = message.text.replace('重新排列，即可得到等加速度運動的速度公式。', '整理後得到速度公式。');
+  assert.deepEqual(binding(mutated).map(issue => [issue.expected, issue.actual]), [[2, 1]]);
+});
