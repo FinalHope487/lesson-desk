@@ -88,7 +88,7 @@ test('公式層級：失敗標記與被忽略的字型都算，正常公式不�
       '<p hidden>**看不到**</p></div>');
     const found = findingsOf(await page.evaluate(collect));
     // 渲染元件沒載入要被認出來
-    assert.equal((await page.evaluate(missingRenderers)).length, 5);
+    assert.equal((await page.evaluate(missingRenderers)).length, 6);
     assert.deepEqual(found.map(item => item.rule).sort(), ['math-fallback', 'math-font-ignored', 'math-font-ignored']);
   } finally {
     await browser.close();

@@ -8,8 +8,8 @@
     "groupSubmissions": 1247,
     "leadInQuestions": 73,
     "leadInAnswers": 73,
-    "tables": 1442,
-    "formulas": 20240,
+    "tables": 1445,
+    "formulas": 20264,
     "groupHints": 19,
     "scoredPoints": 315,
     "legacyQuestions": 20,
@@ -20,6 +20,7 @@
     "recoveredSubmissions": 75,
     "revealAnswers": 36,
     "chemistryChapterRecovered": 5,
+    "originalWidgets": 48,
     "interactiveTriangleKeyboard": 1,
     "interactiveTrianglePointer": 1,
     "chemistryKeyboardSubmission": 1
@@ -42,5 +43,5 @@
       }
     }
   ],
-  "version": "e1b6f0c806446b9cfc8b0efc61fa3e3c9173588e1519c9b246dfe463b37bc01f"
+  "version": "c035500c8207b75d534045859534208e2bc5cd262e5f6c99ed5f672bf7137c9b"
 }

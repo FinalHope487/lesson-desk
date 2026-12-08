@@ -1644,6 +1644,8 @@ function annotationForBlock(doc, key, role, block) {
 }
 
 const cardMarkers = new Set(["lesson-cards", "lesson-card", "lesson-cards-end"]);
+// ChatGPT 介面的按鈕字樣，不是教材內容
+const uiResidue = /^\[按鈕：(?:提供回饋|重新載入回覆)\]$/;
 
 // 平常由元件或題卡取代的段落，因為掛著註解或引導文字才露出
 function revealedRow(block, key, note, leadIn) {
@@ -1662,6 +1664,22 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
   const legacyPlan = globalThis.LessonLegacyWidgets?.planMessage(doc, message, blocks) ?? new Map();
   const legacyWidgetBlocks = new Set([...legacyPlan.keys()].map(index => blocks[index]));
   const legacyInitialBlocks = new Set();
+  const originalPlan = globalThis.LessonOriginalWidgets?.plan(doc.widgets, message, blocks, fingerprint) ?? new Map();
+  // 元件不能蓋掉題組或題目佔的段落：重疊就不插，題目照常出現
+  const quizRanges = message.role !== "assistant" ? [] : blocks.flatMap((block, index) => {
+    const group = doc.quizGroups.find(item => item.start === block.text.trim());
+    if (group) return [[index, quizGroupEndIndex(blocks, index, group)]];
+    const titled = block.kind === "code" && block.language === "lesson-quiz" || chapterGaps.has(block) || pending.some(item => item.question.title && item.question.title === block.text);
+    return titled ? [[index, index + 1]] : [];
+  });
+  for (const [index, slot] of originalPlan) {
+    const end = index + Math.max(slot.replace.length, 1);
+    if (quizRanges.some(([from, to]) => from < end && to > index)) {
+      originalPlan.delete(index);
+      continue;
+    }
+    for (let offset = 0; offset < slot.replace.length; offset++) legacyInitialBlocks.add(blocks[index + offset]);
+  }
   for (const [index, widget] of legacyPlan) {
     for (let offset = 1; offset <= widget.skippedCount; offset++) legacyInitialBlocks.add(blocks[index + offset]);
   }
@@ -1679,6 +1697,50 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     const occurrence = (blockCounts.get(print) ?? 0) + 1;
     blockCounts.set(print, occurrence);
     const key = `${message.id ?? message.role}:${print}:${occurrence}`;
+    // 元件換掉 index 到 end 的段落：元件不佔任何段落錨點；有註解的段落照常顯示原文，註解才找得回來
+    const replaceThrough = (end, covered) => {
+      for (let next = index; next <= end; next++) {
+        const replaced = blocks[next];
+        const replacedPrint = fingerprint(replaced.text);
+        const count = next === index ? occurrence : (blockCounts.get(replacedPrint) ?? 0) + 1;
+        blockCounts.set(replacedPrint, count);
+        const replacedKey = `${message.id ?? message.role}:${replacedPrint}:${count}`;
+        const note = annotationForBlock(doc, replacedKey, message.role, replaced);
+        const leadIn = doc.leadIns.get(replacedKey);
+        const row = note || leadIn ? revealedRow(replaced, replacedKey, note, leadIn) : undefined;
+        if (row) parent.append(row);
+        covered?.push({ block: replaced, key: replacedKey, row });
+      }
+      index = end;
+    };
+    const original = originalPlan.get(index);
+    if (original) {
+      // 被換掉的標題仍列在目錄，點了跳到元件
+      for (const heading of blocks.slice(index, index + original.replace.length)) {
+        if (message.role !== "assistant" || heading.kind !== "heading") continue;
+        const anchor = element("span");
+        anchor.id = `section-${headings.length + 1}`;
+        headings.push({ id: anchor.id, text: inline(element("span"), heading.text).textContent, level: heading.level });
+        parent.append(anchor);
+      }
+      // 元件跑不起來時放回原文，段落鍵和平常一樣，照常可註解
+      const covered = [];
+      parent.append(globalThis.LessonOriginalWidgets.create(doc.widgets, original, () => covered.flatMap(({ block: item, key: itemKey, row }) => {
+        // 已經露出的段落搬回原順序；原文回來了，刪掉註解不能連它一起移除
+        if (row) {
+          delete row.querySelector("[data-only-with-note]")?.dataset.onlyWithNote;
+          return [row];
+        }
+        if (item.kind === "code" && cardMarkers.has(item.language) || uiResidue.test(item.text.trim())) return [];
+        const node = blockElement(item);
+        node.dataset.anchor = itemKey;
+        return [annotatableBlock(node, item, itemKey)];
+      })));
+      if (original.replace.length) {
+        replaceThrough(index + original.replace.length - 1, covered);
+        continue;
+      }
+    }
     if (block.kind === "code" && cardMarkers.has(block.language)) {
       if (block.language === "lesson-cards") {
         cardGrid = element("div", undefined, "lesson-cards");
@@ -1693,22 +1755,11 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       }
       continue;
     }
+    if (uiResidue.test(block.text.trim()) && !annotationForBlock(doc, key, message.role, block) && !doc.leadIns.has(key)) continue;
     const legacyWidget = legacyPlan.get(index);
     if (legacyWidget?.spec.after) {
-      // 原頁模型換掉一段佔位內容：元件不佔任何段落錨點；有註解的段落照常顯示原文，註解才找得回來
       parent.append(globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters));
-      const end = index + legacyWidget.skippedCount;
-      for (let next = index; next <= end; next++) {
-        const replaced = blocks[next];
-        const replacedPrint = fingerprint(replaced.text);
-        const count = next === index ? occurrence : (blockCounts.get(replacedPrint) ?? 0) + 1;
-        blockCounts.set(replacedPrint, count);
-        const replacedKey = `${message.id ?? message.role}:${replacedPrint}:${count}`;
-        const note = annotationForBlock(doc, replacedKey, message.role, replaced);
-        const leadIn = doc.leadIns.get(replacedKey);
-        if (note || leadIn) parent.append(revealedRow(replaced, replacedKey, note, leadIn));
-      }
-      index = end;
+      replaceThrough(index + legacyWidget.skippedCount);
       continue;
     }
     if (legacyWidget) {
@@ -2071,8 +2122,27 @@ function select(id) {
   activeId = id;
   render();
   $("lesson").focus({ preventScroll: true });
-  window.scrollTo(0, library.get(id)?.scroll ?? 0);
+  restoreScroll(library.get(id)?.scroll ?? 0);
   rememberPosition();
+}
+
+// 元件框載入後才知道高度，載完再捲一次；讀者自己動過就不搶
+function restoreScroll(top) {
+  window.scrollTo(0, top);
+  const widgets = [...$("body").querySelectorAll(".lesson-original-widget")];
+  if (!top || !widgets.length) return;
+  const id = activeId;
+  const interaction = new AbortController();
+  let moved = false;
+  for (const name of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    window.addEventListener(name, () => { moved = true; }, { passive: true, signal: interaction.signal });
+  }
+  Promise.all(widgets.map(widget => widget.settled)).then(() => window.setTimeout(() => {
+    interaction.abort();
+    if (moved || id !== activeId) return;
+    window.scrollTo(0, top);
+    rememberPosition();
+  }, 200));
 }
 
 const lastReadKey = "lesson-desk-last-read";
@@ -2093,7 +2163,7 @@ async function resumeLastLesson() {
   const item = library.get(last?.id);
   if (!item || activeId) return;
   await openLesson(item);
-  if (activeId === item.id && Number.isFinite(last.scroll)) window.scrollTo(0, last.scroll);
+  if (activeId === item.id && Number.isFinite(last.scroll)) restoreScroll(last.scroll);
 }
 
 async function openLesson(item) {
@@ -2137,8 +2207,12 @@ function loadCourseLesson(item) {
           throw new Error("教材檔與目錄不符");
         }
         const doc = normalizeCatalogLesson(record);
-        if (library.get(item.id) === item) library.set(item.id, doc);
-        finish();
+        window.clearTimeout(timer);
+        loadLessonWidgets(item.id).then(widgets => {
+          doc.widgets = widgets;
+          if (library.get(item.id) === item) library.set(item.id, doc);
+          finish();
+        }).catch(finish);
       } catch (error) {
         finish(error);
       }
@@ -2146,6 +2220,25 @@ function loadCourseLesson(item) {
     document.head.append(script);
   }).finally(() => { delete item.loading; });
   return item.loading;
+}
+
+// 原頁互動元件的資料另外放；載不到就照常顯示教材原文
+function loadLessonWidgets(id) {
+  const version = window.lessonWidgetIndex?.[id];
+  if (!version) return Promise.resolve(undefined);
+  const script = document.createElement("script");
+  script.src = new URL(`course-widgets/${id}.js?v=${version}`, readerAssets).href;
+  return new Promise(resolve => {
+    const finish = record => {
+      window.clearTimeout(timer);
+      script.remove();
+      resolve(record);
+    };
+    const timer = window.setTimeout(() => finish(undefined), 20000);
+    script.onload = () => finish(script.widgetRecord);
+    script.onerror = () => finish(undefined);
+    document.head.append(script);
+  });
 }
 
 function addLesson(doc) {

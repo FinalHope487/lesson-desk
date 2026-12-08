@@ -3,19 +3,19 @@
   "scanned": 146,
   "catalog": 146,
   "confirmed": {
-   "total": 66,
-   "blocks": 56,
-   "lessons": 6,
+   "total": 8,
+   "blocks": 8,
+   "lessons": 2,
    "byRule": {
-    "dead-component": 66
+    "dead-component": 8
    }
   },
   "suspected": {
-   "total": 17,
-   "blocks": 17,
-   "lessons": 17,
+   "total": 5,
+   "blocks": 5,
+   "lessons": 5,
    "byRule": {
-    "missing-control": 14,
+    "missing-control": 2,
     "figure-overflow": 2,
     "repeated-text": 1
    }
@@ -6271,7 +6271,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:8ve7uc:1",
    "quiz": null,
    "field": null,
-   "block": 3872
+   "block": 3832
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6284,7 +6284,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:8ve7uc:1",
    "quiz": null,
    "field": null,
-   "block": 3872
+   "block": 3832
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6297,7 +6297,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:juzzy4:1",
    "quiz": null,
    "field": null,
-   "block": 4200
+   "block": 4160
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6310,7 +6310,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:juzzy4:1",
    "quiz": null,
    "field": null,
-   "block": 4200
+   "block": 4160
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6323,7 +6323,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:juzzy4:1",
    "quiz": null,
    "field": null,
-   "block": 4216
+   "block": 4176
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6336,7 +6336,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:juzzy4:1",
    "quiz": null,
    "field": null,
-   "block": 4226
+   "block": 4186
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6349,7 +6349,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:juzzy4:1",
    "quiz": null,
    "field": null,
-   "block": 4226
+   "block": 4186
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6362,7 +6362,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:1y9mcmw:1",
    "quiz": null,
    "field": null,
-   "block": 4376
+   "block": 4336
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6375,7 +6375,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:1p9ldik:1",
    "quiz": null,
    "field": null,
-   "block": 4580
+   "block": 4540
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6388,7 +6388,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:3vqy7w:1",
    "quiz": null,
    "field": null,
-   "block": 5850
+   "block": 5810
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6401,7 +6401,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:3vqy7w:1",
    "quiz": null,
    "field": null,
-   "block": 5850
+   "block": 5810
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6414,7 +6414,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:cgkqr8:1",
    "quiz": null,
    "field": null,
-   "block": 6909
+   "block": 6869
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6427,7 +6427,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:cgkqr8:1",
    "quiz": null,
    "field": null,
-   "block": 6916
+   "block": 6876
   },
   {
    "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
@@ -6440,20 +6440,7 @@
    "anchor": "f7f88fb0-2132-483e-ae90-777618e2ab45:njdxsl:1",
    "quiz": null,
    "field": null,
-   "block": 8108
-  },
-  {
-   "id": "6af9578f-3cd4-83e8-adcf-08000d30a960",
-   "subject": "數學",
-   "title": "3. 平面向量",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 1 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
+   "block": 8068
   },
   {
    "id": "6af955d0-1168-83ec-b520-a752fce3ba9b",
@@ -10431,7 +10418,7 @@
    "anchor": "4b8645a7-614f-4823-aeeb-0a28667c0413:1saicbu:1",
    "quiz": null,
    "field": null,
-   "block": 1742
+   "block": 1691
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10444,7 +10431,7 @@
    "anchor": "4b8645a7-614f-4823-aeeb-0a28667c0413:13m9k2j:1",
    "quiz": null,
    "field": null,
-   "block": 1765
+   "block": 1714
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10457,7 +10444,7 @@
    "anchor": null,
    "quiz": "第 1 題",
    "field": null,
-   "block": 1810
+   "block": 1759
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10470,7 +10457,7 @@
    "anchor": null,
    "quiz": "第 4 題｜三片偏振片 (進階應用)",
    "field": null,
-   "block": 2303
+   "block": 2252
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10483,7 +10470,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.2.questions.0.explanation",
-   "block": 2418
+   "block": 2367
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10496,7 +10483,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.2.questions.0.explanation",
-   "block": 2418
+   "block": 2367
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10509,7 +10496,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2774
+   "block": 2723
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10522,7 +10509,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2774
+   "block": 2723
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10535,7 +10522,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10548,7 +10535,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10561,7 +10548,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10574,7 +10561,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10587,7 +10574,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10600,7 +10587,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2808
+   "block": 2757
   },
   {
    "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
@@ -10613,20 +10600,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.reference",
-   "block": 2882
-  },
-  {
-   "id": "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5",
-   "subject": "物理",
-   "title": "6. 電磁波",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 2 個，畫面 1 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
+   "block": 2831
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -12345,84 +12319,6 @@
    "block": 4652
   },
   {
-   "id": "6b127822-c9a4-83ee-b28c-340ebdd4b563",
-   "subject": "生物",
-   "title": "1. 細胞學說與細胞的構造",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 3 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b12784a-32b8-83ee-a451-3a09be8ffbde",
-   "subject": "生物",
-   "title": "2. 細胞的能量與代謝",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 2 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b1278f2-cf50-83ec-a288-44fd8c8c2108",
-   "subject": "生物",
-   "title": "3. 細胞週期、細胞分裂與分化",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 6 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b127989-9e54-83ee-844a-c12ccc55b8f6",
-   "subject": "生物",
-   "title": "5. 遺傳物質與分子生物學",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 5 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b1279a0-9ae4-83ee-bbcc-f3774de752f8",
-   "subject": "生物",
-   "title": "6. 生物演化與天擇",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 3 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b1279e3-cdfc-83ee-b022-ca0ffd808ff2",
-   "subject": "生物",
-   "title": "7. 生物分類與生物多樣性",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 5 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
    "id": "6b127b45-b610-83e8-bdd0-bcb3c42707f2",
    "subject": "地球科學",
    "title": "3. 地球在太空中的運動與天體視運動",
@@ -13089,19 +12985,6 @@
    "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
    "subject": "物理",
    "title": "6. 功、能量、溫度與熱",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：重新載入回覆]",
-   "context": "[按鈕：重新載入回覆]",
-   "anchor": "b8cdc156-5225-42ff-af45-9f9be0ffb6e9:143ax6g:1",
-   "quiz": null,
-   "field": null,
-   "block": 3814
-  },
-  {
-   "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
-   "subject": "物理",
-   "title": "6. 功、能量、溫度與熱",
    "rule": "raised-degree",
    "level": "minor",
    "match": "0°",
@@ -13148,7 +13031,7 @@
    "anchor": "b8cdc156-5225-42ff-af45-9f9be0ffb6e9:1i47tpk:1",
    "quiz": null,
    "field": null,
-   "block": 1991
+   "block": 1882
   },
   {
    "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
@@ -13161,137 +13044,7 @@
    "anchor": "b8cdc156-5225-42ff-af45-9f9be0ffb6e9:dy75d0:1",
    "quiz": null,
    "field": null,
-   "block": 2617
-  },
-  {
-   "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
-   "subject": "物理",
-   "title": "6. 功、能量、溫度與熱",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 6 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：4]",
-   "context": "[滑桿：4]1 Hz",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:12ykz58:1",
-   "quiz": null,
-   "field": null,
-   "block": 883
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：40]",
-   "context": "[滑桿：40]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:i1gkzv:1",
-   "quiz": null,
-   "field": null,
-   "block": 2113
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：0]",
-   "context": "[滑桿：0]0°",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:10wkgbj:1",
-   "quiz": null,
-   "field": null,
-   "block": 2610
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：1]",
-   "context": "[滑桿：1]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:zw8216:1",
-   "quiz": null,
-   "field": null,
-   "block": 2630
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：完全同相]",
-   "context": "[按鈕：完全同相][按鈕：完全反相]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:xbwucq:1",
-   "quiz": null,
-   "field": null,
-   "block": 2635
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：完全反相]",
-   "context": "[按鈕：完全同相][按鈕：完全反相]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:xbwucq:1",
-   "quiz": null,
-   "field": null,
-   "block": 2635
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：2]",
-   "context": "[滑桿：2]窄",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:13yju4f:1",
-   "quiz": null,
-   "field": null,
-   "block": 2914
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：0]",
-   "context": "移動屏幕上的觀測點 P[滑桿：0]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:117ohnp:1",
-   "quiz": null,
-   "field": null,
-   "block": 3122
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：回到中央亮紋]",
-   "context": "兩道光近乎同相，形成亮紋附近的區域。[按鈕：回到中央亮紋]中央位置與兩個狹縫的距離相等，所以路徑差為零。若兩狹縫發出的",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:17giy6c:1",
-   "quiz": null,
-   "field": null,
-   "block": 3152
+   "block": 2474
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -13304,7 +13057,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:19ca1d4:1",
    "quiz": null,
    "field": null,
-   "block": 2151
+   "block": 2021
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -13317,7 +13070,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:15fho9m:1",
    "quiz": null,
    "field": null,
-   "block": 2167
+   "block": 2037
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -13330,670 +13083,7 @@
    "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1fkb16b:1",
    "quiz": null,
    "field": null,
-   "block": 2237
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 8 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：2]",
-   "context": "[滑桿：2]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1hnlrxd:1",
-   "quiz": null,
-   "field": null,
-   "block": 538
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：1]",
-   "context": "[滑桿：1]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:zw8216:1",
-   "quiz": null,
-   "field": null,
-   "block": 553
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：1]",
-   "context": "[滑桿：1]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:zw8216:2",
-   "quiz": null,
-   "field": null,
-   "block": 568
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：重設條件]",
-   "context": "[按鈕：重設條件]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1v5c1j6:1",
-   "quiz": null,
-   "field": null,
-   "block": 606
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：提供回饋]",
-   "context": "[按鈕：提供回饋]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:17egb0f:1",
-   "quiz": null,
-   "field": null,
-   "block": 1102
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：6]",
-   "context": "[滑桿：6]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1hnydx9:1",
-   "quiz": null,
-   "field": null,
-   "block": 1510
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：3]",
-   "context": "[滑桿：3]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1gjqing:1",
-   "quiz": null,
-   "field": null,
-   "block": 1525
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：提供回饋]",
-   "context": "[按鈕：提供回饋]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:17egb0f:2",
-   "quiz": null,
-   "field": null,
-   "block": 1590
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☑",
-   "context": "☑ 電流穿出紙面 ⊙☐ 電流穿入紙面 ⊗",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1adsixr:1",
-   "quiz": null,
-   "field": null,
-   "block": 1725
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☑ 電流穿出紙面 ⊙☐ 電流穿入紙面 ⊗",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1adsixr:1",
-   "quiz": null,
-   "field": null,
-   "block": 1725
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☑",
-   "context": "☑ 靠近☐ 靜止☐ 遠離☑ N 極朝向線圈",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:hra86j:1",
-   "quiz": null,
-   "field": null,
-   "block": 1875
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☑ 靠近☐ 靜止☐ 遠離☑ N 極朝向線圈",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:hra86j:1",
-   "quiz": null,
-   "field": null,
-   "block": 1875
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☑ 靠近☐ 靜止☐ 遠離☑ N 極朝向線圈",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:hra86j:1",
-   "quiz": null,
-   "field": null,
-   "block": 1875
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☑",
-   "context": "☑ 靠近☐ 靜止☐ 遠離☑ N 極朝向線圈",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:hra86j:1",
-   "quiz": null,
-   "field": null,
-   "block": 1875
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ S 極朝向線圈",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1uilrol:1",
-   "quiz": null,
-   "field": null,
-   "block": 1880
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：1.5]",
-   "context": "[滑桿：1.5]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1vx7bzl:1",
-   "quiz": null,
-   "field": null,
-   "block": 2298
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：0]",
-   "context": "[滑桿：0]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:ys6hrb:1",
-   "quiz": null,
-   "field": null,
-   "block": 2313
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：4]",
-   "context": "[滑桿：4]",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:ysj3r7:1",
-   "quiz": null,
-   "field": null,
-   "block": 2488
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "0 / 10☐ 理解電荷守恆、靜電感應及同號相斥與異號相吸。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:kvv8pk:1",
-   "quiz": null,
-   "field": null,
-   "block": 4286
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能運用庫侖定律判斷電荷量及距離改變對靜電力的影響。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1kw1s02:1",
-   "quiz": null,
-   "field": null,
-   "block": 4291
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能解釋電場、磁場及場線的物理意義。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:4irpdg:1",
-   "quiz": null,
-   "field": null,
-   "block": 4296
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能使用安培右手定則判斷磁場方向。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1h6iazc:1",
-   "quiz": null,
-   "field": null,
-   "block": 4301
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 理解電磁感應的發生條件及冷次定律。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:sxkkq5:1",
-   "quiz": null,
-   "field": null,
-   "block": 4306
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能區分發電機、電動機及變壓器的基本原理。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1myt4s4:1",
-   "quiz": null,
-   "field": null,
-   "block": 4311
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 理解馬克士威理論如何統一電、磁與光。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1ijsm28:1",
-   "quiz": null,
-   "field": null,
-   "block": 4316
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能運用電磁波的波速、頻率及波長關係。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1b9kdow:1",
-   "quiz": null,
-   "field": null,
-   "block": 4321
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能辨認電磁波譜的排列順序及主要應用。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:yi15xo:1",
-   "quiz": null,
-   "field": null,
-   "block": 4326
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能計算電功率、用電量並解釋高壓輸電與用電安全。",
-   "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:ixmea0:1",
-   "quiz": null,
-   "field": null,
-   "block": 4331
-  },
-  {
-   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
-   "subject": "物理",
-   "title": "8. 電磁現象、電磁波與生活用電",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 10 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：550]",
-   "context": "[滑桿：550]紫光",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1x4bieh:1",
-   "quiz": null,
-   "field": null,
-   "block": 600
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：7]",
-   "context": "[滑桿：7]低頻",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1aebn3f:1",
-   "quiz": null,
-   "field": null,
-   "block": 1047
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[滑桿：3]",
-   "context": "[滑桿：3]",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1gjqing:1",
-   "quiz": null,
-   "field": null,
-   "block": 1068
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☑",
-   "context": "☑ E₃ → E₁☐ E₃ → E₂☐ E₂ → E₁",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1g8r1l6:1",
-   "quiz": null,
-   "field": null,
-   "block": 1504
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☑ E₃ → E₁☐ E₃ → E₂☐ E₂ → E₁",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1g8r1l6:1",
-   "quiz": null,
-   "field": null,
-   "block": 1504
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☑ E₃ → E₁☐ E₃ → E₂☐ E₂ → E₁",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1g8r1l6:1",
-   "quiz": null,
-   "field": null,
-   "block": 1504
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 10 顆☑ 100 顆☐ 500 顆☐ 1500 顆以預設",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:asevf2:1",
-   "quiz": null,
-   "field": null,
-   "block": 1737
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☑",
-   "context": "☐ 10 顆☑ 100 顆☐ 500 顆☐ 1500 顆以預設干涉分布呈現",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:asevf2:1",
-   "quiz": null,
-   "field": null,
-   "block": 1737
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 10 顆☑ 100 顆☐ 500 顆☐ 1500 顆以預設干涉分布呈現電子累積的概念",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:asevf2:1",
-   "quiz": null,
-   "field": null,
-   "block": 1737
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 10 顆☑ 100 顆☐ 500 顆☐ 1500 顆以預設干涉分布呈現電子累積的概念，並非實驗數據",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:asevf2:1",
-   "quiz": null,
-   "field": null,
-   "block": 1737
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "已掌握 0 / 10 項☐ 能解釋古典物理在微觀尺度下的限制",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:t92i1a:1",
-   "quiz": null,
-   "field": null,
-   "block": 3072
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能使用 E = hf 與 E = hc/λ 進行計算",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1gln7ro:1",
-   "quiz": null,
-   "field": null,
-   "block": 3077
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能區分光強、光子能量與光子數",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:252kys:1",
-   "quiz": null,
-   "field": null,
-   "block": 3082
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能判斷光電效應是否發生及其影響因素",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:tsijx6:1",
-   "quiz": null,
-   "field": null,
-   "block": 3087
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能辨識三種光譜並解釋原子能階與譜線的關係",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:11eg5e9:1",
-   "quiz": null,
-   "field": null,
-   "block": 3092
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能以電子雙狹縫實驗解釋波粒二象性",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:13681ky:1",
-   "quiz": null,
-   "field": null,
-   "block": 3097
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能解釋質能等價及質量虧損的意義",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:173tasi:1",
-   "quiz": null,
-   "field": null,
-   "block": 3102
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能區分核分裂與核融合及其能源應用",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1ah58vc:1",
-   "quiz": null,
-   "field": null,
-   "block": 3107
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能解釋核能發電的能量轉換與效率",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:g952ak:1",
-   "quiz": null,
-   "field": null,
-   "block": 3112
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ 能區分游離輻射與非游離輻射並理解輻射安全",
-   "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1gjuqdu:1",
-   "quiz": null,
-   "field": null,
-   "block": 3117
-  },
-  {
-   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
-   "subject": "物理",
-   "title": "9. 量子現象、質能互換與核能",
-   "rule": "missing-control",
-   "level": "suspected",
-   "match": "原頁 5 個，畫面 0 個",
-   "context": "",
-   "anchor": null,
-   "quiz": null,
-   "field": null,
-   "block": -1
+   "block": 2107
   }
  ]
 }

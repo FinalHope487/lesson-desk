@@ -28,7 +28,9 @@ function writeBatchAudit(root, report) {
 function readerAssets(html) {
   const files = ['reader.js', 'reader.css', 'lesson-markdown.js',
     'lesson-visualization.js', 'marked.umd.js', 'katex.min.js'];
-  if (html.includes('src="lesson-legacy-widgets.js')) files.push('lesson-legacy-widgets.js');
+  for (const name of ['lesson-legacy-widgets.js', 'lesson-original-widgets.js', 'course-widgets/index.js']) {
+    if (html.includes(`src="${name}`)) files.push(name);
+  }
   return files;
 }
 
@@ -37,6 +39,8 @@ function contentVersion(root, page, html, catalog) {
   for (const item of catalog) {
     if (!lessonId.test(item.conversationId)) throw Error('Invalid lesson ID in release catalog');
     files.push(`course-content/${item.conversationId}.js`);
+    const widgets = `course-widgets/${item.conversationId}.js`;
+    if (fs.existsSync(path.join(root, widgets))) files.push(widgets);
   }
   const media = path.join(root, 'course-media');
   if (fs.existsSync(media)) {
@@ -60,8 +64,10 @@ function releaseEvidence(root) {
     if (!siteInfo.readerVersion) {
       const hash = createHash('sha256');
       // 保留入口的呈現結構，只排除其他篇目的目錄資料。
-      hash.update(siteInfo.html.replace(/(<script id="course-catalog" type="application\/json">)[\s\S]*?(<\/script>)/, '$1$2')).update('\0');
-      for (const name of readerAssets(siteInfo.html)) {
+      // 元件索引每加一篇就變：不算進共用版本，各篇的元件檔算進自己的單篇版本。
+      hash.update(siteInfo.html.replace(/(<script id="course-catalog" type="application\/json">)[\s\S]*?(<\/script>)/, '$1$2')
+        .replace(/(course-widgets\/index\.js)\?v=[0-9a-f]+/, '$1')).update('\0');
+      for (const name of readerAssets(siteInfo.html).filter(name => name !== 'course-widgets/index.js')) {
         const file = path.join(siteInfo.directory, name);
         hash.update(name).update('\0');
         hash.update(fs.existsSync(file) ? createHash('sha256').update(readText(file)).digest() : 'missing');
@@ -115,6 +121,12 @@ function releaseEvidence(root) {
       const text = readText(file);
       const digest = createHash('sha256').update(readerVersion(siteInfo)).update('\0')
         .update(JSON.stringify(item)).update('\0').update(text);
+      const widgets = path.join(siteInfo.directory, 'course-widgets', id + '.js');
+      if (fs.existsSync(widgets)) digest.update('\0widgets\0').update(readText(widgets));
+      // 索引決定載不載入元件，這一篇的索引項目也算
+      const index = path.join(siteInfo.directory, 'course-widgets', 'index.js');
+      const listed = fs.existsSync(index) && new RegExp(`"${id}": *"[0-9a-f]+"`).exec(readText(index));
+      if (listed) digest.update('\0listed\0').update(listed[0]);
       for (const name of [...new Set(text.match(/course-media\/[^\s"'`()<>\\?#]+/g))].sort()) {
         const media = path.join(siteInfo.directory, name);
         digest.update('\0').update(name).update('\0')

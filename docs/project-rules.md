@@ -31,6 +31,7 @@
 
 - 讀取程式碼區塊位置：`python tools/outline.py FILE [FILE...] [--min N]`，在 repo 根目錄執行。
 - 修復損壞的教材元件時，凡能以跨篇共用的通用程式重現原頁元件，必須採用此方法，不得逐一手寫重建。若無法採用程式修復，須先向使用者說明原因並取得同意，才可手動修復。
+- 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`），之後把 `index.html` 中 `course-widgets/index.js` 的 `?v=` 更新成該檔雜湊。
 
 ## 發布
 

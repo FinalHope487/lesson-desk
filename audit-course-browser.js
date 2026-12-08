@@ -6,6 +6,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const { contentVersion, releaseEvidence, writeBatchAudit } = require("./tools/course-release.cjs");
+const { slotCount } = require("./tools/build-original-widgets.cjs");
 let chromium;
 
 const local = process.argv.includes("--local");
@@ -133,7 +134,7 @@ function batchSample(catalog, number) {
 }
 
 const normalizedLines = text => text.replace(/\r\n/g, "\n");
-const readerFile = /^(?:reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|reader)\.js)$/;
+const readerFile = /^(?:reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|lesson-original-widgets|course-widgets\/index|reader)\.js)$/;
 
 async function compareOnlineAsset(response, name, binary) {
   const received = await response.body();
@@ -1344,7 +1345,7 @@ async function main() {
     if (online) page.on("response", response => {
       if (!response.url().startsWith(onlinePage)) return;
       const name = new URL(response.url()).pathname.slice(new URL(onlinePage).pathname.length);
-      const lesson = /^course-content\/[\da-f-]{36}\.js$/i.test(name);
+      const lesson = /^(?:course-content|course-widgets)\/[\da-f-]{36}\.js$/i.test(name);
       const media = /^course-media\/[\da-f-]{36}\/\d+\.(?:jpg|png|webp|gif)$/i.test(name);
       if (!comparisons.has(name) && (readerFile.test(name) || lesson || media)) {
         comparisons.set(name, compareOnlineAsset(response, name, media).then(() => null, error => error));
@@ -1410,6 +1411,13 @@ async function main() {
               report.issues.push({ id, type: "interactive-triangle-behavior", location: { name: error.name } });
             }
           }
+          const widgets = slotCount(id);
+          if (widgets) {
+            const shown = await page.waitForFunction(count => document.querySelectorAll('#body .lesson-original-widget[data-state="ready"]').length === count,
+              widgets, { timeout: 15000 }).then(() => true, () => false);
+            if (!shown) report.issues.push({ id, type: "original-widget-missing" });
+            report.checks.originalWidgets = (report.checks.originalWidgets ?? 0) + widgets;
+          }
           const { checks, issues, chapters } = await page.evaluate(auditLesson, { id, raw, checkMedia, source, verified: verifiedChapterCounts[id] });
           if (chapterAudit) report.chapters.push(...(chapters ?? []).map(chapter => ({ id, ...chapter })));
           if (report.samples) {
@@ -1448,7 +1456,7 @@ async function main() {
       const error = (await Promise.all(comparisons.values())).find(Boolean);
       if (error) throw error;
       for (const id of selected) {
-        if (!comparisons.has(`course-content/${id}.js`)) {
+        if (!comparisons.has(`course-content/${id}.js`) || slotCount(id) && !comparisons.has(`course-widgets/${id}.js`)) {
           report.issues.push({ id, type: "online-lesson-asset-not-observed" });
         }
       }

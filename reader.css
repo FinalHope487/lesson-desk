@@ -310,6 +310,9 @@ body:has(.navigation-dialog[open]) { overflow-y: hidden }
 .triangle-handle:focus-visible { stroke: #fff; stroke-width: 2.5; outline: none; }
 .triangle-handle.is-dragging { cursor: grabbing; }
 
+.lesson-original-widget { max-width: 42rem; margin: 1.25rem auto; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--diagram-paper) }
+.lesson-original-widget[data-state="failed"] { border: 0; overflow: visible; background: none }
+.lesson-original-widget iframe { display: block; width: 100%; height: 18rem; border: 0; background: #fff }
 .lesson-visualization { max-width: 42rem; margin: 1.25rem auto; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); text-align: start; }
 .lesson-visualization figcaption { margin-bottom: .65rem; font-weight: 700; text-align: center; }
 .lesson-visualization svg { display: block; width: 100%; height: auto; overflow: visible; }

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
+const { slotCount } = require('./build-original-widgets.cjs');
 
 // 文字規則：套在「畫面上看得到的一個區塊」上；公式、程式碼與 .math-fallback 已先拿掉。
 // 一條露出原始碼的公式算一處，不按裡面的指令數算。
@@ -132,9 +133,72 @@ function originalControls(capture) {
     .reduce((sum, item) => sum + (item.code?.match(/__dil\.jsx\("(?:slider|segmented-control|select|pressable)"/g)?.length ?? 0), 0);
 }
 
-function shownControls() {
-  return [...document.querySelectorAll('#body input[type=range], #body select, #body [role=tablist], #body .segmented')]
+function shownControls(selector = '#body') {
+  const wanted = ['input[type=range]', 'select', '[role=tablist]', '.segmented', '.press'].map(item => `${selector} ${item}`).join(', ');
+  return [...document.querySelectorAll(wanted)]
     .filter(el => !el.closest('.quiz-item, .quiz-group, .annotation, .annotations') && el.checkVisibility()).length;
+}
+
+// 隔離框裡的原頁元件：空白、執行錯誤、不認得的元素、畫不出的公式都算壞
+function widgetProblem() {
+  const app = document.getElementById('app');
+  const report = window.__report;
+  if (!app?.childElementCount) return '元件是空的';
+  if (report.errors.length) return `元件執行錯誤：${report.errors[0]}`;
+  if (Object.keys(report.unknown).length) return `元件有不認得的元素：${Object.keys(report.unknown).join('、')}`;
+  if (app.querySelector('.katex-error')) return '元件裡的公式畫不出來';
+  if ([...app.querySelectorAll('.math')].some(node => !node.childElementCount)) return '元件裡的公式沒有畫';
+  return null;
+}
+
+// 在框裡把控制項操作一遍，回傳操作中出現的錯誤
+const exerciseWidget = async () => {
+  const frame = () => new Promise(resolve => setTimeout(resolve, 0));
+  const app = document.getElementById('app');
+  const fire = (node, type) => node.dispatchEvent(new Event(type, { bubbles: true }));
+  const count = selector => app.querySelectorAll(selector).length;
+  for (const selector of ['input[type=range]', 'select', 'input[type=checkbox]', 'input[type=radio]', 'button']) {
+    for (let i = 0; i < count(selector); i++) {
+      const node = app.querySelectorAll(selector)[i];
+      if (selector === 'input[type=range]') {
+        for (const value of [node.min, node.max]) { node.value = value; fire(node, 'input'); await frame(); }
+      } else if (selector === 'select') {
+        for (const option of [...node.options]) { node.value = option.value; fire(node, 'change'); await frame(); }
+      } else {
+        node.click();
+        await frame();
+      }
+      if (!app.childElementCount) return '操作後畫面空白';
+    }
+  }
+  const { errors, unknown } = window.__report;
+  return errors.length ? `操作後出錯：${errors[0]}` : Object.keys(unknown).length ? `操作後出現沒支援的元件：${Object.keys(unknown)}` : null;
+};
+
+// 逐一進到每個元件框裡：回傳壞掉的元件與框內看得到的控制項數
+async function inspectWidgets(page, expected = 0) {
+  const problems = [];
+  let controls = 0;
+  await page.waitForFunction(() => !document.querySelector('#body .lesson-original-widget:not([data-state])'), null, { timeout: 15000 }).catch(() => {});
+  const handles = await page.$$('#body .lesson-original-widget iframe');
+  // 該有框卻沒有（資料沒載到、位置對不上、元件跑失敗）也是壞掉
+  if (handles.length < expected) problems.push({ title: '原頁元件', problem: `應有 ${expected} 格，畫面 ${handles.length} 格` });
+  for (const handle of handles) {
+    const title = await handle.getAttribute('title');
+    await handle.scrollIntoViewIfNeeded();
+    const frame = await handle.contentFrame();
+    await frame.waitForFunction(() => document.getElementById('app')?.childElementCount &&
+      [...document.querySelectorAll('.math')].every(node => node.childElementCount), null, { timeout: 5000 }).catch(() => {});
+    const problem = await frame.evaluate(widgetProblem);
+    if (problem) problems.push({ title, problem });
+    controls += await frame.evaluate(shownControls, '#app');
+    const broken = await frame.evaluate(exerciseWidget);
+    // 操作後的公式也要畫得出來
+    await frame.waitForFunction(() => [...document.querySelectorAll('.math')].every(node => node.childElementCount), null, { timeout: 5000 }).catch(() => {});
+    const after = broken || await frame.evaluate(widgetProblem);
+    if (after && after !== problem) problems.push({ title, problem: after });
+  }
+  return { problems, controls };
 }
 
 const findingsOf = ({ texts, math }) => [
@@ -179,6 +243,7 @@ function missingRenderers() {
   if (typeof LessonMarkdown === 'undefined') missing.push('LessonMarkdown');
   if (!globalThis.LessonLegacyWidgets) missing.push('LessonLegacyWidgets');
   if (!globalThis.LessonVisualization) missing.push('LessonVisualization');
+  if (!globalThis.LessonOriginalWidgets) missing.push('LessonOriginalWidgets');
   return missing;
 }
 
@@ -240,10 +305,13 @@ async function main(args) {
         const snapshot = await page.evaluate(collect);
         if (pageErrors.length) throw new Error('頁面錯誤：' + pageErrors[0]);
         findings.push(...findingsOf(snapshot).map(item => ({ id, subject, title, ...item })));
+        const widgets = await inspectWidgets(page, slotCount(id));
+        findings.push(...widgets.problems.map(({ title: name, problem }) => ({ id, subject, title, rule: 'broken-widget', level: 'confirmed',
+          match: problem, context: name, anchor: null, quiz: null, field: null, block: -1 })));
         const original = originalControls(path.join(root, '.course-batch', 'original-pages', `${id}.json`));
         if (original === null) continue;
         captured++;
-        const shown = await page.evaluate(shownControls);
+        const shown = await page.evaluate(shownControls) + widgets.controls;
         if (original > shown) findings.push({ id, subject, title, rule: 'missing-control', level: 'suspected',
           match: `原頁 ${original} 個，畫面 ${shown} 個`, context: '', anchor: null, quiz: null, field: null, block: -1 });
       } catch (error) {
@@ -269,7 +337,7 @@ async function main(args) {
   if (failed.length || !lessons.length) process.exitCode = 1;
 }
 
-module.exports = { findInText, findingsOf, answerTexts, collect, missingRenderers };
+module.exports = { findInText, findingsOf, answerTexts, collect, missingRenderers, inspectWidgets };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

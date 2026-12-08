@@ -30,7 +30,7 @@ const privateSite = {
 };
 const catalogMarker = '<!-- course-catalog -->';
 const catalogScript = /<script id="course-catalog" type="application\/json">[\s\S]*?<\/script>/g;
-const readerAsset = /((?:href|src)=")(?:github-pages-release\/)?(reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|reader)\.js)(\?[^"]*)?"/g;
+const readerAsset = /((?:href|src)=")(?:github-pages-release\/)?(reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|lesson-original-widgets|course-widgets\/index|reader)\.js)(\?[^"]*)?"/g;
 const exportEntry = /^(?:[\w.-]+\/)*(?:conversations(?:[-_]\d+)?\.json|conversations\/\d+\.json)$/i;
 const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -142,7 +142,10 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
   const assetVersions = new Map();
   for (const [, , name, query] of source.matchAll(readerAsset)) {
     const data = fs.readFileSync(path.join(root, name));
-    if (!isRelease) atomicWrite(path.join(pageDirectory, name), data);
+    if (!isRelease) {
+      fs.mkdirSync(path.dirname(path.join(pageDirectory, name)), { recursive: true });
+      atomicWrite(path.join(pageDirectory, name), data);
+    }
     const version = /^(?:katex\.min|marked\.umd)\.js$/.test(name)
       ? query ?? ''
       : '?v=' + createHash('sha256').update(data).digest('hex').slice(0, 12);
@@ -209,6 +212,13 @@ function publish(targets, matches = new Map(), page = output, site = publicSite,
   for (const [original, destination] of copies) {
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(original, destination);
+  }
+  // 原頁元件資料和教材放在同一個站台底下
+  if (!isRelease) for (const id of targets.keys()) {
+    const widgets = path.join(root, 'course-widgets', `${id}.js`);
+    if (!fs.existsSync(widgets)) continue;
+    fs.mkdirSync(path.join(pageDirectory, 'course-widgets'), { recursive: true });
+    fs.copyFileSync(widgets, path.join(pageDirectory, 'course-widgets', `${id}.js`));
   }
   const content = path.join(pageDirectory, 'course-content');
   fs.mkdirSync(content, { recursive: true });

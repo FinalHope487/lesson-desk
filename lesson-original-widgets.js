@@ -1,0 +1,405 @@
+// 原頁互動元件的通用播放器。原頁程式在這裡只是字串，只在沒有同源權限、不能連網的框裡執行。
+(global => {
+  "use strict";
+
+  // 這個函式不在本頁執行：整段轉成字串放進框裡。只能用框內自己的全域物件。
+  function frameRuntime(pick) {
+    const store = new Map();
+    const report = window.__report = { errors: [], unknown: {} };
+    const maths = new Map();
+    let root;
+    let queued = false;
+    let hook = 0;
+    let path = "";
+    let nextMath = 0;
+
+    const note = error => { if (report.errors.length < 50) report.errors.push(String(error)); };
+    addEventListener("error", event => note(event.message));
+    window.__dilSafe = (evaluate, fallback) => {
+      try { return evaluate(); } catch (error) { note(error); return fallback; }
+    };
+    window.__dil = { Fragment: "#fragment", jsx: (type, props, ...children) => ({ type, props: props || {}, children }) };
+    window.Cite = "cite-ref";
+    window.AsyncImage = "async-image";
+    window.AsyncImageGroup = "async-image";
+    window.Link = "link-ref";
+    window.Entity = "entity-ref";
+    // 原頁用來把作答交回 ChatGPT 的呼叫，網站上沒有對象
+    window.GenUI = new Proxy({}, { get: () => () => {} });
+    window.DIL = {
+      useState(initial, options) {
+        const key = options && options.key !== undefined ? options.key : `${path}#${hook++}`;
+        if (!store.has(key)) store.set(key, typeof initial === "function" ? initial() : initial);
+        return [store.get(key), value => {
+          store.set(key, typeof value === "function" ? value(store.get(key)) : value);
+          schedule();
+        }];
+      },
+      useMemo: make => make(),
+      useConstants: () => window.__constants,
+      useAppData: select => select({}),
+      render(vnode) { root = vnode; update(); },
+    };
+
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => { queued = false; update(); });
+    }
+
+    const kidsOf = vnode => vnode.children.length ? vnode.children : (vnode.props.children === undefined ? [] : [vnode.props.children]);
+
+    // 把元件函式與片段攤開成一串頂層元素；路徑只看原始位置，條件沒成立的位置照樣佔號
+    function entries(value, at, out) {
+      if (value === null || value === undefined || typeof value === "boolean") return out;
+      if (Array.isArray(value)) value.forEach((item, i) => entries(item, `${at}.${i}`, out));
+      else if (value.type === "#fragment") kidsOf(value).forEach((item, i) => entries(item, `${at}.${i}`, out));
+      else if (typeof value.type === "function") entries(call(value, at), `${at}>`, out);
+      else out.push({ at, value });
+      return out;
+    }
+
+    function call(vnode, at) {
+      const saved = [path, hook];
+      path = `${at}:${vnode.props.key || ""}`;
+      hook = 0;
+      const out = vnode.type(vnode.props);
+      [path, hook] = saved;
+      return out;
+    }
+
+    const h = (tag, attrs, children, extra) => ({ tag, attrs: attrs || {}, children: children || [], ...extra });
+    const size = value => typeof value === "number" ? `${value * 4}px` : value;
+    const colors = { secondary: "#526078", default: "#15243a", success: "#166534", danger: "#b91c1c", warning: "#92400e", info: "#2449a5" };
+    const surfaces = { surface: "#fff", "surface-secondary": "#f5f6f8", "surface-tertiary": "#eaeef4", "surface-elevated": "#fff" };
+    const kebab = name => name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
+    const svgKeep = new Set(["viewBox", "preserveAspectRatio", "gradientUnits", "markerWidth", "markerHeight", "refX", "refY"]);
+    const svgTags = new Set(["path", "rect", "circle", "ellipse", "line", "g", "defs", "linearGradient", "radialGradient", "stop", "polygon", "polyline", "marker", "clipPath", "text"]);
+
+    function style(props) {
+      const css = {};
+      if (props.gap !== undefined) css.gap = size(props.gap);
+      if (props.padding !== undefined) css.padding = size(props.padding);
+      if (props.radius) css.borderRadius = { sm: "4px", md: "8px", lg: "12px", xl: "16px", "2xl": "20px", full: "999px" }[props.radius] || size(props.radius);
+      if (props.border) css.border = "1px solid #d9e0ea";
+      if (props.background) css.background = surfaces[props.background] || props.background;
+      if (props.flex !== undefined) { css.flex = props.flex; css.minWidth = "0"; }
+      if (props.width !== undefined) css.width = size(props.width);
+      if (props.height !== undefined) css.height = size(props.height);
+      if (props.align) css.alignItems = { start: "flex-start", end: "flex-end" }[props.align] || props.align;
+      if (props.justify) css.justifyContent = { start: "flex-start", end: "flex-end", between: "space-between" }[props.justify] || props.justify;
+      if (props.color) css.color = colors[props.color] || props.color;
+      if (props.textAlign) css.textAlign = props.textAlign;
+      if (props.weight) css.fontWeight = { medium: 500, semibold: 600, bold: 700, normal: 400 }[props.weight] || props.weight;
+      if (props.clip) css.overflow = "hidden";
+      if (props.minWidth !== undefined) css.minWidth = size(props.minWidth);
+      if (props.maxWidth !== undefined) css.maxWidth = size(props.maxWidth);
+      if (props.direction) css.flexDirection = props.direction === "row" ? "row" : "column";
+      if (props.preserveWhitespace) css.whiteSpace = "pre-wrap";
+      if (props.tabularNums) css.fontVariantNumeric = "tabular-nums";
+      return css;
+    }
+
+    // 展開成只剩 HTML／SVG／公式的節點
+    function expand(value, context, at) {
+      if (value === null || value === undefined || typeof value === "boolean") return [];
+      if (typeof value === "string" || typeof value === "number") return [{ text: String(value) }];
+      if (Array.isArray(value)) return value.flatMap((item, i) => expand(item, context, `${at}.${i}`));
+      if (!value.type) return [];
+      const { type, props } = value;
+      if (typeof type === "function") return expand(call(value, at), context, `${at}>`);
+      const kids = kidsOf(value);
+      const inner = ctx => expand(kids, ctx || context, `${at}/`);
+      const svg = tag => {
+        const attrs = {};
+        for (const [name, item] of Object.entries(props)) {
+          if (name === "key" || name === "children" || item === undefined || item === null || typeof item === "function" || /^on/i.test(name)) continue;
+          attrs[svgKeep.has(name) ? name : kebab(name)] = String(item);
+        }
+        return h(tag, attrs, inner({ ...context, svg: true }), { ns: "svg" });
+      };
+      if (type === "#fragment") return inner();
+      if (type === "svg") {
+        const node = svg("svg");
+        // 擷取不完整的圖是空的：不留一塊空白
+        if (!node.children.some(child => child.tag && child.tag !== "defs")) return [];
+        node.style = { width: "100%", maxWidth: `${Math.max(Number(props.width) || 0, 480)}px`, height: "auto", display: "block", margin: "0 auto" };
+        delete node.attrs.width;
+        delete node.attrs.height;
+        return [node];
+      }
+      if (context.svg && svgTags.has(type)) return [svg(type)];
+      const box = (tag, css, attrs, extra) => h(tag, attrs, inner(), { style: { ...css, ...style(props) }, ...extra });
+      const column = { display: "flex", flexDirection: "column", gap: "10px" };
+      const label = () => kids.length ? inner() : [{ text: props.label || "" }];
+      switch (type) {
+        case "title": return [box({ lg: "h3", xl: "h2", "2xl": "h2" }[props.size] || "h4", {})];
+        case "text": return [box(props.inline ? "span" : "div", { sm: { fontSize: ".9em" }, xs: { fontSize: ".82em" } }[props.size] || {})];
+        case "bold": return [box("strong", {})];
+        case "italic": return [box("em", {})];
+        case "code": return [box("code", {})];
+        case "caption": return [box("div", { color: "#526078", fontSize: ".85em" })];
+        case "label": return [box("div", { fontWeight: 600, fontSize: ".92em" })];
+        case "badge": return [box("span", { border: "1px solid #d9e0ea", borderRadius: "999px", padding: "2px 10px", fontSize: ".85em" })];
+        case "blockquote": return [box("blockquote", {})];
+        case "divider": return [h("hr")];
+        case "spacer": return [h("span", {}, [], { style: { flex: "1" } })];
+        case "box": case "col": case "form": return [box("div", props.size ? { ...column, width: size(props.size), height: size(props.size) } : column)];
+        case "card": return [box("div", { ...column, border: "1px solid #d9e0ea", borderRadius: "12px", padding: "16px", background: "#fff" })];
+        case "row": return [box("div", { display: "flex", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: "10px" })];
+        case "grid": return [box("div", {}, {}, { class: `grid c${Number(props.columns) || 2}` })];
+        case "grid-item": return [box("div", { minWidth: "0" })];
+        case "table": return [h("div", {}, [h("table", {}, inner())], { class: "scroll" })];
+        case "table-row": return [box("tr", {})];
+        case "table-cell": return [box(props.header ? "th" : "td", props.align ? { textAlign: props.align } : {}, props.colSpan ? { colspan: String(props.colSpan) } : {})];
+        case "list": return [box(props.marker === "number" || props.marker === "decimal" ? "ol" : "ul", {})];
+        case "list-item": return [box("li", {})];
+        // 只畫帶有意思的圖示，裝飾圖示省略
+        case "icon": return [{ text: { "arrow-right": "→", "arrow-down": "↓", "arrow-up": "↑", "arrow-left": "←", "move-horizontal": "↔",
+          "chevron-right": "›", "chevron-left": "‹", "chevron-up": "▴", "chevron-down": "▾", "rotate-ccw": "↺", "refresh-cw": "↻",
+          "check-circle": "✓", "x-circle": "✗", "alert-circle": "!", "minus-circle": "−" }[props.name] || "" }];
+        case "math": {
+          const tex = String(props.value ?? "");
+          return [h(props.block ? "div" : "span", {}, [], { class: "math", math: { tex, block: !!props.block } })];
+        }
+        case "cite-ref": return [];
+        // 框裡不能連出去，連結只留文字
+        case "link-ref": return inner();
+        case "entity-ref": return kids.length ? inner() : [{ text: String(props.name || props.value || "") }];
+        case "async-image": return [h("div", {}, [{ text: "原頁此處的圖片未收錄。" }], { class: "missing" })];
+        case "__chatgptClientDefinedWidget": return [h("div", {}, [{ text: "原頁此處的內容未收錄。" }], { class: "missing" })];
+        // 可按的區塊：用按鈕本身，鍵盤才操作得到
+        case "pressable":
+          return [h("button", { type: "button", ...(props.label ? { "aria-label": props.label } : {}) }, inner(), { class: "press", style: style(props), on: { click: () => props.onClick && props.onClick() } })];
+        case "button":
+          return [h("button", { type: "button" }, label(), {
+            class: `btn ${props.variant === "outline" || props.variant === "ghost" ? "outline" : ""} ${props.block ? "wide" : ""}`,
+            dom: { disabled: !!props.disabled }, on: { click: () => props.onClick && props.onClick() },
+          })];
+        case "slider":
+          return [h("div", {}, [
+            h("input", { type: "range", min: String(props.min), max: String(props.max), step: String(props.step ?? 1), "aria-label": props.label || "調整數值" }, [], {
+              dom: { value: String(props.value) }, on: { input: e => props.onChange && props.onChange(Number(e.target.value)) },
+            }),
+            h("div", {}, (props.marks || []).map(mark => h("span", {}, [{ text: String(mark.label ?? mark.value) }])), { class: "marks" }),
+          ], { class: "slider" })];
+        case "input":
+          return [h("input", { type: "text", inputmode: props.inputType === "number" ? "decimal" : "text", placeholder: props.placeholder || "", "aria-label": props.placeholder || "輸入" }, [], {
+            dom: { value: String(props.value ?? "") }, on: { input: e => props.onChange && props.onChange(e.target.value) },
+          })];
+        case "textarea":
+          return [h("textarea", { rows: String(props.rows || 4), placeholder: props.placeholder || "", "aria-label": props.placeholder || "輸入" }, [], {
+            dom: { value: String(props.value ?? "") }, on: { input: e => props.onChange && props.onChange(e.target.value) },
+          })];
+        case "checkbox":
+          return [h("label", {}, [
+            h("input", { type: "checkbox" }, [], { dom: { checked: !!props.checked }, on: { change: e => props.onChange && props.onChange(e.target.checked) } }),
+            h("span", {}, label()),
+          ], { class: "choice" })];
+        case "radio-group":
+          return [h("div", { role: "radiogroup" }, inner({ ...context, group: { name: at, value: props.value, change: props.onChange } }), {
+            style: { display: "flex", flexDirection: props.direction === "row" ? "row" : "column", flexWrap: "wrap", gap: "6px" },
+          })];
+        case "radio": {
+          const group = context.group || {};
+          return [h("label", {}, [
+            h("input", { type: "radio", name: group.name || at }, [], { dom: { checked: group.value === props.value }, on: { change: () => group.change && group.change(props.value) } }),
+            h("span", {}, label()),
+          ], { class: "choice" })];
+        }
+        case "select":
+          return [h("select", { "aria-label": props.label || "選擇" }, (props.options || []).map(option => h("option", { value: String(option.value) }, [{ text: option.label }])), {
+            dom: { value: String(props.value) }, on: { change: e => props.onChange && props.onChange(e.target.value) },
+          })];
+        case "segmented-control":
+          return [h("div", { role: "group" }, (props.options || []).map(option => h("button", { type: "button", "aria-pressed": String(option.value === props.value) }, [{ text: option.label }], {
+            class: `btn ${option.value === props.value ? "" : "outline"}`, on: { click: () => props.onChange(option.value) },
+          })), { class: "segmented" })];
+        default:
+          report.unknown[type] = (report.unknown[type] || 0) + 1;
+          return [box("div", {})];
+      }
+    }
+
+    const signature = node => node.text !== undefined ? "#text" : `${node.ns || ""}:${node.tag}:${node.class ? node.class.split(" ")[0] : ""}:${node.attrs.type || ""}`;
+
+    function drawMath(dom, math) {
+      const key = `${math.block}${math.tex}`;
+      if (dom.__math === key) return;
+      dom.__math = key;
+      const id = ++nextMath;
+      maths.set(id, { dom, key });
+      parent.postMessage({ widget: "math", id, tex: math.tex, block: math.block }, "*");
+    }
+
+    addEventListener("message", event => {
+      if (event.source !== parent || event.data?.widget !== "math") return;
+      const wanted = maths.get(event.data.id);
+      maths.delete(event.data.id);
+      if (wanted && wanted.dom.__math === wanted.key) {
+        wanted.dom.innerHTML = event.data.html;
+        sendHeight();
+      }
+    });
+
+    // 只改有變的地方，拖滑桿時焦點才不會掉
+    function patch(parentNode, nodes) {
+      nodes.forEach((node, i) => {
+        let dom = parentNode.childNodes[i];
+        const sig = signature(node);
+        if (!dom || dom.__sig !== sig) {
+          const fresh = node.text !== undefined ? document.createTextNode("") : node.ns ? document.createElementNS("http://www.w3.org/2000/svg", node.tag) : document.createElement(node.tag);
+          fresh.__sig = sig;
+          if (dom) parentNode.replaceChild(fresh, dom); else parentNode.append(fresh);
+          dom = fresh;
+        }
+        if (node.text !== undefined) {
+          if (dom.nodeValue !== node.text) dom.nodeValue = node.text;
+          return;
+        }
+        for (const name of dom.getAttributeNames()) if (!(name in node.attrs)) dom.removeAttribute(name);
+        for (const [name, value] of Object.entries(node.attrs)) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
+        if (node.class) dom.setAttribute("class", node.class);
+        Object.assign(dom.style, node.style || {});
+        if (node.on) {
+          if (!dom.__on) for (const name of Object.keys(node.on)) dom.addEventListener(name, event => dom.__on[name](event));
+          dom.__on = node.on;
+        }
+        if (node.math) return drawMath(dom, node.math);
+        patch(dom, node.children);
+        for (const [name, value] of Object.entries(node.dom || {})) if (dom[name] !== value) dom[name] = value;
+      });
+      while (parentNode.childNodes.length > nodes.length) parentNode.lastChild.remove();
+    }
+
+    function update() {
+      const wanted = new Set(pick || []);
+      const all = entries(root, "", []);
+      patch(document.getElementById("app"), all.filter(entry => wanted.has(entry.at)).flatMap(entry => expand(entry.value, {}, entry.at)));
+    }
+
+    // 產生資料用：每個頂層元素各畫一次，回報文字與用到的控制項
+    window.__describe = () => entries(root, "", []).map(entry => {
+      const holder = document.createElement("div");
+      const nodes = expand(entry.value, {}, entry.at);
+      patch(holder, nodes);
+      const strings = [];
+      const walk = node => {
+        if (node.text !== undefined) strings.push(node.text);
+        else if (node.math) strings.push(node.math.tex);
+        // 選單先寫目前選到的項目，才對得上教材裡「欄位名稱＋目前值」的靜態文字
+        else [...node.children].sort((a, b) => node.tag === "select" ? (b.attrs.value === node.dom.value) - (a.attrs.value === node.dom.value) : 0).forEach(walk);
+      };
+      nodes.forEach(walk);
+      const kinds = [["slider", "input[type=range]"], ["button", "button"], ["checkbox", "input[type=checkbox]"], ["radio", "input[type=radio]"],
+        ["input", "input[type=text]"], ["textarea", "textarea"], ["select", "select"], ["figure", "svg"], ["missing", ".missing"], ["table", "table"]]
+        .filter(([, selector]) => holder.querySelector(selector)).map(([kind]) => kind);
+      const shapes = holder.querySelectorAll("svg path, svg rect, svg circle, svg ellipse, svg line, svg polygon, svg polyline").length;
+      return { at: entry.at, kinds, shapes, text: strings.join(" ") };
+    });
+
+    // 畫面外的框不繪製，ResizeObserver 可能不觸發：載入完與公式畫上時各同步量一次
+    const measure = () => document.getElementById("app").getBoundingClientRect().height;
+    const sendHeight = () => parent.postMessage({ widget: "height", height: measure() }, "*");
+    addEventListener("load", () => parent.postMessage({ widget: "ready", height: measure(),
+      ok: !report.errors.length && !!document.getElementById("app").childElementCount }, "*"));
+    new ResizeObserver(sendHeight).observe(document.getElementById("app"));
+  }
+
+  const css = `html{color-scheme:light}body{margin:0;font:16px/1.75 system-ui,"Microsoft JhengHei",sans-serif;color:#15243a;background:#fff;overflow-wrap:anywhere}
+#app{display:flex;flex-direction:column;gap:12px;padding:12px}
+h2,h3,h4{margin:4px 0 0;line-height:1.4}ul,ol{margin:0}hr{border:0;border-top:1px solid #d9e0ea;width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9e0ea;padding:6px 10px;text-align:left}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid.c1{grid-template-columns:1fr}.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:520px){.grid.grid{grid-template-columns:1fr}}
+.btn{font:inherit;min-height:44px;padding:6px 16px;border-radius:9px;border:1px solid #2449a5;background:#2449a5;color:#fff;cursor:pointer;align-self:flex-start}
+.btn.outline{background:#fff;color:#2449a5}.btn.wide{align-self:stretch}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #3a62c8;outline-offset:2px}.segmented{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{display:flex;justify-content:space-between;gap:8px;font-size:.85em;color:#526078}input[type=text],textarea,select{font:inherit;padding:8px;border:1px solid #d9e0ea;border-radius:8px;box-sizing:border-box;max-width:100%}
+.choice{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:8px 0;min-height:44px;box-sizing:border-box}.choice input{width:18px;height:18px;margin-top:5px;flex:none}
+.press{font:inherit;color:inherit;background:none;border:0;padding:4px;min-width:24px;min-height:24px;cursor:pointer;text-align:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.missing{border:1px dashed #d9e0ea;color:#526078;border-radius:8px;padding:8px;font-size:.9em}.math{overflow-x:auto;overflow-y:hidden}`;
+
+  const inline = text => text.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
+  const ownSafe = /^function __dilSafe\(evaluate,failureValue\)\{try\{return evaluate\(\)\}catch\{return failureValue\}\}/;
+
+  function frameHtml(record, pick) {
+    return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="app"></div>
+<script>(${inline(frameRuntime.toString())})(${inline(JSON.stringify(pick))});window.__constants=${inline(JSON.stringify(record.constants))};</script>
+<script>${inline(record.code.replace(ownSafe, ""))}</script></body></html>`;
+  }
+
+  // 框內的 CSP 擋不住框自己換頁；子框能導到哪裡由本頁的 frame-src 決定（srcdoc 不受影響）
+  if (global.document) {
+    const policy = global.document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'none'";
+    global.document.head.append(policy);
+  }
+
+  // original：元件跑不起來時要放回去的原文節點，需要時才產生
+  function create(record, slot, original) {
+    const figure = document.createElement("figure");
+    figure.className = "lesson-original-widget";
+    const frame = document.createElement("iframe");
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.title = slot.title;
+    frame.srcdoc = frameHtml(record, slot.pick);
+    figure.append(frame);
+    figure.settled = new Promise(resolve => {
+      figure.finish = ok => {
+        if (figure.dataset.state) return;
+        global.clearTimeout(timer);
+        figure.dataset.state = ok ? "ready" : "failed";
+        if (!ok) {
+          console.error("原頁元件沒畫出來", slot.title);
+          figure.replaceChildren(...original());
+        }
+        resolve();
+      };
+    });
+    const timer = global.setTimeout(() => figure.finish(false), 10000);
+    return figure;
+  }
+
+  // 框只能做三件事：要一段 TeX 的 MathML、回報高度、回報有沒有畫出來
+  global.addEventListener?.("message", event => {
+    const data = event.data;
+    if (!data || !["math", "height", "ready"].includes(data.widget)) return;
+    const frame = [...global.document.querySelectorAll(".lesson-original-widget iframe")].find(item => item.contentWindow === event.source);
+    if (!frame) return;
+    if (data.widget !== "math") {
+      if (Number.isFinite(data.height) && data.height > 0) frame.style.height = `${Math.min(Math.ceil(data.height), 20000)}px`;
+      if (data.widget === "ready") frame.closest(".lesson-original-widget").finish(data.ok === true);
+      return;
+    }
+    if (typeof data.tex !== "string" || data.tex.length > 4000) return;
+    event.source.postMessage({ widget: "math", id: data.id,
+      html: global.katex.renderToString(data.tex, { displayMode: data.block === true, output: "mathml", throwOnError: false }) }, "*");
+  });
+
+  // 回傳「從第幾段開始插入元件」。位置用段落指紋認；任何一段對不上就整個不插，原文照常顯示
+  function plan(record, message, blocks, fingerprint) {
+    const slots = new Map();
+    if (!record || message.id !== record.messageId) return slots;
+    const counts = new Map();
+    const keys = blocks.map(block => {
+      const print = fingerprint(block.text);
+      counts.set(print, (counts.get(print) ?? 0) + 1);
+      return `${print}:${counts.get(print)}`;
+    });
+    for (const slot of record.slots) {
+      const index = slot.after === null ? 0 : keys.indexOf(slot.after) + 1;
+      if (slot.after !== null && index === 0 || slot.replace.some((key, i) => keys[index + i] !== key)) {
+        console.error("原頁元件找不到位置", slot.title);
+        continue;
+      }
+      slots.set(index, slot);
+    }
+    return slots;
+  }
+
+  global.LessonOriginalWidgets = Object.freeze({ frameHtml, create, plan });
+})(globalThis);
