@@ -1,4 +1,5 @@
-// 產生原頁互動元件資料：node tools/build-original-widgets.cjs <對話ID前8碼>...
+// 產生原頁互動元件資料：node tools/build-original-widgets.cjs [--no-quiz] <對話ID前8碼>...
+// --no-quiz：作答欄壞掉的題目也不嵌（框內作答不保存，嵌題目要使用者同意）
 // 讀私有的原頁擷取（.course-batch/original-pages），寫 course-widgets/<對話ID>.js 與索引。
 // 只收實驗與檢核清單；測驗沿用網站題組，只有教材裡的作答欄已壞成佔位字的題目照原頁嵌回。取代的每一段文字都出現在元件裡才取代，否則列出來不動。
 const fs = require('node:fs');
@@ -58,7 +59,7 @@ function owners(blocks, entries) {
   });
 }
 
-function place(blocks, entries) {
+function place(blocks, entries, { quiz = true } = {}) {
   const owner = owners(blocks, entries);
   const slots = [];
   const skipped = [];
@@ -105,7 +106,7 @@ function place(blocks, entries) {
   };
   const hasBrokenInput = blocks.some(block => brokenInput.test(block.text));
   entries.forEach((entry, c) => {
-    const brokenQuiz = hasBrokenInput && entry.kinds.includes('input') && entry.kinds.includes('button');
+    const brokenQuiz = quiz && hasBrokenInput && entry.kinds.includes('input') && entry.kinds.includes('button');
     if (!isComponent(entry) && !brokenQuiz) return;
     // 連續幾題的作答欄長得一樣：從上一格之後找起，才不會把上一題的欄位算成這題漏掉的
     const floor = brokenQuiz && slots.length ? slots.at(-1).index + slots.at(-1).count - 1 : -1;
@@ -135,7 +136,9 @@ function place(blocks, entries) {
   return { slots: merged, skipped };
 }
 
-async function main(shorts) {
+async function main(args) {
+  const quiz = !args.includes('--no-quiz');
+  const shorts = args.filter(arg => arg !== '--no-quiz');
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   fs.mkdirSync(output, { recursive: true });
@@ -174,7 +177,7 @@ async function main(shorts) {
       const { entries, report } = await frame.evaluate(() => ({ entries: window.__describe(), report: window.__report }));
       await page.evaluate(() => document.getElementById('describe').remove());
       if (report.errors.length || Object.keys(report.unknown).length) throw new Error(`${short} 的元件畫不完整：${JSON.stringify(report).slice(0, 300)}`);
-      const { slots, skipped } = place(blocks, entries);
+      const { slots, skipped } = place(blocks, entries, { quiz });
       const data = { messageId, ...record, slots: slots.map(slot => ({ title: slot.title, pick: slot.pick,
         after: slot.index ? keys[slot.index - 1] : null, replace: keys.slice(slot.index, slot.index + slot.count) })) };
       const target = path.join(output, `${id}.js`);

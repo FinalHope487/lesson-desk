@@ -14,9 +14,14 @@
     let nextMath = 0;
 
     let loaded = false;
+    let told = false;
     const note = error => {
       if (report.errors.length < 50) report.errors.push(String(error));
-      if (loaded) parent.postMessage({ widget: "broken" }, "*");
+      // 壞掉說一次就夠：持續丟錯的元件不能一直洗本頁
+      if (loaded && !told) {
+        told = true;
+        parent.postMessage({ widget: "broken" }, "*");
+      }
     };
     addEventListener("error", event => note(event.message));
     window.__dilSafe = (evaluate, fallback) => {
@@ -219,10 +224,58 @@
           return [h("div", { role: "group" }, (props.options || []).map(option => h("button", { type: "button", "aria-pressed": String(option.value === props.value) }, [{ text: option.label }], {
             class: `btn ${option.value === props.value ? "" : "outline"}`, on: { click: () => props.onChange(option.value) },
           })), { class: "segmented" })];
+        // 只畫折線；其他圖型照樣回報不認得
+        case "chart":
+          if ((props.series || []).every(item => item.type === "line")) return lineChart(props);
+        // falls through
         default:
           report.unknown[type] = (report.unknown[type] || 0) + 1;
           return [box("div", {})];
       }
+    }
+
+    // 折線圖：線型和顏色一起分，不只靠顏色辨認
+    const lines = [["#2449a5", "none"], ["#b45309", "6 4"], ["#166534", "2 3"], ["#7e22ce", "9 3 2 3"]];
+    function lineChart(props) {
+      const data = props.data || [];
+      const series = props.series || [];
+      const key = props.xAxis && props.xAxis.dataKey;
+      const xs = data.map((row, i) => Number.isFinite(row[key]) ? row[key] : i);
+      const ys = data.flatMap(row => series.map(item => row[item.dataKey])).filter(value => Number.isFinite(value));
+      if (!ys.length) return [];
+      const domain = (props.yAxis && props.yAxis.domain) || [];
+      const low = Number.isFinite(domain[0]) ? domain[0] : Math.min(...ys);
+      const high = Number.isFinite(domain[1]) ? domain[1] : Math.max(...ys);
+      const first = Math.min(...xs);
+      const last = Math.max(...xs);
+      const [width, height, left, bottom] = [480, Number(props.height) || 280, 48, 24];
+      const x = value => left + (value - first) / (last - first || 1) * (width - left - 16);
+      const y = value => height - bottom - (value - low) / (high - low || 1) * (height - bottom - 10);
+      const el = (tag, attrs, children) => h(tag, attrs, children, { ns: "svg" });
+      const label = (at, value, anchor) => el("text", { ...at, "text-anchor": anchor, "font-size": "12", fill: "#526078" }, [{ text: String(Number(value.toFixed(2))) }]);
+      const ticks = [0, 0.25, 0.5, 0.75, 1];
+      const grid = ticks.flatMap(t => {
+        const value = low + t * (high - low);
+        const across = first + t * (last - first);
+        return [
+          el("line", { x1: String(left), x2: String(width - 16), y1: String(y(value)), y2: String(y(value)), stroke: "#d9e0ea" }),
+          label({ x: String(left - 6), y: String(y(value) + 4) }, value, "end"),
+          label({ x: String(x(across)), y: String(height - 6) }, across, "middle"),
+        ];
+      });
+      const plotted = series.map((item, i) => el("polyline", {
+        fill: "none", stroke: lines[i % lines.length][0], "stroke-width": "2", "stroke-dasharray": lines[i % lines.length][1],
+        points: data.map((row, j) => Number.isFinite(row[item.dataKey]) ? `${x(xs[j]).toFixed(1)},${y(row[item.dataKey]).toFixed(1)}` : "").filter(Boolean).join(" "),
+      }));
+      const names = series.map((item, i) => h("span", {}, [
+        el("svg", { width: "28", height: "8", "aria-hidden": "true" }, [el("line", { x1: "0", x2: "28", y1: "4", y2: "4", stroke: lines[i % lines.length][0], "stroke-width": "2", "stroke-dasharray": lines[i % lines.length][1] })]),
+        { text: ` ${item.label || item.dataKey}` },
+      ]));
+      return [
+        h("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": series.map(item => item.label || item.dataKey).join("、") }, [...grid, ...plotted],
+          { ns: "svg", style: { width: "100%", maxWidth: `${width}px`, height: "auto", display: "block", margin: "0 auto" } }),
+        h("div", {}, names, { class: "marks" }),
+      ];
     }
 
     const signature = node => node.text !== undefined ? "#text" : `${node.ns || ""}:${node.tag}:${node.class ? node.class.split(" ")[0] : ""}:${node.attrs.type || ""}`;

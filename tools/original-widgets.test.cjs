@@ -45,6 +45,7 @@ test('作答欄壞成佔位字的題目照原頁嵌回，沒壞的測驗不動',
   const broken = place(lesson('最後電阻 [輸入欄位提示文字：輸入數值]（無法取得目前的值。）'), quiz);
   assert.deepEqual(broken.slots.map(slot => [slot.index, slot.count]), [[1, 3]]);
   assert.equal(place(lesson('最後電阻'), quiz).slots.length, 0);
+  assert.equal(place(lesson('最後電阻 [輸入欄位提示文字：輸入數值]（無法取得目前的值。）'), quiz, { quiz: false }).slots.length, 0);
   // 連續兩題欄位文字相同：第二題不能因為看到第一題的欄位而放不進去
   const field = '最後電阻 [輸入欄位提示文字：輸入數值]（無法取得目前的值。）';
   const two = [quiz[0], quiz[1], entry('1b', '第二題 求支路的電流大小 最後電阻 提交第 2 題', 'input', 'button'), quiz[2]];
@@ -177,6 +178,26 @@ test('橫向堆疊的比例條照原頁橫排', async t => {
   }));
   assert.equal(boxes[0][0], boxes[1][0]);
   assert.ok(boxes[1][1] > boxes[0][1] * 2);
+});
+
+test('折線圖每條序列畫一條線並附圖例；不認得的圖型不畫', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(openWidget, { id: 'test-widget-chart', code: `DIL.render(__dil.jsx("box",null,__dil.jsx("chart",{data:[{x:0,a:0,b:1},{x:90,a:1,b:0}],xAxis:{dataKey:"x"},
+    series:[{type:"line",dataKey:"a",label:"波 1"},{type:"line",dataKey:"b",label:"波 2"}]}),__dil.jsx("chart",{data:[{x:0,a:1}],xAxis:{dataKey:"x"},series:[{type:"bar",dataKey:"a"}]})))` });
+  const frame = await (await page.waitForSelector('#body .lesson-original-widget[data-state="ready"] iframe')).contentFrame();
+  const drawn = await frame.evaluate(() => ({ lines: document.querySelectorAll('polyline').length, names: [...document.querySelectorAll('.marks span')].map(node => node.textContent.trim()),
+    unknown: window.__report.unknown }));
+  assert.deepEqual(drawn, { lines: 2, names: ['波 1', '波 2'], unknown: { chart: 1 } });
+});
+
+test('元件載入後持續出錯，只通知本頁一次', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(() => { window.brokenCount = 0; addEventListener('message', event => { if (event.data?.widget === 'broken') window.brokenCount++; }); });
+  await page.evaluate(openWidget, { id: 'test-widget-loud', code: `DIL.render(__dil.jsx("text",null,"內容"));
+    setTimeout(() => { for (let i = 0; i < 5; i++) __dilSafe(() => { throw new Error("x"); }); window.parent.postMessage({ done: true }, "*"); }, 300)` });
+  await page.waitForFunction(() => window.brokenCount > 0);
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => window.brokenCount), 1);
 });
 
 test('元件和既有題組重疊時不取代，題目照常出現', async t => {
