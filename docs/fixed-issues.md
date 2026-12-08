@@ -99,3 +99,7 @@
 | 題幹表格少了分隔列，露出直線符號 | 本次 | 有：`course-quality` 的 `quiz-table`、轉換器測試 | |
 | 題組取代段數少一，作答按鈕漏在題卡後 | 本次 | 有：`course-quality` 的 `quiz-range` | |
 | 原頁的靜態示意圖沒進教材 | 本次（`restore-original-figures.cjs`） | 有：`compare-original-layout` 的 `figureGap`（需私有擷取檔） | 接進全站稽核 |
+| 元件換掉延後題卡的起點段落，題卡消失 | 17e8a62 | 有：`original-widgets` 測試 | |
+| 元件只換掉公式的一部分，留下零散的字 | 17e8a62 | 待補 | 稽核：元件前一塊是元件文字開頭 |
+| 轉卡片被拒絕的組仍改寫標題；有搬不走的註解仍寫檔 | 本次 | 有：標題一項在 `restore-original-figures` 測試；寫檔一項待補 | 轉換器寫檔路徑抽成可測函式 |
+| 刪掉空項目段落後，掛在上面的舊註解看不到 | 本次 | 有：`restore-original-figures` 的空項目註解測試 | |

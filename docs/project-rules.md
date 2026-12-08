@@ -33,7 +33,7 @@
 - 修復損壞的教材元件時，凡能以跨篇共用的通用程式重現原頁元件，必須採用此方法，不得逐一手寫重建。若無法採用程式修復，須先向使用者說明原因並取得同意，才可手動修復。
 - 修復載入對話的文字時，寫不出能修某一類型問題的腳本（每支腳本一次只修得了一種或非常少種類）就不寫腳本，直接手改文字。
 - 補回原頁的靜態示意圖：`node tools/restore-original-figures.cjs .course-batch/original-pages`（先乾跑，加 `--write` 才寫入；需私有擷取檔）。寫入後更新 `index.html` 版本號。
-- 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`；`6af8c796` 重建要加 `--no-quiz`）；元件索引與 `index.html` 的版本號由它一起更新。
+- 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`；`6af8c796` 重建要加 `--no-quiz`；`--check` 只列出放得進去的元件、不寫檔）；元件索引與 `index.html` 的版本號由它一起更新。
 
 ## 發布
 

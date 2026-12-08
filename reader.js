@@ -1654,8 +1654,8 @@ function annotationForBlock(doc, key, role, block) {
 }
 
 const cardMarkers = new Set(["lesson-cards", "lesson-card", "lesson-cards-end"]);
-// ChatGPT 介面的按鈕字樣，不是教材內容
-const uiResidue = /^\[按鈕：(?:提供回饋|重新載入回覆)\]$/;
+// ChatGPT 介面的按鈕字樣與匯出留下的空項目，不是教材內容；舊註解掛在上面時仍會露出
+const uiResidue = /^(?:-|\[按鈕：(?:提供回饋|重新載入回覆)\])$/;
 
 // 平常由元件或題卡取代的段落，因為掛著註解或引導文字才露出
 function revealedRow(block, key, note, leadIn) {

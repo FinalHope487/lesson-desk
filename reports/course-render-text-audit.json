@@ -10546,7 +10546,7 @@
    "anchor": "203be973-c586-48aa-a7ba-6c702819c9b4:g7dbb3:1",
    "quiz": null,
    "field": null,
-   "block": 3269
+   "block": 3263
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -10559,7 +10559,7 @@
    "anchor": "203be973-c586-48aa-a7ba-6c702819c9b4:gra2os:1",
    "quiz": null,
    "field": null,
-   "block": 3302
+   "block": 3296
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -10572,7 +10572,7 @@
    "anchor": null,
    "quiz": "第 2 題｜水波折射 (中等)",
    "field": null,
-   "block": 3587
+   "block": 3581
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -10585,7 +10585,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.1.explanation",
-   "block": 3783
+   "block": 3777
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -10598,7 +10598,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.1.explanation",
-   "block": 3783
+   "block": 3777
   },
   {
    "id": "6af8c796-0078-83ec-8a36-504eb91064db",
@@ -10611,7 +10611,7 @@
    "anchor": null,
    "quiz": null,
    "field": "quizGroups.3.questions.3.explanation",
-   "block": 3904
+   "block": 3898
   },
   {
    "id": "6af8c7e8-5448-83ee-87d9-a4e24a741ef6",

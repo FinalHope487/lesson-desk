@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
 const { plan, insert } = require('./restore-original-figures.cjs');
 const { tableMissing, norm } = require('./compare-original-layout.cjs');
 const { checkLesson } = require('./course-quality.cjs');
+const { rewrite } = require('./apply-original-cards.cjs');
 
 const svg = '<svg viewBox="0 0 10 10"><circle cx="3" cy="4" r="2"/><path d="M0 0L9 9"/></svg>';
 const paragraphs = ['第一段說明活塞容器的狀態變化。', '第二段說明粒子撞擊器壁的效果。'];
@@ -109,4 +110,31 @@ test('lead 指到題組範圍外、卡片標記或別的題組起點時忽略，
   }
   const bad = { messages: [{ id: 'm', role: 'assistant', text: md('甲段', '乙段', '丙段') }], quizGroups: [{ start: '甲段', count: 2, lead: 2, questions: [question] }] };
   assert.deepEqual(checkLesson(bad).map(issue => issue.code), ['quiz-anchor']);
+});
+
+test('卡片邊界落在段落中間而拒絕時，該組的標題也不改寫', () => {
+  const text = ['### 甲卡標題', '甲卡說明文字很長。', '乙卡說明文字很長。'].join(String.fromCharCode(10));
+  const card = (kind, value) => ({ parts: [{ kind, text: value }], texts: [value] });
+  const grid = [card('title', '甲卡標題'), card('text', '乙卡說明文字很長。')];
+  const result = rewrite(text, [grid]);
+  assert.equal(result.report[0].ok, false);
+  assert.equal(result.text, text);
+});
+
+test('掛在空項目上的舊註解仍看得到，沒有註解時不顯示', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  const shown = await page.evaluate(async () => {
+    const id = [...library.keys()].find(key => key.startsWith('6b127d86'));
+    await openLesson(library.get(id));
+    const key = '8396997b-4bef-4f31-96e1-53b82b43638e:b41feg:3';
+    const count = () => document.querySelectorAll(`#body [data-anchor="${key}"]`).length;
+    const before = count();
+    library.get(id).annotations.set(key, { question: '舊註解', answer: '' });
+    render();
+    return [before, count()];
+  });
+  assert.deepEqual(shown, [0, 1]);
 });

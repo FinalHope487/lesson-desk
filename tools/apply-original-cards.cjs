@@ -101,6 +101,7 @@ function rewrite(text, grids, { split = false } = {}) {
     const region = lines.slice(regionStart, last + 1).join('\n');
     const existingFigures = (region.match(/```(?:svg|lesson-image)|!\[/g) ?? []).length;
     const pending = [];
+    const demoted = [];
     const add = (line, value) => pending.push([line, value]);
     let figures = 0;
     for (const [card] of grid.entries()) {
@@ -114,7 +115,7 @@ function rewrite(text, grids, { split = false } = {}) {
             for (let line = entry.line; line <= entry.end; line++) {
               const heading = /^#{1,6}\s+(.+)$/.exec(lines[line]);
               // 前後補空行：標題改成段落後不可和相鄰的行併成一段
-              if (heading) replace.set(line, `\n${/^\*\*.*\*\*$/.test(heading[1]) ? heading[1] : `**${heading[1]}**`}\n`);
+              if (heading) demoted.push([line, `\n${/^\*\*.*\*\*$/.test(heading[1]) ? heading[1] : `**${heading[1]}**`}\n`]);
             }
           }
           continue;
@@ -137,6 +138,7 @@ function rewrite(text, grids, { split = false } = {}) {
     const splits = pending.some(([line]) => line > 0 && line < lines.length && lines[line - 1].trim() && lines[line].trim() &&
       !special.test(lines[line].trimStart()) && !/^(?:#{1,6}\s|```)/.test(lines[line - 1].trimStart()));
     if (splits && !split) { report.push({ cards: grid.length, ok: false, reason: '卡片邊界在段落中間' }); continue; }
+    for (const [line, value] of demoted) replace.set(line, value);
     for (const [line, value] of pending) inserts.set(line, [...(inserts.get(line) ?? []), value]);
     report.push({ cards: grid.length, ok: true, figures });
     cursor = last + 1;
@@ -251,7 +253,8 @@ async function main([captureDir, ...flags]) {
       if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
       summary.aliases += pairs.length;
       summary.lostAnnotations.push(...lost.map(value => `${id.slice(0, 8)} ${value}`));
-      if (write) fs.writeFileSync(file, wrap(next, eol));
+      // 有註解搬不過去就整篇不寫：回報不等於保住資料
+      if (write && !lost.length) fs.writeFileSync(file, wrap(next, eol));
     }
   } finally {
     await browser.close();
