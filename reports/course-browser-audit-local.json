@@ -19,8 +19,8 @@
     "recoveredControls": 262,
     "recoveredSubmissions": 75,
     "revealAnswers": 36,
+    "originalWidgets": 54,
     "chemistryChapterRecovered": 5,
-    "originalWidgets": 52,
     "interactiveTriangleKeyboard": 1,
     "interactiveTrianglePointer": 1,
     "chemistryKeyboardSubmission": 1
@@ -43,5 +43,5 @@
       }
     }
   ],
-  "version": "e806030be1ea02d95790e059687248f468e30d742eb7418cdcd46f73bd3c9f66"
+  "version": "9c9bd72fac313a6e45a3d126c857fc2e6709a1ec2190012244f08820b422aa49"
 }

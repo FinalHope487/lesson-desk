@@ -27,7 +27,7 @@ function readerRules(root) {
   // Reuse the parsers used by the Reader without constructing a document or evaluating lesson files.
   return vm.runInNewContext(section('function normalizeQuizGroups(', '\nfunction asMath(') + '\n' +
     section('const chartMarker =', '\nfunction tableCells(') +
-    '\n({ normalizeQuizGroups, normalizeQuestion, markdownBlocks, quizGroupEndIndex, widgets: window.LessonLegacyWidgets })', sandbox);
+    '\n({ normalizeQuizGroups, normalizeQuestion, markdownBlocks, quizGroupEndIndex, quizLead, widgets: window.LessonLegacyWidgets })', sandbox);
 }
 
 const publicFields = {
@@ -102,12 +102,13 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
     else if (!normalized.answers.length) issue('question-answer', at);
   });
   // 題組範圍少算一段，作答按鈕會漏在題卡後面
-  for (const group of groups.filter(item => item.count)) {
+  for (const group of groups.filter(item => item.count || item.lead)) {
     for (const message of messages) {
       const start = message.blocks.findIndex(b => !['code','rule'].includes(b.kind) && b.text.trim() === group.start);
       if (start < 0) continue;
+      if (rules.quizLead(message.blocks, start, group, groups) !== group.lead) issue('quiz-anchor', group.start, { lead: group.lead });
       const next = message.blocks[rules.quizGroupEndIndex(message.blocks, start, group)]?.text.trim();
-      if (/^\[(?:確認|檢查|查看)答案[^\]]*\]$/.test(next ?? '')) issue('quiz-range', group.start);
+      if (group.count && /^\[(?:確認|檢查|查看)答案[^\]]*\]$/.test(next ?? '')) issue('quiz-range', group.start);
     }
   }
   const blocks = messages.flatMap(item => item.blocks);
@@ -137,8 +138,6 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
       if (group) {
         structured.push(...group.questions);
         i = rules.quizGroupEndIndex(sectionBlocks, i, group);
-        // lead：題卡前面的正文不會超出題組範圍
-        if (group.lead && sectionBlocks[i - 1] === block) issue('quiz-anchor', title, { lead: group.lead });
       } else {
         const n = i > 0 && ['heading','paragraph'].includes(block.kind) && chapterQuestion.exec(clean(block.text))?.[1];
         if (n) numbers.add(n.normalize('NFKC'));

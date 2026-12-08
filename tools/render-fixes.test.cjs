@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 
 async function withReader(run) {
@@ -581,3 +582,13 @@ test('位移標題 +5 m 上的舊註記，模型換掉後仍看得到', () => wi
   const row = page.locator(`#body .reading-block:has([data-anchor="${key}"])`);
   assert.match(await row.textContent(), /\+5 m.*位移的舊註記/s);
 }));
+
+test('index.html 掛的版本號和檔案內容一致，瀏覽器才會換掉舊快取', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const stamped = [...html.matchAll(/(?:src|href)="([^"?]+)\?v=([0-9a-f]{12})"/g)];
+  assert.ok(stamped.some(([, file]) => file === 'reader.js'));
+  for (const [, file, version] of stamped) {
+    const text = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(require('node:crypto').createHash('sha256').update(text).digest('hex').slice(0, 12), version, file);
+  }
+});

@@ -82,3 +82,31 @@ test('lead 讓正文照常顯示、題卡延後，作答仍用起點段落當存
   assert.equal(deferred.keys.length, 1);
   assert.deepEqual(deferred.keys, plain.keys);
 });
+
+test('lead 指到題組範圍外、卡片標記或別的題組起點時忽略，題卡照舊只出現一次', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  const question = { type: 'choice', prompt: '題', answers: ['a'], options: [{ value: 'a', label: '對' }] };
+  const md = (...parts) => parts.join(`${String.fromCharCode(10)}${String.fromCharCode(10)}`);
+  const fence = name => ['```' + name, '```'].join(String.fromCharCode(10));
+  const cases = [
+    { markdown: md('甲段', '乙段', '丙段'), groups: [{ start: '甲段', count: 2, lead: 2 }] },
+    { markdown: md('甲段', '乙段', '丙段'), groups: [{ start: '甲段', count: 2, lead: 9 }] },
+    { markdown: md('甲段', '乙段', fence('lesson-cards'), '丙段', fence('lesson-cards-end')), groups: [{ start: '甲段', count: 5, lead: 2 }] },
+    { markdown: md('甲段', '乙段', '丙段', '丁段', '戊段'), groups: [{ start: '甲段', count: 5, lead: 3 }, { start: '乙段', count: 3, lead: 1 }] },
+  ];
+  for (const [i, item] of cases.entries()) {
+    const cards = await page.evaluate(({ item, question, i }) => {
+      const doc = normalizeCatalogLesson({ id: `test-bad-lead-${i}`, title: '壞的 lead', markdown: item.markdown,
+        quizGroups: item.groups.map(group => ({ ...group, questions: [question] })) });
+      library.set(doc.id, doc);
+      select(doc.id);
+      return document.querySelectorAll('#body .quiz-group').length;
+    }, { item, question, i });
+    assert.equal(cards, 1, `case ${i}`);
+  }
+  const bad = { messages: [{ id: 'm', role: 'assistant', text: md('甲段', '乙段', '丙段') }], quizGroups: [{ start: '甲段', count: 2, lead: 2, questions: [question] }] };
+  assert.deepEqual(checkLesson(bad).map(issue => issue.code), ['quiz-anchor']);
+});

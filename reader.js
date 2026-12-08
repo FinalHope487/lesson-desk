@@ -665,6 +665,14 @@ function quizGroupStopIndex(blocks, start, group) {
 
 const chapterExerciseHeading = /(?:章末|本章).*(?:習題|試題|練習|測驗|題組)|(?:綜合|總複習)(?:習題|試題|練習|測驗|題組)/;
 
+// lead 只在題卡仍落在本組範圍內、那一段不是卡片標記、中間沒有別組起點時有效；否則題卡照舊放在起點
+function quizLead(blocks, start, group, quizGroups) {
+  const at = start + (group.lead ?? 0);
+  const usable = at > start && at < quizGroupEndIndex(blocks, start, group) && !/^lesson-card/.test(blocks[at].language ?? "")
+    && !blocks.slice(start + 1, at + 1).some(block => quizGroups.some(item => item.start === block.text.trim()));
+  return usable ? group.lead : 0;
+}
+
 function quizGroupEndIndex(blocks, start, group) {
   const stop = quizGroupStopIndex(blocks, start, group);
   if (group.count) return stop;
@@ -1671,7 +1679,7 @@ function quizGroupYields(blocks, [start, end], group, plan) {
 function settleQuizWidgets(blocks, quizGroups, plan, titled = [], keepGroups = false) {
   const groups = blocks.flatMap((block, index) => {
     const group = quizGroups.find(item => item.start === block.text.trim());
-    return group ? [{ group, range: [index + (group.lead ?? 0), quizGroupEndIndex(blocks, index, group)] }] : [];
+    return group ? [{ group, range: [index + quizLead(blocks, index, group, quizGroups), quizGroupEndIndex(blocks, index, group)] }] : [];
   });
   for (;;) {
     const yielded = keepGroups ? [] : groups.filter(({ group, range }) => quizGroupYields(blocks, range, group, plan));
@@ -1857,9 +1865,10 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     }
     const found = message.role === "assistant" && block.kind !== "code" && block.kind !== "rule"
       ? doc.quizGroups.find(item => item.start === block.text.trim()) : undefined;
-    if (found?.lead) deferred = { group: found, key, start: index, at: index + found.lead };
+    const lead = found ? quizLead(blocks, index, found, doc.quizGroups) : 0;
+    if (lead) deferred = { group: found, key, start: index, at: index + lead };
     const due = deferred?.at === index ? deferred : undefined;
-    const group = due ? due.group : found?.lead ? undefined : found;
+    const group = due ? due.group : lead ? undefined : found;
     if (group) {
       if (block.kind === "heading" && chapterExerciseHeading.test(block.text)) {
         const heading = blockElement(block, presentation.get(index));
