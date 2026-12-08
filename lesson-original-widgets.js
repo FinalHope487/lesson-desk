@@ -224,9 +224,10 @@
           return [h("div", { role: "group" }, (props.options || []).map(option => h("button", { type: "button", "aria-pressed": String(option.value === props.value) }, [{ text: option.label }], {
             class: `btn ${option.value === props.value ? "" : "outline"}`, on: { click: () => props.onChange(option.value) },
           })), { class: "segmented" })];
-        // 只畫折線；其他圖型照樣回報不認得
+        // 只畫 x 是數值的折線；其他圖型照樣回報不認得
         case "chart":
-          if ((props.series || []).every(item => item.type === "line")) return lineChart(props);
+          if ((props.series || []).every(item => item.type === "line") &&
+              (props.data || []).every(row => Number.isFinite(row[props.xAxis && props.xAxis.dataKey]))) return lineChart(props);
         // falls through
         default:
           report.unknown[type] = (report.unknown[type] || 0) + 1;
@@ -240,7 +241,7 @@
       const data = props.data || [];
       const series = props.series || [];
       const key = props.xAxis && props.xAxis.dataKey;
-      const xs = data.map((row, i) => Number.isFinite(row[key]) ? row[key] : i);
+      const xs = data.map(row => row[key]);
       const ys = data.flatMap(row => series.map(item => row[item.dataKey])).filter(value => Number.isFinite(value));
       if (!ys.length) return [];
       const domain = (props.yAxis && props.yAxis.domain) || [];
@@ -248,11 +249,11 @@
       const high = Number.isFinite(domain[1]) ? domain[1] : Math.max(...ys);
       const first = Math.min(...xs);
       const last = Math.max(...xs);
-      const [width, height, left, bottom] = [480, Number(props.height) || 280, 48, 24];
+      const [width, height, left, bottom] = [360, Number(props.height) || 280, 44, 24];
       const x = value => left + (value - first) / (last - first || 1) * (width - left - 16);
       const y = value => height - bottom - (value - low) / (high - low || 1) * (height - bottom - 10);
       const el = (tag, attrs, children) => h(tag, attrs, children, { ns: "svg" });
-      const label = (at, value, anchor) => el("text", { ...at, "text-anchor": anchor, "font-size": "12", fill: "#526078" }, [{ text: String(Number(value.toFixed(2))) }]);
+      const label = (at, value, anchor) => el("text", { ...at, "text-anchor": anchor, "font-size": "14", fill: "#526078" }, [{ text: String(Number(value.toFixed(2))) }]);
       const ticks = [0, 0.25, 0.5, 0.75, 1];
       const grid = ticks.flatMap(t => {
         const value = low + t * (high - low);
@@ -273,7 +274,7 @@
       ]));
       return [
         h("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": series.map(item => item.label || item.dataKey).join("、") }, [...grid, ...plotted],
-          { ns: "svg", style: { width: "100%", maxWidth: `${width}px`, height: "auto", display: "block", margin: "0 auto" } }),
+          { ns: "svg", style: { width: "100%", maxWidth: "420px", height: "auto", display: "block", margin: "0 auto" } }),
         h("div", {}, names, { class: "marks" }),
       ];
     }

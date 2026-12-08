@@ -1679,11 +1679,12 @@ function quizGroupYields(blocks, [start, end], group, plan) {
 function settleQuizWidgets(blocks, quizGroups, plan, titled = [], keepGroups = false) {
   const groups = blocks.flatMap((block, index) => {
     const group = quizGroups.find(item => item.start === block.text.trim());
-    return group ? [{ group, range: [index + quizLead(blocks, index, group, quizGroups), quizGroupEndIndex(blocks, index, group)] }] : [];
+    return group ? [{ group, at: index, range: [index + quizLead(blocks, index, group, quizGroups), quizGroupEndIndex(blocks, index, group)] }] : [];
   });
   for (;;) {
     const yielded = keepGroups ? [] : groups.filter(({ group, range }) => quizGroupYields(blocks, range, group, plan));
-    const taken = [...titled, ...groups.filter(item => !yielded.includes(item)).map(item => item.range)];
+    // lead 題組的起點段落也不能被元件取代，否則題卡不會排進去
+    const taken = [...titled, ...groups.filter(item => !yielded.includes(item)).flatMap(item => [item.range, [item.at, item.at + 1]])];
     const blocked = [...plan].filter(([index, slot]) =>
       taken.some(([from, to]) => from < index + Math.max(slot.replace.length, 1) && to > index));
     if (!blocked.length) return yielded;

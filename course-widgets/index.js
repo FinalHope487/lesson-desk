@@ -1,5 +1,5 @@
 globalThis.lessonWidgetIndex = {
-  "6af8c796-0078-83ec-8a36-504eb91064db": "b061f553556b",
+  "6af8c796-0078-83ec-8a36-504eb91064db": "6bcb082994fd",
   "6af8c9ed-b8c0-83ee-86a6-dcc8026043d5": "4761725d424c",
   "6af8cab5-f630-83ec-b3e2-4eb92ebc6568": "8c862d3a4b93",
   "6af9578f-3cd4-83e8-adcf-08000d30a960": "151bc0d9a5a2",

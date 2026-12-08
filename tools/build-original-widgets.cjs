@@ -1,4 +1,5 @@
 // 產生原頁互動元件資料：node tools/build-original-widgets.cjs [--no-quiz] <對話ID前8碼>...
+// --check：只列出放得下幾格，不寫任何檔案
 // --no-quiz：作答欄壞掉的題目也不嵌（框內作答不保存，嵌題目要使用者同意）
 // 讀私有的原頁擷取（.course-batch/original-pages），寫 course-widgets/<對話ID>.js 與索引。
 // 只收實驗與檢核清單；測驗沿用網站題組，只有教材裡的作答欄已壞成佔位字的題目照原頁嵌回。取代的每一段文字都出現在元件裡才取代，否則列出來不動。
@@ -69,12 +70,14 @@ function place(blocks, entries, { quiz = true } = {}) {
     const entry = { text: tail.map(item => item.text).join(' '), kinds: tail.flatMap(item => item.kinds), picks: tail.map(item => item.at),
       shapes: tail.reduce((sum, item) => sum + (item.shapes ?? 0), 0) };
     const title = entry.text.trim().split(/\s{1,}/).slice(0, 3).join(' ').slice(0, 30) || '互動元件';
-    const before = Math.max(owner.findLastIndex(item => item !== undefined && item < c), floor);
+    let before = Math.max(owner.findLastIndex(item => item !== undefined && item < c), floor);
     let after = owner.findIndex(item => item !== undefined && item > c + extra);
     if (after < 0) after = blocks.length;
     const text = letters(entry.text);
     const covered = i => !!markerOf(blocks[i]) || (!isFigure(blocks[i].text) || entry.kinds.includes('figure')) &&
       letters(visible(blocks[i].text)).length <= text.length && visible(blocks[i].text).split(isFigure(blocks[i].text) ? />|\s+/ : /\n|\[(?:按鈕|滑桿)[^\]]*\]/).every(part => text.includes(letters(part)));
+    // 元件開頭的標籤列字很短，常被配給前一段正文：元件文字以它開頭就一起取代
+    while (before > floor && before >= 0 && !markerOf(blocks[before]) && letters(blocks[before].text) && text.startsWith(letters(blocks[before].text))) before--;
     // 兩個定位段落之間，取文字最多的一段「每一段元件裡都有」的連續範圍
     const weight = list => list.reduce((sum, i) => sum + letters(visible(blocks[i].text)).length + 1, 0);
     const runs = [[]];
@@ -138,7 +141,8 @@ function place(blocks, entries, { quiz = true } = {}) {
 
 async function main(args) {
   const quiz = !args.includes('--no-quiz');
-  const shorts = args.filter(arg => arg !== '--no-quiz');
+  const check = args.includes('--check');
+  const shorts = args.filter(arg => !arg.startsWith('--'));
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   fs.mkdirSync(output, { recursive: true });
@@ -181,7 +185,8 @@ async function main(args) {
       const data = { messageId, ...record, slots: slots.map(slot => ({ title: slot.title, pick: slot.pick,
         after: slot.index ? keys[slot.index - 1] : null, replace: keys.slice(slot.index, slot.index + slot.count) })) };
       const target = path.join(output, `${id}.js`);
-      if (slots.length) fs.writeFileSync(target, `document.currentScript.widgetRecord = JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`);
+      if (check) { /* 只回報 */ }
+      else if (slots.length) fs.writeFileSync(target, `document.currentScript.widgetRecord = JSON.parse(${JSON.stringify(JSON.stringify(data))});\n`);
       else fs.rmSync(target, { force: true });
       console.log(short, `元件 ${slots.length} 格（取代 ${slots.reduce((sum, slot) => sum + slot.count, 0)} 段），未放 ${skipped.length}`);
       for (const item of skipped) console.log('  未放：', item.title, '—', item.reason);
@@ -189,7 +194,7 @@ async function main(args) {
   } finally {
     await browser.close();
     // 中途失敗時，索引仍要對得上已經寫出的檔
-    writeIndex();
+    if (!check) writeIndex();
   }
 }
 

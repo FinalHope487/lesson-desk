@@ -24,6 +24,12 @@ test('只收實驗與檢核清單，測驗不收', () => {
 
 const entries = [entry('0', '先看看以下的位移實驗說明'), entry('1', '拖曳下方滑桿觀察物體位置變化', 'slider'), entry('2', '做完實驗後回到課文繼續閱讀')];
 
+test('元件開頭的標籤列和前一段共用字詞時，仍跟著元件一起換掉', () => {
+  const blocks = [block('調整兩波的相位差，觀察合成波如何改變。'), block('**兩波的相位差** °'), block('0°：同相 180°：反相'), block('做完題目後回到課文繼續閱讀')];
+  const entries = [entry('0', '調整兩波的相位差，觀察合成波如何改變。'), entry('1', '兩波的相位差 0 ° 0°：同相 180°：反相', 'slider'), entry('2', '做完題目後回到課文繼續閱讀')];
+  assert.deepEqual(place(blocks, entries).slots.map(slot => [slot.index, slot.count]), [[1, 2]]);
+});
+
 test('元件換掉自己文字涵蓋的段落，前後課文保留', () => {
   const blocks = [block('先看看以下的位移實驗說明'), block('拖曳下方滑桿觀察物體位置變化'), block('做完實驗後回到課文繼續閱讀')];
   const { slots } = place(blocks, entries);
@@ -183,11 +189,11 @@ test('橫向堆疊的比例條照原頁橫排', async t => {
 test('折線圖每條序列畫一條線並附圖例；不認得的圖型不畫', async t => {
   const { page } = await openReader(t);
   await page.evaluate(openWidget, { id: 'test-widget-chart', code: `DIL.render(__dil.jsx("box",null,__dil.jsx("chart",{data:[{x:0,a:0,b:1},{x:90,a:1,b:0}],xAxis:{dataKey:"x"},
-    series:[{type:"line",dataKey:"a",label:"波 1"},{type:"line",dataKey:"b",label:"波 2"}]}),__dil.jsx("chart",{data:[{x:0,a:1}],xAxis:{dataKey:"x"},series:[{type:"bar",dataKey:"a"}]})))` });
+    series:[{type:"line",dataKey:"a",label:"波 1"},{type:"line",dataKey:"b",label:"波 2"}]}),__dil.jsx("chart",{data:[{x:0,a:1}],xAxis:{dataKey:"x"},series:[{type:"bar",dataKey:"a"}]}),__dil.jsx("chart",{data:[{x:"一月",a:1}],xAxis:{dataKey:"x"},series:[{type:"line",dataKey:"a"}]})))` });
   const frame = await (await page.waitForSelector('#body .lesson-original-widget[data-state="ready"] iframe')).contentFrame();
   const drawn = await frame.evaluate(() => ({ lines: document.querySelectorAll('polyline').length, names: [...document.querySelectorAll('.marks span')].map(node => node.textContent.trim()),
     unknown: window.__report.unknown }));
-  assert.deepEqual(drawn, { lines: 2, names: ['波 1', '波 2'], unknown: { chart: 1 } });
+  assert.deepEqual(drawn, { lines: 2, names: ['波 1', '波 2'], unknown: { chart: 2 } });
 });
 
 test('元件載入後持續出錯，只通知本頁一次', async t => {
@@ -198,6 +204,17 @@ test('元件載入後持續出錯，只通知本頁一次', async t => {
   await page.waitForFunction(() => window.brokenCount > 0);
   await page.waitForTimeout(200);
   assert.equal(await page.evaluate(() => window.brokenCount), 1);
+});
+
+test('元件不能取代 lead 題組的起點段落，題卡照常出現', async t => {
+  const { page } = await openReader(t);
+  const cards = await page.evaluate(() => {
+    const blocks = markdownBlocks(['甲段', '乙段', '丙段', '丁段'].join(String.fromCharCode(10, 10)));
+    const plan = new Map([[0, { replace: ['甲'] }]]);
+    settleQuizWidgets(blocks, [{ start: '甲段', count: 4, lead: 2, questions: [] }], plan);
+    return plan.size;
+  });
+  assert.equal(cards, 0);
 });
 
 test('元件和既有題組重疊時不取代，題目照常出現', async t => {
