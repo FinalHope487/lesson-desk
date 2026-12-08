@@ -9,7 +9,7 @@
     "leadInQuestions": 73,
     "leadInAnswers": 73,
     "tables": 1449,
-    "formulas": 20226,
+    "formulas": 20224,
     "groupHints": 19,
     "scoredPoints": 315,
     "legacyQuestions": 20,
@@ -43,7 +43,7 @@
       }
     }
   ],
-  "version": "2b2cbc513dd62dfbacb7ab7187b5d34f45ab373b2371173ad4cf2f7d21e4975b",
+  "version": "a750aaaf1e965cff5e9906649ffa9bbbabbc951821e7c6c239755d62748d31d5",
   "verifiedOnlineLessons": 146,
   "verifiedOnlineAssets": 228
 }
