@@ -314,6 +314,17 @@ body:has(.navigation-dialog[open]) { overflow-y: hidden }
 .lesson-visualization figcaption { margin-bottom: .65rem; font-weight: 700; text-align: center; }
 .lesson-visualization svg { display: block; width: 100%; height: auto; overflow: visible; }
 .visualization-axis { stroke: var(--muted); stroke-width: 1.5; }
+.visualization-controls .visualization-control:has(> input[type="checkbox"]) { grid-template-columns: auto minmax(0, 1fr); align-self: start; }
+.visualization-controls .visualization-control > input[type="checkbox"] + .control-title { grid-column: 2; font-weight: 400; }
+.visualization-controls .visualization-control > .control-title + input[type="number"] { grid-column: 1 / -1; }
+@keyframes particle-vibrate { 25% { transform: translate(1.5px, -1.5px); } 75% { transform: translate(-1.5px, 1.5px); } }
+@keyframes particle-flow { 33% { transform: translate(6px, -3px); } 66% { transform: translate(-5px, 2px); } }
+@keyframes particle-fly { 25% { transform: translate(7px, 16px); } 50% { transform: translate(-6px, 4px); } 75% { transform: translate(5px, -12px); } }
+.particle-0 { animation: particle-vibrate .6s linear infinite; }
+.particle-1 { animation: particle-flow 2.4s ease-in-out infinite; }
+.particle-2 { animation: particle-fly 1.8s linear infinite; }
+.particle.paused { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .particle { animation: none; } }
 .visualization-grid { stroke: var(--line); stroke-width: 1; }
 .visualization-marker { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
 .visualization-marker-line { stroke: var(--chart-2); stroke-width: 1.5; stroke-dasharray: 4 3; }

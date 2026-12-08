@@ -59,6 +59,49 @@
       { key: "skill10", label: "能理解遞迴數列的數值逼近及其限制。", input: "checkbox", initial: false },
     ] },
   ];
+
+  // 原頁模型：marker 段照常顯示，其後 after 段是匯出失敗的佔位內容，整批換成元件
+  const unitSets = {
+    length: [["km", "km", 1e3], ["m", "m", 1], ["cm", "cm", 1e-2], ["mm", "mm", 1e-3], ["um", "μm", 1e-6], ["nm", "nm", 1e-9], ["fm", "fm", 1e-15]],
+    area: [["m2", "m²", 1], ["cm2", "cm²", 1e-4], ["mm2", "mm²", 1e-6]],
+    volume: [["m3", "m³", 1], ["cm3", "cm³", 1e-6], ["L", "L", 1e-3], ["mL", "mL", 1e-6]],
+    speed: [["mps", "m/s", 1], ["kmph", "km/h", 1 / 3.6]],
+    density: [["kgm3", "kg/m³", 1], ["gcm3", "g/cm³", 1000]]
+  };
+  const unitControl = (key, label, position) => ({ key, label, initial: unitSets.length[position][0],
+    dependsOn: "category", position,
+    optionSets: Object.fromEntries(Object.entries(unitSets).map(([name, units]) => [name, units.map(([value, text]) => [value, text])])),
+    options: unitSets.length.map(([value, text]) => [value, text]) });
+  const checklist = labels => labels.map((label, index) => ({ key: "skill" + (index + 1), label, input: "checkbox", initial: false }));
+  const original = (lessonId, messageId) => (marker, after, title, type, controls, provenance, blockKind = "heading") =>
+    specs.push({ lessonId, messageId, marker, after, title, type, controls, provenance, blockKind });
+  const physics1 = original("6b12eb86-6660-83ec-ad49-f04b7d5fcc1a", "ad7871d3-99a6-4a69-89f7-4c9ebd80f341");
+  physics1("**互動探索：10 的次方**", 8, "10 的次方", "powerOfTen", [n("power", "次方", -8, 8, 1, -3)], "次方範圍與初值依原頁核對。");
+  physics1("**互動單位換算練習**", 5, "單位換算", "unitConverter", [
+    s("category", "類別", "length", [["length", "長度"], ["area", "面積"], ["volume", "體積"], ["speed", "速率"], ["density", "密度"]]),
+    nInput("value", "原始數值", 1), unitControl("from", "原單位", 0), unitControl("to", "目標單位", 1)], "類別、單位與換算倍率依原頁核對。");
+  physics1("**互動探索：原子與原子核的比例**", 12, "原子與原子核的比例", "atomZoom", [n("exponent", "原子直徑 10ˣ m 的 x", -1, 4, 1, 2)],
+    "直徑比 100,000：1、範圍與初值依原頁核對；圖中原子核放大繪製。");
+  physics1("**學習掌握程度**", 11, "學習掌握程度", "selfAssessment", checklist([
+    "能區分假說、定律、理論及科學模型。", "能辨認操縱變因、應變變因與控制變因。", "能辨認 SI 基本物理量與導出物理量。",
+    "能區分直接測量與間接測量。", "能正確進行科學記號的四則運算。", "能進行長度、面積、體積及複合單位換算。",
+    "能利用 10 的次方比較自然界的尺度。", "能計算原子與原子核的長度及體積比例。", "能解釋科學模型的適用條件與修正原因。",
+    "能理解代表性科學家的貢獻及其研究意義。"]), "十項依原頁核對；勾選狀態不保存。");
+  const physics2 = original("6b12ebe1-f8d0-83e8-a3f0-a8685c440736", "3c56eb28-9382-4cf6-bc47-b0c7dab167ec");
+  physics2("**物質三態的粒子模型**", 1, "物質三態的粒子模型", "particleStates", [{ key: "paused", label: "暫停運動", input: "checkbox", initial: false }],
+    "粒子排列及運動的簡化示意，非實際尺寸或分子動力學模擬。原頁的圖沒有保存下來，這裡依文字說明重畫。");
+  physics2("\\(\\begin{aligned}\nQ&=Z", 12, "改變質子、中子與電子數", "atom", [
+    n("protons", "質子數 p", 1, 20, 1, 6), n("neutrons", "中子數 n", 0, 24, 1, 6), n("electrons", "電子數 e", 0, 20, 1, 6)],
+    "改質子數會換元素，改中子數換同位素，改電子數改變電荷。滑桿範圍為重建設定。", "paragraph");
+  physics2("**探索平方反比定律**", 13, "平方反比定律", "inverseSquare", [n("distance", "距離倍數", 1, 4, 0.5, 1)], "範圍依原頁核對；兩物體質量維持不變。");
+  physics2("**電場方向定義為", 2, "點電荷的電場方向", "fieldDirection", [
+    s("polarity", "場源電荷", "positive", [["positive", "正電荷"], ["negative", "負電荷"]])], "選項與說明依原頁核對。", "paragraph");
+  physics2("**從微觀角度理解彈性**", 5, "彈性的微觀模型", "elasticity", [n("stretch", "壓縮（負）或拉伸（正）", -2, 2, 1, 0)], "五段刻度與說明依原頁核對。");
+  physics2("**學習目標**", 9, "學習目標", "selfAssessment", checklist([
+    "能解釋固、液、氣三態的微觀差異。", "能判斷原子序、質量數、中子數與總電荷。", "能掌握原子、原子核及夸克的結構關係與尺度。",
+    "能使用萬有引力及庫侖定律進行比例計算。", "能判斷電場方向與靜電力方向。", "能解釋原子及原子核的主要束縛作用。",
+    "能解釋中子衰變及其電荷守恆。", "能比較四種基本交互作用的強度與作用範圍。", "能由微觀角度解釋常見的巨觀作用力及物理現象。"]),
+    "九項依原頁核對；勾選狀態不保存。");
   let nextWidgetId = 0;
 
   function n(key, label, min, max, step, initial, unit = "") {
@@ -217,9 +260,9 @@
     return { ratePercent, frequency: n, amount, continuous, frequencies };
   }
 
-  function calculateSelfAssessment(values) {
-    const keys = Array.from({ length: 10 }, (_, index) => "skill" + (index + 1));
-    if (!values || keys.some(key => typeof values[key] !== "boolean")) throw new RangeError("自我評量須提供 10 個布林勾選狀態。");
+  function calculateSelfAssessment(values, total = 10) {
+    const keys = Array.from({ length: total }, (_, index) => "skill" + (index + 1));
+    if (!values || keys.some(key => typeof values[key] !== "boolean")) throw new RangeError("自我評量須提供 " + total + " 個布林勾選狀態。");
     const checked = keys.filter(key => values[key]).length;
     return { checked, total: keys.length, summary: `${checked} / ${keys.length}` };
   }
@@ -286,6 +329,11 @@
     for (const [index, block] of blocks.entries()) {
       const spec = specFor(doc, message, block, blocks);
       if (!spec) continue;
+      if (spec.after) {
+        if (index + spec.after >= blocks.length) { console.error("原頁模型要換掉的段落超出教材範圍", doc.id, spec.title); continue; }
+        widgets.set(index + 1, { spec, values: {}, sourceParameters: {}, skippedCount: spec.after - 1 });
+        continue;
+      }
       const count = skippedInitialBlocks(blocks, index);
       const initial = count ? blocks[index + 2].items : [];
       widgets.set(index, { spec, ...parseInitialValues(initial, spec), skippedCount: count });
@@ -316,7 +364,7 @@
     const caption = document.createElement("figcaption");
     caption.textContent = spec.title;
     const svg = createSvg("svg", { viewBox: "0 0 400 220", role: "img", "aria-label": spec.title });
-    if (spec.type === "selfAssessment") svg.setAttribute("hidden", "");
+    if (spec.type === "selfAssessment" || spec.type === "unitConverter") svg.setAttribute("hidden", "");
     const controlsNode = document.createElement("div");
     controlsNode.className = "visualization-controls";
     const widgetId = "legacy-control-" + (++nextWidgetId);
@@ -411,8 +459,8 @@
     provenance.className = "visualization-provenance";
     const exampleControls = spec.controls.filter(control => !Object.hasOwn(rawValues, control.key));
     const sourceCount = spec.controls.length - exampleControls.length;
-    const provenanceParts = ["初始值：" + sourceCount + " 項來自講義匯出，" + exampleControls.length + " 項使用示例值。"];
-    if (exampleControls.length) provenanceParts.push("示例值：" + exampleControls.map(control =>
+    const provenanceParts = spec.provenance ? [] : ["初始值：" + sourceCount + " 項來自講義匯出，" + exampleControls.length + " 項使用示例值。"];
+    if (!spec.provenance && exampleControls.length) provenanceParts.push("示例值：" + exampleControls.map(control =>
       control.label + " " + values[control.key] + (control.unit ? " " + control.unit : "")).join("、") + "。");
     const provenanceByType = {
       riemannRight: "依講義公式重建 f(x)=x² 在 [0,1] 的右端點和；整數步進、圖形樣式及誤差值為重建示意設計。",
@@ -428,7 +476,7 @@
       compoundInterest: "依講義中的本金 1,000 元、一年期、年利率與計息頻率重建；控制範圍依原頁核對。",
       selfAssessment: "十項自我評量核取方塊與完成計數依原頁核對。"
     };
-    provenanceParts.push(provenanceByType[spec.type] ?? "控制範圍與刻度為互動示例設計。互動依講義描述重建。");
+    provenanceParts.push(spec.provenance ?? provenanceByType[spec.type] ?? "控制範圍與刻度為互動示例設計。互動依講義描述重建。");
     if (spec.type === "solubility") provenanceParts.push("溶解度以 36 g／100 g 水作示例假設。");
     if (Object.keys(sourceParameters).length) {
       const parameterLabels = { dissolution_stoichiometry: "溶解化學計量式", ksp: "Ksp" };
@@ -445,7 +493,7 @@
         output.textContent = "計算無法繼續：" + error.message;
         svg.setAttribute("aria-label", output.textContent);
       };
-      if (spec.type === "selfAssessment") {
+      if (spec.type === "selfAssessment" || spec.type === "unitConverter") {
         const state = evaluate(spec.type, values, spec, sourceParameters);
         output.textContent = state.summary;
         return;
@@ -464,15 +512,31 @@
         return;
       }
       const state = evaluate(spec.type, values, spec, sourceParameters);
-      svg.replaceChildren();
-      draw(spec.type, state, values, svg, spec);
+      // 粒子圖暫停時只切換動畫狀態；重畫會讓粒子跳回起點
+      if (spec.type === "particleStates" && svg.childElementCount) {
+        for (const particle of svg.querySelectorAll(".particle")) particle.classList.toggle("paused", state.paused);
+      } else svg.replaceChildren();
+      if (!svg.childElementCount) draw(spec.type, state, values, svg, spec);
       output.textContent = state.summary;
       svg.setAttribute("aria-label", `${spec.title}。${state.summary}`);
     }
+    // 選項隨另一個控制改變時（換算類別換了，單位清單要跟著換），重填下拉選單
+    function refreshDependents(changed) {
+      for (const binding of controls) {
+        const { control, select } = binding;
+        if (control.dependsOn !== changed) continue;
+        const options = control.optionSets[values[changed]];
+        select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+        values[control.key] = options[control.position][0];
+        select.value = values[control.key];
+      }
+    }
     function setValue(control, value, exact = false) {
       if (control.options) {
-        if (!control.options.some(([key]) => key === String(value))) return;
+        const options = control.dependsOn ? control.optionSets[values[control.dependsOn]] : control.options;
+        if (!options.some(([key]) => key === String(value))) return;
         values[control.key] = String(value);
+        refreshDependents(control.key);
         if (spec.type === "geometricRatio" && control.key === "preset" && value !== "custom") values.ratio = Number(value);
       } else {
         if (control.input === "checkbox") values[control.key] = Boolean(value);
@@ -545,6 +609,7 @@
         if (binding.numberInput) binding.numberInput.value = current;
         if (binding.select) binding.select.value = current;
         if (binding.checkbox) binding.checkbox.checked = Boolean(initial);
+        refreshDependents(binding.control.key);
       }
       update();
     });
@@ -607,7 +672,30 @@
         const result = calculateCompoundInterest(v.rate, v.frequency);
         return { ...result, summary: `本金 1,000 元、年利率 ${result.ratePercent}%；${result.frequency.toLocaleString("zh-TW")} 次計息本利和 $${result.amount.toFixed(4)}；連續複利 $${result.continuous.toFixed(4)}。` };
       }
-      case "selfAssessment": return calculateSelfAssessment(v);
+      case "selfAssessment": return calculateSelfAssessment(v, spec.controls.length);
+      case "powerOfTen": return { power: v.power, summary: `10${sup(v.power)} = ${quantity(10 ** v.power)}` };
+      case "unitConverter": {
+        const units = unitSets[v.category];
+        const [, fromText, fromSize] = units.find(([key]) => key === v.from);
+        const [, toText, toSize] = units.find(([key]) => key === v.to);
+        const ratio = fromSize / toSize, converted = v.value * ratio;
+        // 溢位或下溢（小到失去精度）都不給數字
+        if (!Number.isFinite(converted) || v.value !== 0 && Math.abs(converted) < 2.2250738585072014e-308) return { summary: "換算結果超出可表示範圍。" };
+        return { summary: `${quantity(v.value)} ${fromText} = ${quantity(converted)} ${toText}（換算倍率 × ${quantity(ratio)}）` };
+      }
+      case "atomZoom": {
+        const atom = 10 ** v.exponent, nucleus = atom / 1e5 * 1000;
+        return { atom, nucleus, summary: `原子直徑 ${quantity(atom)} m 時，原子核直徑約 ${quantity(nucleus)} mm（比例 100,000：1）。` };
+      }
+      case "particleStates": return { paused: v.paused, summary: v.paused ? "運動已暫停。" : "固態在原位振動；液態緊鄰但可移動；氣態相距很遠、自由運動。" };
+      case "inverseSquare": {
+        const share = 1 / v.distance ** 2;
+        return { share, distance: v.distance, summary: `距離 ${v.distance} 倍：引力剩餘 ${(share * 100).toFixed(2)}%，F′ = F₀ / ${quantity(v.distance ** 2)}。` };
+      }
+      case "fieldDirection": return { polarity: v.polarity, summary: v.polarity === "positive"
+        ? "正電荷產生的電場方向向外，因此會排斥其他正電荷。" : "負電荷產生的電場方向向內，因此會吸引其他正電荷。" };
+      case "elasticity": return { stretch: v.stretch, summary: v.stretch < 0 ? "壓縮：粒子距離縮短，產生抵抗進一步壓縮的恢復作用。"
+        : v.stretch > 0 ? "拉伸：粒子距離增大，產生抵抗進一步拉伸的恢復作用。" : "平衡：粒子在平衡位置附近，吸引與排斥作用達到平衡。" };
       case "kinematics": {
         const { initialVelocityMetersPerSecond: vi, accelerationMetersPerSecondSquared: a, timeSeconds: t } = v;
         const domainEnd = Math.max(t, 0.5);
@@ -879,7 +967,13 @@
       case "piPolygon": drawPiPolygon(svg, state); break;
       case "partialGeometricSum": drawPartialSum(svg, state); break;
       case "compoundInterest": drawCompoundInterest(svg, state); break;
-      case "selfAssessment": break;
+      case "selfAssessment": case "unitConverter": break;
+      case "powerOfTen": drawPowerOfTen(svg, state); break;
+      case "atomZoom": drawAtomZoom(svg, state); break;
+      case "particleStates": drawParticleStates(svg, state); break;
+      case "inverseSquare": drawInverseSquare(svg, state); break;
+      case "fieldDirection": drawFieldDirection(svg, state); break;
+      case "elasticity": drawElasticity(svg, state); break;
       default: throw new RangeError(`沒有圖形繪製器：${type}`);
     }
   }
@@ -1255,6 +1349,73 @@
     text(svg, 200, 24, "兩力大小相等、方向相反，作用在不同物體");
   }
 
+  function sup(number) { return String(number).replace(/[0-9-]/g, d => d === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]); }
+  // 一般大小寫成小數，太大或太小寫成科學記號
+  function quantity(value) {
+    const size = Math.abs(value);
+    if (size === 0 || size >= 1e-8 && size < 1e12) return value.toLocaleString("en-US", { maximumSignificantDigits: 10 });
+    const [digits, exponent] = value.toExponential(6).split("e");
+    return `${Number(digits)} × 10${sup(Number(exponent))}`;
+  }
+  function drawPowerOfTen(svg, state) {
+    const x = power => 30 + (power + 8) * 21.25;
+    svg.append(createSvg("line", { x1: 30, x2: 370, y1: 120, y2: 120, class: "visualization-axis" }));
+    for (let power = -8; power <= 8; power++) svg.append(createSvg("line", { x1: x(power), x2: x(power), y1: 113, y2: 127, class: "visualization-axis" }));
+    svg.append(createSvg("circle", { cx: x(state.power), cy: 120, r: 9, class: "visualization-marker" }));
+    text(svg, x(-8), 150, "10⁻⁸"); text(svg, x(0), 150, "1"); text(svg, x(8), 150, "10⁸");
+    text(svg, 200, 70, "10" + sup(state.power));
+  }
+  function drawAtomZoom(svg, state) {
+    svg.append(createSvg("circle", { cx: 200, cy: 100, r: 80, fill: "var(--wash)", stroke: "var(--chart-0)", "stroke-width": 2 }),
+      createSvg("circle", { cx: 200, cy: 100, r: 5, fill: "var(--chart-1)" }),
+      createSvg("line", { x1: 120, x2: 280, y1: 196, y2: 196, class: "visualization-axis" }),
+      createSvg("line", { x1: 205, x2: 300, y1: 96, y2: 70, class: "visualization-grid" }));
+    text(svg, 336, 66, `原子核 ${quantity(state.nucleus)} mm`);
+    text(svg, 200, 213, `原子直徑 ${quantity(state.atom)} m`);
+  }
+  function drawParticleStates(svg, state) {
+    // 固態整齊緊鄰、液態緊鄰但錯亂、氣態分散
+    const layouts = [
+      ["固態", Array.from({ length: 16 }, (_, i) => [i % 4 * 22 + 12, Math.floor(i / 4) * 22 + 78])],
+      ["液態", [[14, 144], [36, 140], [58, 145], [80, 141], [22, 122], [45, 119], [68, 124], [85, 116], [14, 101], [33, 98], [55, 103], [77, 96], [24, 79], [50, 80]]],
+      ["氣態", [[16, 44], [70, 40], [40, 74], [82, 92], [18, 110], [60, 130], [34, 144], [80, 142]]]
+    ];
+    layouts.forEach(([label, points], column) => {
+      const left = 22 + column * 128;
+      svg.append(createSvg("rect", { x: left, y: 20, width: 100, height: 150, rx: 6, fill: "none", stroke: "var(--line)", "stroke-width": 1.5 }));
+      points.forEach(([x, y], index) => svg.append(createSvg("circle", { cx: left + x, cy: Math.max(30, y), r: 8,
+        fill: "var(--chart-0)", class: `particle particle-${column}${state.paused ? " paused" : ""}`, style: `animation-delay:-${index * 0.37}s` })));
+      text(svg, left + 50, 196, label);
+    });
+  }
+  function drawInverseSquare(svg, state) {
+    svg.append(createSvg("rect", { x: 45, y: 90, width: 310, height: 34, rx: 6, fill: "var(--wash)", stroke: "var(--line)" }),
+      createSvg("rect", { x: 45, y: 90, width: 310 * state.share, height: 34, rx: 6, fill: "var(--chart-0)" }));
+    text(svg, 200, 60, `距離 ${state.distance} 倍`);
+    text(svg, 200, 160, `引力 ${(state.share * 100).toFixed(2)}%`);
+  }
+  function drawFieldDirection(svg, state) {
+    const positive = state.polarity === "positive", color = positive ? "var(--chart-1)" : "var(--chart-0)";
+    for (let index = 0; index < 12; index++) {
+      const angle = index * Math.PI / 6;
+      const at = radius => [200 + radius * Math.cos(angle), 110 + radius * Math.sin(angle)];
+      const [near, far] = [at(30), at(100)];
+      arrow(svg, ...(positive ? near : far), ...(positive ? far : near), color);
+    }
+    svg.append(createSvg("circle", { cx: 200, cy: 110, r: 20, fill: color }));
+    svg.append(createSvg("text", { x: 200, y: 115, class: "visualization-label", "text-anchor": "middle", style: "fill:var(--paper)" }, positive ? "+" : "−"));
+  }
+  function drawElasticity(svg, state) {
+    const xs = Array.from({ length: 6 }, (_, i) => 200 + (i - 2.5) * (44 + state.stretch * 9));
+    for (let i = 0; i < 5; i++) {
+      const step = (xs[i + 1] - xs[i]) / 6;
+      const points = [0, 1, 2, 3, 4, 5, 6].map(k => `${xs[i] + step * k},${110 + (k % 6 ? (k % 2 ? -9 : 9) : 0)}`).join(" ");
+      svg.append(createSvg("polyline", { points, fill: "none", stroke: "var(--muted)", "stroke-width": 1.5 }));
+    }
+    xs.forEach(x => svg.append(createSvg("circle", { cx: x, cy: 110, r: 9, fill: "var(--chart-0)" })));
+    text(svg, 200, 180, state.stretch < 0 ? "壓縮" : state.stretch > 0 ? "拉伸" : "平衡");
+  }
+
   function text(svg, x, y, value) { svg.append(createSvg("text", { x, y, class: "visualization-label", "text-anchor": "middle" }, value)); }
   function drawRefraction(svg, state) {
     svg.append(createSvg("line", { x1: 35, x2: 365, y1: 112, y2: 112, stroke: "var(--muted)", "stroke-width": 3 }), createSvg("line", { x1: 200, x2: 200, y1: 24, y2: 204, class: "visualization-grid" }));
@@ -1292,7 +1453,7 @@
     text(svg, 200, 204, "測點箭長經縮放，僅示意場強變化；周圍場線僅示方向");
   }
   function drawAtom(svg, state) {
-    const cx = 200, cy = 105;
+    const cx = 200, cy = 97;
     const shellRadii = [25, 47, 69, 91], shellCapacities = [2, 8, 8, 2];
     shellRadii.forEach(radius => svg.append(createSvg("circle", {
       cx, cy, r: radius, fill: "none", stroke: "var(--line)", "stroke-width": 1.5,

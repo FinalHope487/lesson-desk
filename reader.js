@@ -1260,7 +1260,12 @@ function renderAnnotation(view, annotation) {
   view.trigger.title = action;
   view.trigger.setAttribute("aria-label", `${action}：${view.preview}`);
   const text = annotationText(annotation);
-  if (!text) return;
+  if (!text) {
+    // 只為了顯示註解才露出的段落，最後一則註解刪掉就收起來
+    const row = view.content.parentElement;
+    if (row?.isConnected && view.content.querySelector("[data-only-with-note]")) row.remove();
+    return;
+  }
   const details = element("details", undefined, "annotation-copy annotation-note");
   details.open = true;
   details.append(element("summary", "我的註解"), appendMarkdown(element("div"), text));
@@ -1640,6 +1645,16 @@ function annotationForBlock(doc, key, role, block) {
 
 const cardMarkers = new Set(["lesson-cards", "lesson-card", "lesson-cards-end"]);
 
+// 平常由元件或題卡取代的段落，因為掛著註解或引導文字才露出
+function revealedRow(block, key, note, leadIn) {
+  const node = blockElement(block);
+  node.dataset.anchor = key;
+  if (!leadIn) node.dataset.onlyWithNote = "";
+  const row = annotatableBlock(node, block, key, note);
+  if (leadIn) renderLeadIn(row, leadIn);
+  return row;
+}
+
 function renderMessage(message, doc, parent, pending, headings, exercises, blocks, explicitSlots) {
   const blockCounts = new Map();
   const chapterGaps = message.role === "assistant"
@@ -1648,10 +1663,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
   const legacyWidgetBlocks = new Set([...legacyPlan.keys()].map(index => blocks[index]));
   const legacyInitialBlocks = new Set();
   for (const [index, widget] of legacyPlan) {
-    if (widget.skippedCount) {
-      legacyInitialBlocks.add(blocks[index + 1]);
-      legacyInitialBlocks.add(blocks[index + 2]);
-    }
+    for (let offset = 1; offset <= widget.skippedCount; offset++) legacyInitialBlocks.add(blocks[index + offset]);
   }
   const presentation = markdownPresentation(message.text, blocks, block => legacyWidgetBlocks.has(block) ||
     legacyInitialBlocks.has(block) || message.role === "assistant" &&
@@ -1682,6 +1694,23 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       continue;
     }
     const legacyWidget = legacyPlan.get(index);
+    if (legacyWidget?.spec.after) {
+      // 原頁模型換掉一段佔位內容：元件不佔任何段落錨點；有註解的段落照常顯示原文，註解才找得回來
+      parent.append(globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters));
+      const end = index + legacyWidget.skippedCount;
+      for (let next = index; next <= end; next++) {
+        const replaced = blocks[next];
+        const replacedPrint = fingerprint(replaced.text);
+        const count = next === index ? occurrence : (blockCounts.get(replacedPrint) ?? 0) + 1;
+        blockCounts.set(replacedPrint, count);
+        const replacedKey = `${message.id ?? message.role}:${replacedPrint}:${count}`;
+        const note = annotationForBlock(doc, replacedKey, message.role, replaced);
+        const leadIn = doc.leadIns.get(replacedKey);
+        if (note || leadIn) parent.append(revealedRow(replaced, replacedKey, note, leadIn));
+      }
+      index = end;
+      continue;
+    }
     if (legacyWidget) {
       const node = globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters);
       node.dataset.anchor = key;
@@ -1697,7 +1726,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
           const skippedOccurrence = (blockCounts.get(skippedPrint) ?? 0) +
             (pendingCounts.get(skippedPrint) ?? 0) + 1;
           const skippedKey = (message.id ?? message.role) + ":" + skippedPrint + ":" + skippedOccurrence;
-          if (doc.annotations.has(skippedKey) || doc.leadIns.has(skippedKey)) {
+          if (annotationForBlock(doc, skippedKey, message.role, blocks[index + offset]) || doc.leadIns.has(skippedKey)) {
             skippedCount = 0;
             break;
           }
@@ -1751,11 +1780,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       } else {
         // 起點段落平常由題卡取代；掛著註解時要顯示，註解才找得回來
         const note = annotationForBlock(doc, key, message.role, block);
-        if (note) {
-          const node = blockElement(block);
-          node.dataset.anchor = key;
-          parent.append(annotatableBlock(node, block, key, note));
-        }
+        if (note) parent.append(revealedRow(block, key, note));
       }
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
       const lastExercise = exercises.at(-1);
@@ -1770,11 +1795,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         // 被題卡蓋掉的段落若掛著註解，仍要顯示，註解才找得回來
         const skippedKey = `${message.id ?? message.role}:${skipped}:${skippedOccurrence}`;
         const note = annotationForBlock(doc, skippedKey, message.role, blocks[next]);
-        if (note) {
-          const node = blockElement(blocks[next]);
-          node.dataset.anchor = skippedKey;
-          parent.append(annotatableBlock(node, blocks[next], skippedKey, note));
-        }
+        if (note) parent.append(revealedRow(blocks[next], skippedKey, note));
       }
       index = end - 1;
       continue;
@@ -2358,6 +2379,7 @@ $("annotation-form").addEventListener("submit", event => {
   const { view } = annotationBlock;
   const note = $("note").value.trim();
   const top = view.content.getBoundingClientRect().top;
+  const neighbor = view.content.parentElement?.previousElementSibling;
   updateAnnotation(doc, view.key, { note, guide: "", side: "right" });
   let persisted = true;
   if (doc.catalog) {
@@ -2365,9 +2387,11 @@ $("annotation-form").addEventListener("submit", event => {
   }
   renderAnnotation(view, doc.annotations.get(view.key));
   renderLibrary();
-  annotationBlock.origin = view.trigger;
+  // 段落收起來時，焦點交給前一個區塊的控制項
+  annotationBlock.origin = view.content.isConnected ? view.trigger
+    : neighbor?.querySelector("button, input, select, summary") ?? view.trigger;
   $("annotation").close();
-  window.scrollBy(0, view.content.getBoundingClientRect().top - top);
+  if (view.content.isConnected) window.scrollBy(0, view.content.getBoundingClientRect().top - top);
   $("status").textContent = !persisted ? "" : note ? "已儲存段落註解。" : "已移除段落註解。";
 });
 function lessonExportData(doc) {
