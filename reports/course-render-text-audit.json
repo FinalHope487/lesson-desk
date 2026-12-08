@@ -3,11 +3,11 @@
   "scanned": 146,
   "catalog": 146,
   "confirmed": {
-   "total": 8,
-   "blocks": 8,
-   "lessons": 2,
+   "total": 1,
+   "blocks": 1,
+   "lessons": 1,
    "byRule": {
-    "dead-component": 8
+    "dead-component": 1
    }
   },
   "suspected": {
@@ -9821,97 +9821,6 @@
    "quiz": null,
    "field": null,
    "block": 4436
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "最後電阻（Ω） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 1 題｜電阻率與溫度的綜合應用",
-   "field": null,
-   "block": 3992
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "甲：電流（A） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 2 題｜混合電路與電功率",
-   "field": null,
-   "block": 4030
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "乙：總功率（W） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 2 題｜混合電路與電功率",
-   "field": null,
-   "block": 4031
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：可輸入正負值]",
-   "context": "甲：電流（A） [輸入欄位提示文字：可輸入正負值]",
-   "anchor": null,
-   "quiz": "第 3 題｜雙電源迴路與焦耳熱",
-   "field": null,
-   "block": 4063
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "乙：熱能（J） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 3 題｜雙電源迴路與焦耳熱",
-   "field": null,
-   "block": 4064
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "甲：端電壓（V） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 4 題｜實際電池與能量守恆",
-   "field": null,
-   "block": 4088
-  },
-  {
-   "id": "6af8cab5-f630-83ec-b3e2-4eb92ebc6568",
-   "subject": "物理",
-   "title": "1. 電流與電路",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[輸入欄位提示文字：輸入數值]",
-   "context": "乙：負載功率（W） [輸入欄位提示文字：輸入數值]",
-   "anchor": null,
-   "quiz": "第 4 題｜實際電池與能量守恆",
-   "field": null,
-   "block": 4089
   },
   {
    "id": "6af8cad2-7548-83e8-bd3d-50f37c124d4d",

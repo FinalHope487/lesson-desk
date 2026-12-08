@@ -1657,6 +1657,42 @@ function revealedRow(block, key, note, leadIn) {
   return row;
 }
 
+// 題目裡的作答欄已壞成佔位字、整組又都被原頁元件涵蓋的題組，讓給元件。
+function quizGroupYields(blocks, [start, end], group, plan) {
+  if (!group.questions.some(question => question.prompt?.includes("[輸入欄位提示文字"))) return false;
+  const replaced = new Set([...plan].flatMap(([index, slot]) => slot.replace.map((_, offset) => index + offset)));
+  return blocks.slice(start, end).every((_, offset) => replaced.has(start + offset));
+}
+
+// 決定哪些元件放得下（直接改 plan），回傳讓給元件的題組。稽核也用這個。
+// 讓不讓位要看留下來的元件：拿掉一個，可能讓另一組不再整段被蓋住，所以淘汰到沒東西可拿為止。
+function settleQuizWidgets(blocks, quizGroups, plan, titled = [], keepGroups = false) {
+  const groups = blocks.flatMap((block, index) => {
+    const group = quizGroups.find(item => item.start === block.text.trim());
+    return group ? [{ group, range: [index, quizGroupEndIndex(blocks, index, group)] }] : [];
+  });
+  for (;;) {
+    const yielded = keepGroups ? [] : groups.filter(({ group, range }) => quizGroupYields(blocks, range, group, plan));
+    const taken = [...titled, ...groups.filter(item => !yielded.includes(item)).map(item => item.range)];
+    const blocked = [...plan].filter(([index, slot]) =>
+      taken.some(([from, to]) => from < index + Math.max(slot.replace.length, 1) && to > index));
+    if (!blocked.length) return yielded;
+    for (const [index] of blocked) plan.delete(index);
+  }
+}
+
+// 取代題組的元件跑不起來：整篇重畫、這次不讓位，原本可作答的題組回來
+function restoreQuizGroups(doc) {
+  doc.widgetQuizFailed = true;
+  queueMicrotask(() => {
+    if (library.get(activeId) !== doc) return;
+    const top = window.scrollY;
+    render();
+    restoreScroll(top);
+  });
+  return [];
+}
+
 function renderMessage(message, doc, parent, pending, headings, exercises, blocks, explicitSlots) {
   const blockCounts = new Map();
   const chapterGaps = message.role === "assistant"
@@ -1665,19 +1701,13 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
   const legacyWidgetBlocks = new Set([...legacyPlan.keys()].map(index => blocks[index]));
   const legacyInitialBlocks = new Set();
   const originalPlan = globalThis.LessonOriginalWidgets?.plan(doc.widgets, message, blocks, fingerprint) ?? new Map();
-  // 元件不能蓋掉題組或題目佔的段落：重疊就不插，題目照常出現
-  const quizRanges = message.role !== "assistant" ? [] : blocks.flatMap((block, index) => {
-    const group = doc.quizGroups.find(item => item.start === block.text.trim());
-    if (group) return [[index, quizGroupEndIndex(blocks, index, group)]];
-    const titled = block.kind === "code" && block.language === "lesson-quiz" || chapterGaps.has(block) || pending.some(item => item.question.title && item.question.title === block.text);
-    return titled ? [[index, index + 1]] : [];
-  });
+  // 元件不能蓋掉題組或題目佔的段落：重疊就不插，題目照常出現。
+  const titled = message.role !== "assistant" ? [] : blocks.flatMap((block, index) =>
+    block.kind === "code" && block.language === "lesson-quiz" || chapterGaps.has(block) ||
+    pending.some(item => item.question.title && item.question.title === block.text) ? [[index, index + 1]] : []);
+  const yielded = message.role !== "assistant" ? []
+    : settleQuizWidgets(blocks, doc.quizGroups, originalPlan, titled, doc.widgetQuizFailed);
   for (const [index, slot] of originalPlan) {
-    const end = index + Math.max(slot.replace.length, 1);
-    if (quizRanges.some(([from, to]) => from < end && to > index)) {
-      originalPlan.delete(index);
-      continue;
-    }
     for (let offset = 0; offset < slot.replace.length; offset++) legacyInitialBlocks.add(blocks[index + offset]);
   }
   for (const [index, widget] of legacyPlan) {
@@ -1725,7 +1755,8 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       }
       // 元件跑不起來時放回原文，段落鍵和平常一樣，照常可註解
       const covered = [];
-      parent.append(globalThis.LessonOriginalWidgets.create(doc.widgets, original, () => covered.flatMap(({ block: item, key: itemKey, row }) => {
+      const replacesQuiz = yielded.some(({ range: [from, to] }) => from < index + original.replace.length && to > index);
+      const figure = globalThis.LessonOriginalWidgets.create(doc.widgets, original, () => replacesQuiz ? restoreQuizGroups(doc) : covered.flatMap(({ block: item, key: itemKey, row }) => {
         // 已經露出的段落搬回原順序；原文回來了，刪掉註解不能連它一起移除
         if (row) {
           delete row.querySelector("[data-only-with-note]")?.dataset.onlyWithNote;
@@ -1735,7 +1766,10 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         const node = blockElement(item);
         node.dataset.anchor = itemKey;
         return [annotatableBlock(node, item, itemKey)];
-      })));
+      }));
+      // 題目載入後操作時才壞掉，一樣要把原題組放回來
+      if (replacesQuiz) figure.broken = () => { if (figure.isConnected) restoreQuizGroups(doc); };
+      parent.append(figure);
       if (original.replace.length) {
         replaceThrough(index + original.replace.length - 1, covered);
         continue;

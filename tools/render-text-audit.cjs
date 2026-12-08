@@ -157,11 +157,13 @@ const exerciseWidget = async () => {
   const app = document.getElementById('app');
   const fire = (node, type) => node.dispatchEvent(new Event(type, { bubbles: true }));
   const count = selector => app.querySelectorAll(selector).length;
-  for (const selector of ['input[type=range]', 'select', 'input[type=checkbox]', 'input[type=radio]', 'button']) {
+  for (const selector of ['input[type=range]', 'input:not([type=range]):not([type=checkbox]):not([type=radio])', 'select', 'input[type=checkbox]', 'input[type=radio]', 'button']) {
     for (let i = 0; i < count(selector); i++) {
       const node = app.querySelectorAll(selector)[i];
       if (selector === 'input[type=range]') {
         for (const value of [node.min, node.max]) { node.value = value; fire(node, 'input'); await frame(); }
+      } else if (selector.startsWith('input:not')) {
+        node.value = '1'; fire(node, 'input'); await frame();
       } else if (selector === 'select') {
         for (const option of [...node.options]) { node.value = option.value; fire(node, 'change'); await frame(); }
       } else {

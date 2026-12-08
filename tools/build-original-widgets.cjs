@@ -1,6 +1,6 @@
 // 產生原頁互動元件資料：node tools/build-original-widgets.cjs <對話ID前8碼>...
 // 讀私有的原頁擷取（.course-batch/original-pages），寫 course-widgets/<對話ID>.js 與索引。
-// 只收實驗與檢核清單；測驗沿用網站題組。取代的每一段文字都出現在元件裡才取代，否則列出來不動。
+// 只收實驗與檢核清單；測驗沿用網站題組，只有教材裡的作答欄已壞成佔位字的題目照原頁嵌回。取代的每一段文字都出現在元件裡才取代，否則列出來不動。
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -9,9 +9,12 @@ const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'course-widgets');
 
+// 匯出時作答欄變成的佔位字：網站上完全不能作答
+const brokenInput = /\[輸入欄位提示文字/;
+
 // 比對用：拿掉匯出時留下的元件佔位字，只留中英數字
 const sliderNote = text => text.includes('**滑桿**') && text.includes('調整幅度');
-const norm = text => (sliderNote(text) ? [] : text.replace(/\[(?:滑桿|按鈕|填答欄位|作答欄位|輸入欄位提示文字)[^\]]*\]/g, '')
+const norm = text => (sliderNote(text) ? [] : text.replace(/\[(?:滑桿|按鈕|填答欄位|作答欄位|輸入欄位提示文字)[^\]]*\]|（無法取得目前的值。）/g, '')
   .match(/[\p{Script=Han}\p{Script=Greek}A-Za-z0-9]/gu) || []).join('');
 
 // 教材把元件的圖存成靜態 SVG 段落：比的是圖裡寫的字
@@ -60,12 +63,12 @@ function place(blocks, entries) {
   const slots = [];
   const skipped = [];
   // 教材有時把元件佔位字和後面的說明黏成同一段：這時連原頁緊接著的說明一起放進元件
-  const attempt = (c, extra) => {
+  const attempt = (c, extra, floor) => {
     const tail = entries.slice(c, c + extra + 1);
     const entry = { text: tail.map(item => item.text).join(' '), kinds: tail.flatMap(item => item.kinds), picks: tail.map(item => item.at),
       shapes: tail.reduce((sum, item) => sum + (item.shapes ?? 0), 0) };
     const title = entry.text.trim().split(/\s{1,}/).slice(0, 3).join(' ').slice(0, 30) || '互動元件';
-    const before = owner.findLastIndex(item => item !== undefined && item < c);
+    const before = Math.max(owner.findLastIndex(item => item !== undefined && item < c), floor);
     let after = owner.findIndex(item => item !== undefined && item > c + extra);
     if (after < 0) after = blocks.length;
     const text = letters(entry.text);
@@ -88,7 +91,7 @@ function place(blocks, entries) {
     const start = range[0];
     // 範圍外若還留著元件佔位字，代表只換掉一半
     const left = [];
-    for (let i = before + 1; i < after; i++) if (!range.includes(i) && /\[(?:滑桿|按鈕)[^\]]*\]|\*\*滑桿\*\*|[☐☑]/.test(blocks[i].text)) left.push(i);
+    for (let i = before + 1; i < after; i++) if (!range.includes(i) && (/\[(?:滑桿|按鈕)[^\]]*\]|\*\*滑桿\*\*|[☐☑]/.test(blocks[i].text) || brokenInput.test(blocks[i].text))) left.push(i);
     if (before < 0 || after - before > 80 || left.length) {
       return { title, reason: left.length ? `會留下一部分佔位內容：${blocks[left[0]].text.slice(0, 40)}` : '找不到唯一位置' };
     }
@@ -100,12 +103,20 @@ function place(blocks, entries) {
     const repeats = range.length && next && letters(visible(next.text)).length >= 10 && text.includes(letters(visible(next.text)).slice(0, 10));
     return { title, picks: entry.picks, index, count: range.length, repeats };
   };
+  const hasBrokenInput = blocks.some(block => brokenInput.test(block.text));
   entries.forEach((entry, c) => {
-    if (!isComponent(entry)) return;
-    let result = attempt(c, 0);
+    const brokenQuiz = hasBrokenInput && entry.kinds.includes('input') && entry.kinds.includes('button');
+    if (!isComponent(entry) && !brokenQuiz) return;
+    // 連續幾題的作答欄長得一樣：從上一格之後找起，才不會把上一題的欄位算成這題漏掉的
+    const floor = brokenQuiz && slots.length ? slots.at(-1).index + slots.at(-1).count - 1 : -1;
+    let result = attempt(c, 0, floor);
     for (let extra = 1; (result.reason || result.repeats) && extra <= 4 && entries[c + extra] && !isComponent(entries[c + extra]) && !isQuiz(entries[c + extra]); extra++) {
-      const longer = attempt(c, extra);
+      const longer = attempt(c, extra, floor);
       if (!longer.reason && (result.reason || longer.count > result.count)) result = longer;
+    }
+    // 沒換到壞掉的作答欄就不嵌：好的測驗留給網站題組
+    if (!result.reason && brokenQuiz && !blocks.slice(result.index, result.index + result.count).some(block => brokenInput.test(block.text))) {
+      result = { title: result.title, reason: '對不到壞掉的作答欄' };
     }
     if (result.reason) skipped.push(result);
     else slots.push(result);
@@ -186,7 +197,12 @@ function writeIndex() {
     const text = fs.readFileSync(path.join(output, name), 'utf8').replace(/\r\n/g, '\n');
     index[name.slice(0, -3)] = createHash('sha256').update(text).digest('hex').slice(0, 12);
   }
-  fs.writeFileSync(path.join(output, 'index.js'), `globalThis.lessonWidgetIndex = ${JSON.stringify(index, null, 2)};\n`);
+  const text = `globalThis.lessonWidgetIndex = ${JSON.stringify(index, null, 2)};\n`;
+  fs.writeFileSync(path.join(output, 'index.js'), text);
+  // 頁面的版本號跟著索引走，瀏覽器才會換掉快取
+  const page = path.join(root, 'index.html');
+  const stamp = createHash('sha256').update(text).digest('hex').slice(0, 12);
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/(course-widgets\/index\.js\?v=)[0-9a-f]+/g, `$1${stamp}`));
 }
 
 // 一篇該嵌幾格元件，稽核用

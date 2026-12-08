@@ -13,7 +13,11 @@
     let path = "";
     let nextMath = 0;
 
-    const note = error => { if (report.errors.length < 50) report.errors.push(String(error)); };
+    let loaded = false;
+    const note = error => {
+      if (report.errors.length < 50) report.errors.push(String(error));
+      if (loaded) parent.postMessage({ widget: "broken" }, "*");
+    };
     addEventListener("error", event => note(event.message));
     window.__dilSafe = (evaluate, fallback) => {
       try { return evaluate(); } catch (error) { note(error); return fallback; }
@@ -301,8 +305,11 @@
     // 畫面外的框不繪製，ResizeObserver 可能不觸發：載入完與公式畫上時各同步量一次
     const measure = () => document.getElementById("app").getBoundingClientRect().height;
     const sendHeight = () => parent.postMessage({ widget: "height", height: measure() }, "*");
-    addEventListener("load", () => parent.postMessage({ widget: "ready", height: measure(),
-      ok: !report.errors.length && !!document.getElementById("app").childElementCount }, "*"));
+    addEventListener("load", () => {
+      loaded = true;
+      parent.postMessage({ widget: "ready", height: measure(),
+        ok: !report.errors.length && !!document.getElementById("app").childElementCount }, "*");
+    });
     new ResizeObserver(sendHeight).observe(document.getElementById("app"));
   }
 
@@ -353,7 +360,8 @@ input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{displ
         if (figure.dataset.state) return;
         global.clearTimeout(timer);
         figure.dataset.state = ok ? "ready" : "failed";
-        if (!ok) {
+        // 框已經被換掉（切到別篇、重畫）就不用管：它收不到訊息，逾時不代表元件壞了
+        if (!ok && figure.isConnected) {
           console.error("原頁元件沒畫出來", slot.title);
           figure.replaceChildren(...original());
         }
@@ -364,12 +372,13 @@ input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{displ
     return figure;
   }
 
-  // 框只能做三件事：要一段 TeX 的 MathML、回報高度、回報有沒有畫出來
+  // 框只能做四件事：要一段 TeX 的 MathML、回報高度、回報有沒有畫出來、回報用到一半出錯
   global.addEventListener?.("message", event => {
     const data = event.data;
-    if (!data || !["math", "height", "ready"].includes(data.widget)) return;
+    if (!data || !["math", "height", "ready", "broken"].includes(data.widget)) return;
     const frame = [...global.document.querySelectorAll(".lesson-original-widget iframe")].find(item => item.contentWindow === event.source);
     if (!frame) return;
+    if (data.widget === "broken") return frame.closest(".lesson-original-widget").broken?.();
     if (data.widget !== "math") {
       if (Number.isFinite(data.height) && data.height > 0) frame.style.height = `${Math.min(Math.ceil(data.height), 20000)}px`;
       if (data.widget === "ready") frame.closest(".lesson-original-widget").finish(data.ok === true);

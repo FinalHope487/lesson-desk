@@ -424,7 +424,14 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
     if (imageGroups) issue("source-image-group-without-assets", { count: imageGroups });
     count("visibleImageGroupMarkers", (body.innerText.match(/\uE200image_group\uE202/g) ?? []).length);
   }
-  const groups = (raw.quizGroups ?? []).map((group, index) => {
+  // 讓給原頁元件的題組本來就不畫，不列入題組檢查；元件失敗、題組已放回時照常檢查
+  const yielded = new Set(doc.messages.filter(message => message.role === "assistant").flatMap(message => {
+    const blocks = markdownBlocks(message.text);
+    const plan = globalThis.LessonOriginalWidgets?.plan(library.get(id)?.widgets, message, blocks, fingerprint) ?? new Map();
+    return settleQuizWidgets(blocks, doc.quizGroups, plan, [], library.get(id)?.widgetQuizFailed).map(item => item.group.start);
+  }));
+  const quizGroups = (raw.quizGroups ?? []).filter(group => !yielded.has(group.start.trim()));
+  const groups = quizGroups.map((group, index) => {
     const anchors = sourceBlocks.flatMap((block, i) =>
       block.kind !== "code" && block.kind !== "rule" && block.text.trim() === group.start.trim() ? [i] : []);
     if (anchors.length !== 1) issue("group-source-anchor", { group: index + 1, matches: anchors.length });
@@ -653,9 +660,11 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       const starts = new Set([target.heading, ...blocks].filter(block => block.kind !== "code" && block.kind !== "rule").map(block => block.text.trim()));
       const slots = new Set(blocks.filter(block => block.kind === "code" && block.language === "lesson-quiz" &&
         /^\d+$/.test(block.text) && Number(block.text) < doc.questions.length).map(block => Number(block.text)));
-      const structured = (raw.quizGroups ?? []).filter(group => starts.has(group.start.trim()))
-        .reduce((total, group) => total + group.questions.length, slots.size);
-      let rendered = 0;
+      const sectionGroups = (raw.quizGroups ?? []).filter(group => starts.has(group.start.trim()));
+      const structured = sectionGroups.reduce((total, group) => total + group.questions.length, slots.size);
+      // 讓給原頁元件的題組畫在隔離框裡：元件全部畫出來才算數
+      let rendered = body.querySelector('.lesson-original-widget:not([data-state="ready"])') ? 0 :
+        sectionGroups.filter(group => yielded.has(group.start.trim())).reduce((total, group) => total + group.questions.length, 0);
       let staticNumbered = 0;
       for (let node = row?.nextElementSibling; node; node = node.nextElementSibling) {
         const headingNode = node.classList.contains("reading-block") && node.querySelector(".block-content > :is(h1,h2,h3,h4,h5,h6)");

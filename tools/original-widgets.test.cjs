@@ -37,12 +37,36 @@ test('延伸範圍不跨進測驗', () => {
   assert.deepEqual(place(blocks, quiz).slots.flatMap(slot => slot.pick).filter(at => at === '2'), []);
 });
 
+test('作答欄壞成佔位字的題目照原頁嵌回，沒壞的測驗不動', () => {
+  const quiz = [entry('0', '先看看以下的電阻計算說明'), entry('1', '第一題 求最後的電阻大小 最後電阻 提交第 1 題', 'input', 'button'),
+    entry('2', '做完題目後回到課文繼續閱讀')];
+  const lesson = middle => [block('先看看以下的電阻計算說明'), block('第一題 求最後的電阻大小'), block(middle), block('[提交第 1 題]'),
+    block('做完題目後回到課文繼續閱讀')];
+  const broken = place(lesson('最後電阻 [輸入欄位提示文字：輸入數值]（無法取得目前的值。）'), quiz);
+  assert.deepEqual(broken.slots.map(slot => [slot.index, slot.count]), [[1, 3]]);
+  assert.equal(place(lesson('最後電阻'), quiz).slots.length, 0);
+  // 連續兩題欄位文字相同：第二題不能因為看到第一題的欄位而放不進去
+  const field = '最後電阻 [輸入欄位提示文字：輸入數值]（無法取得目前的值。）';
+  const two = [quiz[0], quiz[1], entry('1b', '第二題 求支路的電流大小 最後電阻 提交第 2 題', 'input', 'button'), quiz[2]];
+  const blocks = [block('先看看以下的電阻計算說明'), block('第一題 求最後的電阻大小'), block(field), block('[提交第 1 題]'),
+    block('第二題 求支路的電流大小'), block(field), block('[提交第 2 題]'), block('做完題目後回到課文繼續閱讀')];
+  const slots = place(blocks, two).slots;
+  assert.deepEqual(slots.map(slot => [slot.pick, slot.index, slot.count]), [[['1'], 1, 3], [['1b'], 4, 3]]);
+  // 同一篇裡沒壞的測驗仍不嵌
+  const mixed = [quiz[0], entry('good', '好的題目 寫下想法 提交', 'input', 'button'), ...two.slice(1)];
+  const withGood = [blocks[0], block('好的題目 寫下想法'), block('[提交]'), ...blocks.slice(1)];
+  assert.deepEqual(place(withGood, mixed).slots.map(slot => slot.pick), [['1'], ['1b']]);
+});
+
 test('元件索引和元件檔一致', () => {
   const directory = path.resolve(__dirname, '..', 'course-widgets');
   const index = JSON.parse(fs.readFileSync(path.join(directory, 'index.js'), 'utf8').replace(/^[^{]*|;\s*$/g, ''));
   const files = Object.fromEntries(fs.readdirSync(directory).filter(name => name !== 'index.js').map(name => [name.slice(0, -3),
     createHash('sha256').update(fs.readFileSync(path.join(directory, name), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12)]));
   assert.deepEqual(index, files);
+  // 頁面的版本號要跟著索引走，不然瀏覽器拿舊快取
+  const stamp = createHash('sha256').update(fs.readFileSync(path.join(directory, 'index.js'), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);
+  assert.ok(fs.readFileSync(path.join(directory, '..', 'index.html'), 'utf8').includes(`course-widgets/index.js?v=${stamp}`));
 });
 
 test('原頁圖沒擷取完整時不取代教材的靜態圖', () => {
@@ -170,6 +194,102 @@ test('元件和既有題組重疊時不取代，題目照常出現', async t => 
   });
   assert.equal(await page.locator('#body .quiz-group').count(), 1);
   assert.equal(await page.locator('#body .lesson-original-widget').count(), 0);
+});
+
+test('作答欄壞掉的題組整段被元件涵蓋時讓位，舊作答保留；只蓋到一半時題組照舊', async t => {
+  const { page } = await openReader(t);
+  const run = covered => page.evaluate(covered => {
+    const doc = normalizeCatalogLesson({ id: `test-widget-broken-quiz-${covered}`, title: '元件測試',
+      markdown: '前文段落。\n\n第一題\n\n電阻 [輸入欄位提示文字：輸入數值]\n\n後文段落。',
+      quizGroups: [{ start: '第一題', until: '後文段落。', questions: [{ type: 'essay', prompt: '電阻 [輸入欄位提示文字：輸入數值]' }] }] });
+    const message = doc.messages[0];
+    const prints = markdownBlocks(message.text).map(item => `${fingerprint(item.text)}:1`);
+    doc.widgets = { messageId: message.id, code: 'DIL.render(__dil.jsx("text",{},"元件"))', constants: {},
+      slots: [{ title: '題目', pick: [''], after: prints[0], replace: prints.slice(1, 1 + covered) }] };
+    const old = `group:${message.id ?? message.role}:${prints[1]}:0`;
+    doc.answers.set(old, ['我先前的作答']);
+    library.set(doc.id, doc);
+    select(doc.id);
+    return { groups: document.querySelectorAll('#body .quiz-group').length,
+      widgets: document.querySelectorAll('#body .lesson-original-widget').length, kept: doc.answers.get(old) };
+  }, covered);
+  assert.deepEqual(await run(2), { groups: 0, widgets: 1, kept: ['我先前的作答'] });
+  const [download] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => document.getElementById('save').click())]);
+  const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+  assert.deepEqual(Object.values(backup.responses), [['我先前的作答']]);
+  assert.deepEqual(await run(1), { groups: 1, widgets: 0, kept: ['我先前的作答'] });
+});
+
+test('取代題組的元件跑不起來時，原本的題組回來', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(() => {
+    const doc = normalizeCatalogLesson({ id: 'test-widget-quiz-failed', title: '元件測試',
+      markdown: '前文段落。\n\n第一題\n\n電阻 [輸入欄位提示文字：輸入數值]\n\n後文段落。',
+      quizGroups: [{ start: '第一題', until: '後文段落。', questions: [{ type: 'essay', prompt: '電阻 [輸入欄位提示文字：輸入數值]' }] }] });
+    const message = doc.messages[0];
+    const prints = markdownBlocks(message.text).map(item => `${fingerprint(item.text)}:1`);
+    doc.widgets = { messageId: message.id, code: 'missingThing.render()', constants: {},
+      slots: [{ title: '題目', pick: [''], after: prints[0], replace: prints.slice(1, 3) }] };
+    library.set(doc.id, doc);
+    select(doc.id);
+  });
+  await page.locator('#body .quiz-group textarea').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#body .lesson-original-widget').count(), 0);
+});
+
+test('元件還沒載完就切到別篇，逾時不會害那一篇退回舊題組', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(() => {
+    const doc = normalizeCatalogLesson({ id: 'test-widget-quiz-left', title: '元件測試',
+      markdown: '前文段落。\n\n第一題\n\n電阻 [輸入欄位提示文字：輸入數值]\n\n後文段落。',
+      quizGroups: [{ start: '第一題', until: '後文段落。', questions: [{ type: 'essay', prompt: '電阻 [輸入欄位提示文字：輸入數值]' }] }] });
+    const message = doc.messages[0];
+    const prints = markdownBlocks(message.text).map(item => `${fingerprint(item.text)}:1`);
+    doc.widgets = { messageId: message.id, code: 'DIL.render(__dil.jsx("text",{},"元件"))', constants: {},
+      slots: [{ title: '題目', pick: [''], after: prints[0], replace: prints.slice(1, 3) }] };
+    const other = normalizeCatalogLesson({ id: 'test-widget-elsewhere', title: '另一篇', markdown: '短文。' });
+    library.set(doc.id, doc);
+    library.set(other.id, other);
+    select(doc.id);
+    select(other.id);
+  });
+  await page.waitForTimeout(10500);
+  await page.evaluate(() => select('test-widget-quiz-left'));
+  await page.locator('#body .lesson-original-widget[data-state="ready"]').waitFor();
+  assert.equal(await page.locator('#body .quiz-group').count(), 0);
+});
+
+const brokenQuizLesson = ({ id, markdown, groups, code, replace }) => {
+  const doc = normalizeCatalogLesson({ id, title: '元件測試', markdown, quizGroups: groups });
+  const message = doc.messages[0];
+  const prints = markdownBlocks(message.text).map(item => `${fingerprint(item.text)}:1`);
+  doc.widgets = { messageId: message.id, code, constants: {},
+    slots: replace.map(([from, to]) => ({ title: '題目', pick: [''], after: prints[from - 1], replace: prints.slice(from, to) })) };
+  library.set(doc.id, doc);
+  select(doc.id);
+};
+const brokenGroup = { start: '第一題', until: '第二題', questions: [{ type: 'essay', prompt: '電阻 [輸入欄位提示文字：輸入數值]' }] };
+
+test('留下來的元件蓋不滿壞題組時整組不換：不會只換掉一半', async t => {
+  const { page } = await openReader(t);
+  // 第二個元件同時壓到下一個好題組而被拿掉，第一個元件就不能單獨取代壞題組
+  await page.evaluate(brokenQuizLesson, { id: 'test-widget-half', code: 'DIL.render(__dil.jsx("text",{},"元件"))',
+    markdown: '前文段落。\n\n第一題\n\n電阻 [輸入欄位提示文字：輸入數值]\n\n第二題\n\n後文段落。',
+    groups: [brokenGroup, { start: '第二題', until: '後文段落。', questions: [{ type: 'essay', prompt: '寫下想法' }] }],
+    replace: [[1, 2], [2, 4]] });
+  assert.equal(await page.locator('#body .quiz-group').count(), 2);
+  assert.equal(await page.locator('#body .lesson-original-widget').count(), 0);
+});
+
+test('取代題組的元件載入後操作時出錯，原本的題組回來', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(brokenQuizLesson, { id: 'test-widget-late-error',
+    code: 'DIL.render(__dil.jsx("button",{label:"提交",onClick:()=>missingThing.grade()}))',
+    markdown: '前文段落。\n\n第一題\n\n電阻 [輸入欄位提示文字：輸入數值]\n\n第二題',
+    groups: [brokenGroup], replace: [[1, 3]] });
+  const handle = await page.waitForSelector('#body .lesson-original-widget[data-state="ready"] iframe');
+  await (await handle.contentFrame()).getByRole('button', { name: '提交' }).click();
+  await page.locator('#body .quiz-group textarea').waitFor({ timeout: 5000 });
 });
 
 test('框不能把自己導到外站', async t => {
