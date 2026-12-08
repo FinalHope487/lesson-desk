@@ -367,19 +367,28 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
       }
     }
 
+    // 被原頁元件取代的段落，圖畫在元件框裡，本頁不數
+    const pageBlocks = doc.messages.filter(message => message.role === "assistant").flatMap(message => {
+      const blocks = markdownBlocks(message.text);
+      const plan = globalThis.LessonOriginalWidgets?.plan(library.get(id)?.widgets, message, blocks, fingerprint) ?? [];
+      const covered = new Set([...plan].flatMap(([index, slot]) => blocks.slice(index, index + slot.replace.length)));
+      return blocks.filter(block => !covered.has(block));
+    });
     // 圖檔有兩種寫法：lesson-image 區塊，或正文的 Markdown 圖片。
-    const raster = sourceBlocks.filter(block => block.language === "lesson-image").length +
-      sourceBlocks.filter(block => block.kind !== "code")
+    const raster = pageBlocks.filter(block => block.language === "lesson-image").length +
+      pageBlocks.filter(block => block.kind !== "code")
         .reduce((total, block) => total + (block.text?.match(/!\[[^\]]*\]\(course-media\//g)?.length ?? 0), 0);
-    const svg = sourceBlocks.filter(block => block.language === "svg" && /^\s*<svg[\s>]/i.test(block.text)).length;
+    const svg = pageBlocks.filter(block => block.language === "svg" && /^\s*<svg[\s>]/i.test(block.text)).length;
     const images = [...body.querySelectorAll("img")];
     count("rasterExpected", raster);
     count("svgExpected", svg);
     let packaged = 0, drawings = 0;
     for (const [i, img] of images.entries()) {
       const kind = img.src.startsWith("blob:") ? "svg" : new URL(img.src).pathname.includes("/course-media/") ? "raster" : "markdownImage";
-      if (kind === "raster") packaged++;
-      if (kind === "svg") drawings++;
+      // 題組裡的圖來自題目資料，不在正文段落：照樣檢查載入，但不列入和正文的數量比對
+      const inQuiz = img.closest(".quiz-group");
+      if (kind === "raster" && !inQuiz) packaged++;
+      if (kind === "svg" && !inQuiz) drawings++;
       img.scrollIntoView({ block: "center" });
       try {
         // 外部主機可能一直不回應，逾時視為載入失敗。
@@ -388,9 +397,9 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
         count(`${kind}Rendered`);
       } catch (error) { issue("image-render", { occurrence: i + 1, kind, name: error.name }); }
     }
-    const lightForegroundSvgs = sourceBlocks.filter(block => block.language === "svg" &&
+    const lightForegroundSvgs = pageBlocks.filter(block => block.language === "svg" &&
       /^\s*<svg[\s>]/i.test(block.text) && svgNeedsDarkSurface(block.text)).length;
-    const darkSurfaceSvgs = images.filter(img => img.classList.contains("diagram-dark-surface")).length;
+    const darkSurfaceSvgs = images.filter(img => img.classList.contains("diagram-dark-surface") && !img.closest(".quiz-group")).length;
     count("lightForegroundSvgsExpected", lightForegroundSvgs);
     count("lightForegroundSvgsStyled", darkSurfaceSvgs);
     if (lightForegroundSvgs !== darkSurfaceSvgs) {
