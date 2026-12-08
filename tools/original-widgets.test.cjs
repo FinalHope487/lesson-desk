@@ -230,10 +230,12 @@ test('取代題組的元件跑不起來時，原本的題組回來', async t => 
     const prints = markdownBlocks(message.text).map(item => `${fingerprint(item.text)}:1`);
     doc.widgets = { messageId: message.id, code: 'missingThing.render()', constants: {},
       slots: [{ title: '題目', pick: [''], after: prints[0], replace: prints.slice(1, 3) }] };
+    doc.answers.set(`group:${message.id ?? message.role}:${prints[1]}:0`, ['我先前的作答']);
     library.set(doc.id, doc);
     select(doc.id);
   });
   await page.locator('#body .quiz-group textarea').waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#body .quiz-group textarea').inputValue(), '我先前的作答');
   assert.equal(await page.locator('#body .lesson-original-widget').count(), 0);
 });
 
