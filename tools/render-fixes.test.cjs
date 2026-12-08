@@ -571,3 +571,10 @@ test('兩個同型模型各自操作與重設，公式內容正確', () => withR
   await open(page, '6b12ed3a');
   assert.deepEqual(await formulas('6b12ed3a'), ['Fg=mg', 'h(t)=h0+v0t−12gt2', 'Fc=mv2r']);
 }));
+
+test('位移標題 +5 m 上的舊註記，模型換掉後仍看得到', () => withReader(async page => {
+  await open(page, '6b12ec91');
+  const key = await noteOnBlock(page, '**+5', '位移的舊註記');
+  const row = page.locator(`#body .reading-block:has([data-anchor="${key}"])`);
+  assert.match(await row.textContent(), /\+5 m.*位移的舊註記/s);
+}));
