@@ -166,7 +166,7 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
     const expected = declared.length || 1;
     const bound = planned.filter(widget => widget.spec.type === type);
     const actual = new Set(bound.map(widget => widget.spec)).size;
-    if (bound.length !== expected || actual !== expected) issue('widget-binding', declared[0]?.title ?? type, { expected, actual: bound.length });
+    if (bound.length !== expected || actual !== expected) issue('widget-binding', declared[0]?.title ?? type, { expected, actual: bound.length, specs: actual });
   }
   const links = new Set();
   marked.walkTokens(tokens, token => {

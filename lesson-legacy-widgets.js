@@ -158,7 +158,7 @@
   const viewBoxes = {
     pathDisplacement: "0 0 340 133", instantVelocity: "0 0 340 228", motionGraphs: "0 0 340 459", forcePair: "0 0 340 166",
     planetWeight: "0 0 340 192", normalForce: "0 0 340 220", friction: "0 0 340 115", springForce: "0 0 340 345",
-    ellipse: "0 -30 360 305", orbitPeriod: "0 0 340 210", gravityRatio: "0 0 340 330", altitudeGravity: "0 0 340 210"
+    ellipse: "0 -30 360 305", orbitPeriod: "0 0 340 214", gravityRatio: "0 0 340 330", altitudeGravity: "0 0 340 210"
   };
   let nextWidgetId = 0;
 
@@ -508,6 +508,13 @@
       criticalAngleButton.textContent = "設為臨界角";
       criticalAngleButton.setAttribute("aria-label", "將入射角設為計算出的臨界角");
       controlsNode.append(criticalAngleButton);
+    }
+    if (spec.type === "gravityRatio") {
+      const baseline = document.createElement("button");
+      baseline.type = "button";
+      baseline.textContent = "恢復基準狀態";
+      baseline.addEventListener("click", () => { for (const control of spec.controls) setValue(control, 1); });
+      controlsNode.append(baseline);
     }
     controlsNode.append(reset);
     const output = document.createElement("output");
@@ -1560,7 +1567,7 @@
     forceArrow(svg, turn, 48, end, 48, "var(--chart-1)");
     dot(svg, end, 75, 6, "var(--chart-1)");
     line(svg, x(0), 113, end, 113, "var(--ink)", { "stroke-dasharray": "5 3" });
-    text(svg, 170, 12, "先向右，再向左");
+    text(svg, 170, 15, "先向右，再向左");
     text(svg, 170, 129, "淨位移");
   }
   function drawInstantVelocity(svg, state) {
@@ -1610,10 +1617,11 @@
     else text(svg, 170, 145, "0 N");
   }
   function drawPlanetWeight(svg, state) {
-    [["地球", 85, 35, 9.8], ["月球", 255, 8, 1.62]].forEach(([name, x, length, gravity], index) => {
+    [["地球", 85, 9.8], ["月球", 255, 1.62]].forEach(([name, x, gravity], index) => {
       ring(svg, x, 94, 58, { fill: "var(--wash)" });
       box(svg, x - 16, 9, 32, 26);
-      forceArrow(svg, x, 35, x, 35 + length, `var(--chart-${index})`);
+      // 箭頭隨重量變長；加上底長，月球上的小重量也看得到
+      forceArrow(svg, x, 35, x, 43 + state.mass * gravity * 0.45, `var(--chart-${index})`);
       text(svg, x, 172, name);
       text(svg, x, 189, `${(state.mass * gravity).toFixed(index ? 2 : 1)} N`);
     });

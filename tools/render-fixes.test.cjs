@@ -497,3 +497,77 @@ test('模型的代入算式隨滑桿改變，彈簧圖有刻度與單位', () =>
   await check('gravityRatio', [2, 3, 2], '算式：2 × 3 / 2²。');
   await check('altitudeGravity', [2], '算式：10 / 3.0² m/s²。');
 }));
+
+test('重量箭頭隨質量變長，引力模擬器可回到基準狀態', () => withReader(async page => {
+  const widget = type => page.locator(`#body [data-visualization="${type}"]`);
+  await open(page, '6b12ecc9');
+  const lengths = () => widget('planetWeight').locator('svg line').evaluateAll(lines =>
+    lines.map(line => Number(line.getAttribute('y2')) - Number(line.getAttribute('y1'))));
+  const [earth, moon] = await lengths();
+  await widget('planetWeight').locator('input[type=range]').evaluate(node => { node.value = '20'; node.dispatchEvent(new Event('input')); });
+  const [heavyEarth, heavyMoon] = await lengths();
+  assert.equal(heavyEarth > earth && heavyMoon > moon && heavyEarth > heavyMoon, true, `${earth},${moon} → ${heavyEarth},${heavyMoon}`);
+
+  await open(page, '6b12ed3a');
+  await widget('gravityRatio').getByRole('button', { name: '恢復基準狀態' }).click();
+  assert.match(await widget('gravityRatio').locator('output').textContent(), /1\.0000 倍/);
+}));
+
+test('第 3–5 章模型拉到滑桿兩端與臨界值都算得出來、畫得進畫布', () => withReader(async page => {
+  for (const [short, types] of Object.entries(physicsModels).slice(2)) {
+    await open(page, short);
+    const problems = await page.evaluate(types => {
+      const bad = [];
+      for (const figure of document.querySelectorAll('#body .legacy-lesson-widget')) {
+        const type = figure.dataset.visualization;
+        if (!types.includes(type) || type === 'selfAssessment') continue;
+        const sliders = [...figure.querySelectorAll('input[type=range]')];
+        // 每支滑桿取最小、最大、中間，全部組合
+        let combos = [[]];
+        for (const slider of sliders) {
+          const values = [slider.min, slider.max, String((Number(slider.min) + Number(slider.max)) / 2)];
+          combos = combos.flatMap(combo => values.map(value => [...combo, value]));
+        }
+        for (const combo of combos) {
+          combo.forEach((value, index) => { sliders[index].value = value; sliders[index].dispatchEvent(new Event('input')); });
+          const text = figure.querySelector('output').textContent;
+          const svg = figure.querySelector('svg');
+          const markup = svg.innerHTML;
+          if (/NaN|Infinity|undefined|(^|[^\d.])-0(\.0+)?(?![\d.])/.test(text) || /NaN|Infinity|undefined/.test(markup)) bad.push(`${type} ${combo}：${text}`);
+          // 離地高度圖的虛線圓本來就超出畫布並裁掉
+          if (svg.hasAttribute('hidden') || type === 'altitudeGravity') continue;
+          const frame = svg.getBoundingClientRect();
+          const out = [...svg.querySelectorAll('text, circle, rect, line, polygon')].filter(node => {
+            const box = node.getBoundingClientRect();
+            return box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1;
+          });
+          if (out.length) bad.push(`${type} ${combo} 超出：${out.map(node => node.tagName + ' ' + node.textContent).slice(0, 3)}`);
+        }
+      }
+      return bad.slice(0, 12);
+    }, types);
+    assert.deepEqual(problems, [], short);
+  }
+  await open(page, '6b12ecc9');
+  await page.locator('#body [data-visualization="friction"] input[type=range]').evaluate(node => { node.value = '15'; node.dispatchEvent(new Event('input')); });
+  assert.match(await page.locator('#body [data-visualization="friction"] output').textContent(), /摩擦力 15 N；水平合力 0 N。達最大靜摩擦力/);
+}));
+
+test('兩個同型模型各自操作與重設，公式內容正確', () => withReader(async page => {
+  await open(page, '6b12ec91');
+  const both = page.locator('#body [data-visualization="kinematics"]');
+  const read = () => both.locator('output').allTextContents();
+  const before = await read();
+  await both.nth(0).locator('input[type=range]').nth(2).evaluate(node => { node.value = '9'; node.dispatchEvent(new Event('input')); });
+  const changed = await read();
+  assert.notEqual(changed[0], before[0]);
+  assert.equal(changed[1], before[1]);
+  await both.nth(0).getByRole('button', { name: /重設/ }).click();
+  assert.deepEqual(await read(), before);
+  // 公式內容：MathML 的字元依序比對（忽略斜體等字形差異）
+  const formulas = short => page.evaluate(() => [...document.querySelectorAll('#body .legacy-lesson-widget math')]
+    .map(math => math.textContent.normalize('NFKC').replace(/\s/g, '')));
+  assert.deepEqual(await formulas('6b12ec91'), ['v=dt', 'vf=vi+at', 'Δx=vit+12at2', 'h(t)=h0+v0t−12gt2']);
+  await open(page, '6b12ed3a');
+  assert.deepEqual(await formulas('6b12ed3a'), ['Fg=mg', 'h(t)=h0+v0t−12gt2', 'Fc=mv2r']);
+}));
