@@ -316,8 +316,10 @@ function normalizeQuizGroups(raw) {
     }).filter(Boolean);
     // start：被取代範圍的第一個區塊文字；until（選填）：不被取代的第一個區塊開頭，用於沒有分隔線的題組；
     // count（選填）：被取代的區塊總數（含 start），給了就以它為準。
+    // lead（選填）：起點之後要照正文顯示、題卡延後出現的區塊數；作答存檔鍵仍跟著 start。
     const count = Number.isInteger(group.count) && group.count > 0 ? group.count : 0;
-    return questions.length ? { start: text(group.start), until: text(group.until), count,
+    const lead = Number.isInteger(group.lead) && group.lead > 0 ? group.lead : 0;
+    return questions.length ? { start: text(group.start), until: text(group.until), count, lead,
       scoreFillPerBlank: group.scoreFillPerBlank === true, questions } : null;
   }).filter(Boolean);
 }
@@ -1669,7 +1671,7 @@ function quizGroupYields(blocks, [start, end], group, plan) {
 function settleQuizWidgets(blocks, quizGroups, plan, titled = [], keepGroups = false) {
   const groups = blocks.flatMap((block, index) => {
     const group = quizGroups.find(item => item.start === block.text.trim());
-    return group ? [{ group, range: [index, quizGroupEndIndex(blocks, index, group)] }] : [];
+    return group ? [{ group, range: [index + (group.lead ?? 0), quizGroupEndIndex(blocks, index, group)] }] : [];
   });
   for (;;) {
     const yielded = keepGroups ? [] : groups.filter(({ group, range }) => quizGroupYields(blocks, range, group, plan));
@@ -1716,11 +1718,13 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
   const presentation = markdownPresentation(message.text, blocks, block => legacyWidgetBlocks.has(block) ||
     legacyInitialBlocks.has(block) || message.role === "assistant" &&
     (chapterGaps.has(block) || pending.some(item => item.question.title && item.question.title === block.text) ||
-      doc.quizGroups.some(group => group.start === block.text.trim())));
+      doc.quizGroups.some(group => !group.lead && group.start === block.text.trim())));
   let exerciseLevel;
   // 原頁的多欄卡片：```lesson-cards 開一組、```lesson-card 換下一張、```lesson-cards-end 收尾；卡片內的段落照常可註解
   let cardGrid;
   const outerParent = parent;
+  // 有 lead 的題組：起點只記下來，正文照常畫，到 at 才放題卡
+  let deferred;
   for (let index = 0; index < blocks.length; index++) {
     const block = blocks[index];
     const print = fingerprint(block.text);
@@ -1851,8 +1855,11 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         continue;
       }
     }
-    const group = message.role === "assistant" && block.kind !== "code" && block.kind !== "rule"
+    const found = message.role === "assistant" && block.kind !== "code" && block.kind !== "rule"
       ? doc.quizGroups.find(item => item.start === block.text.trim()) : undefined;
+    if (found?.lead) deferred = { group: found, key, start: index, at: index + found.lead };
+    const due = deferred?.at === index ? deferred : undefined;
+    const group = due ? due.group : found?.lead ? undefined : found;
     if (group) {
       if (block.kind === "heading" && chapterExerciseHeading.test(block.text)) {
         const heading = blockElement(block, presentation.get(index));
@@ -1871,8 +1878,8 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       const lastExercise = exercises.at(-1);
       const intro = group.questions.length === 1 && !group.questions[0].title && lastExercise &&
         parent.lastElementChild?.querySelector(`[id="${lastExercise.id}"]`) ? lastExercise : undefined;
-      parent.append(quizGroup(group, doc, key, exercises, intro));
-      const end = quizGroupEndIndex(blocks, index, group);
+      parent.append(quizGroup(group, doc, due?.key ?? key, exercises, intro));
+      const end = quizGroupEndIndex(blocks, due?.start ?? index, group);
       for (let next = index + 1; next < end; next++) {
         const skipped = fingerprint(blocks[next].text);
         const skippedOccurrence = (blockCounts.get(skipped) ?? 0) + 1;

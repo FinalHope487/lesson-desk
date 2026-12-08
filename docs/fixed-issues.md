@@ -95,3 +95,7 @@
 | 偵測器計數不準（按指令數算、漏掉作答後文字與跨行公式、部分掃描算成功） | b6d645b、81f6ee6、127366a、4534e07 | 有：`render-text-audit` 測試 | |
 | 原頁比對把跳脫字元、LaTeX 指令、不等式當成缺字 | fee705d、b69071b | 待補 | 測試：`compare-original-layout` 的正規化用這幾個案例 |
 | 《直線運動》章末題組後面殘留原頁成績面板的外框文字 | 手改 `course-content/6af8b2ab` | 有：`render-text-audit` 偵測 | |
+| 題卡把整段正文包進題幹，章節、公式、清單走樣 | 本次（`lead`） | 有：`restore-original-figures` 的 `lead` 測試、`render-fixes` 的題組範圍測試 | 靜態檢查：題幹裡夾著章節正文 |
+| 題幹表格少了分隔列，露出直線符號 | 本次 | 有：`course-quality` 的 `quiz-table`、轉換器測試 | |
+| 題組取代段數少一，作答按鈕漏在題卡後 | 本次 | 有：`course-quality` 的 `quiz-range` | |
+| 原頁的靜態示意圖沒進教材 | 本次（`restore-original-figures.cjs`） | 有：`compare-original-layout` 的 `figureGap`（需私有擷取檔） | 接進全站稽核 |

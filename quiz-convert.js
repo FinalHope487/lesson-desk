@@ -30,7 +30,8 @@ const blockMarkdown = b => {
     case "heading": return "#".repeat(b.level) + " " + b.text;
     case "math": return "\\[\n" + b.text.trim() + "\n\\]";
     case "list": return b.items.map((item, i) => (b.ordered ? `${i + 1}. ` : "- ") + item).join("\n");
-    case "table": return b.rows.join("\n");
+    // 解析時分隔列被拿掉了，寫回題幹要補上，否則直接露出直線符號
+    case "table": return [b.rows[0], b.rows[0].replace(/(?<=\|)[^|]*(?=\|)/g, " --- "), ...b.rows.slice(1)].join("\n");
     case "code": return "```" + (b.language || "") + "\n" + b.text + "\n```";
     case "quote": return b.text.split("\n").map(l => "> " + l).join("\n");
     default: return b.text;

@@ -3,13 +3,13 @@
   "checks": {
     "catalog": 146,
     "lessons": 146,
-    "groupSubmitDisabledWhenUnanswered": 554,
-    "groupQuestions": 1283,
-    "groupSubmissions": 1247,
+    "groupSubmitDisabledWhenUnanswered": 553,
+    "groupQuestions": 1279,
+    "groupSubmissions": 1243,
     "leadInQuestions": 73,
     "leadInAnswers": 73,
-    "tables": 1445,
-    "formulas": 20264,
+    "tables": 1449,
+    "formulas": 20226,
     "groupHints": 19,
     "scoredPoints": 315,
     "legacyQuestions": 20,
@@ -20,7 +20,7 @@
     "recoveredSubmissions": 75,
     "revealAnswers": 36,
     "chemistryChapterRecovered": 5,
-    "originalWidgets": 48,
+    "originalWidgets": 52,
     "interactiveTriangleKeyboard": 1,
     "interactiveTrianglePointer": 1,
     "chemistryKeyboardSubmission": 1
@@ -43,5 +43,5 @@
       }
     }
   ],
-  "version": "c035500c8207b75d534045859534208e2bc5cd262e5f6c99ed5f672bf7137c9b"
+  "version": "e806030be1ea02d95790e059687248f468e30d742eb7418cdcd46f73bd3c9f66"
 }

@@ -174,7 +174,10 @@ test('指定題數的題組一律蓋掉剛好那麼多段，範圍內不重複�
           const start = blocks.findIndex(block => block.text.trim() === group.start);
           if (start < 0) continue;
           seen++;
-          for (let index = start + 1; index < Math.min(blocks.length, start + group.count); index++)
+          // lead 之前是照常顯示的正文，題卡從 start + lead 起蓋
+          const lead = group.lead ?? 0;
+          if (lead && !shown(start + lead - 1)) wrong.push(`${id.slice(0, 8)} ${group.start} lead 內的正文沒顯示`);
+          for (let index = start + Math.max(1, lead); index < Math.min(blocks.length, start + group.count); index++)
             if (shown(index)) wrong.push(`${id.slice(0, 8)} ${group.start} 範圍內仍顯示第 ${index} 段`);
           // 中途遇到分隔線或章末標題也不提早結束
           if (quizGroupEndIndex(blocks, start, group) !== Math.min(blocks.length, start + group.count))

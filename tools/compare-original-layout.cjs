@@ -17,6 +17,16 @@ function lessonRecord(file) {
   vm.runInNewContext(fs.readFileSync(file, 'utf8'), context);
   return context.document.currentScript.lessonRecord;
 }
+// 比對時忽略標點、空白、Markdown 跳脫與 LaTeX 指令；人名標記只留人名
+// 順序要緊：跳脫與指令要在刪空白之前拿掉，否則「\mathrm m」「2\. AgCl」會把後面的字母當成指令一起刪
+const norm = value => plain(value.replace(/\\(?=[^A-Za-z])/g, '').replace(/\\(?:text|mathrm|mathbb|mathbf|operatorname)\b/g, '').replace(/\\[A-Za-z]+/g, ' ')
+  .replace(entityMark, (raw, json) => { try { return String(JSON.parse(json)[1]); } catch { return raw; } }))
+  .replace(/[{}^_\\]|[\s\p{P}\p{S}\p{Cf}]/gu, '');
+// 超過兩成的格子在教材任何欄位都找不到才算缺表（表可能改放進題組）；互動框裡的表是元件即時讀數
+const tableMissing = (table, all) => {
+  const cells = table.cells.map(norm).filter(Boolean);
+  return !table.interactive && cells.filter(cell => !all.includes(cell)).length > cells.length * 0.2;
+};
 const lessonText = record => record.messages.filter(message => message.role === 'assistant').map(message => message.text).join('\n\n');
 
 // 在瀏覽器裡解析原頁 HTML，取出版面元件（不執行原頁程式）
@@ -50,7 +60,11 @@ function features(html) {
     .filter(table => outside(table, '[data-d-component=table], table'))
     .map(table => {
       const rows = [...table.querySelectorAll('[data-d-component=table-row], tr')];
-      return { rows: rows.length, cols: rows[0]?.children.length ?? 0, head: rows[0] ? text(rows[0]).slice(0, 40) : '' };
+      return {
+        rows: rows.length, cols: rows[0]?.children.length ?? 0, head: rows[0] ? text(rows[0]).slice(0, 40) : '',
+        cells: [...table.querySelectorAll('[data-d-component=table-cell], td, th')].map(text),
+        interactive: !!table.closest('[data-d-component=box], [data-d-component=card]')?.querySelector('button, input, [role=slider]'),
+      };
     });
   // 只算靜態示意圖：網路搜尋圖片（image）不轉存；同一框裡有按鈕、輸入或滑桿的是互動元件畫面
   const figures = [...root.querySelectorAll('[data-d-component=svg], svg[data-lesson-diagram]')]
@@ -79,17 +93,13 @@ const skipText = new RegExp([
 const reviewed = {
   '6af8b7e4': ['下圖為示意', '動能 0 J', '動能 40 J', '動能 100 J'], // 已改寫成數值表
   '6af8c796': ['波峰與波峰重疊'], // 互動元件的即時讀數
+  '6afd5396': ['通過原點的直線'], // 章末第 5 題的參考答案，網站題組已改寫得更完整
   '6af95743': ['概念示意', '圖形校正', '數值座標圖', '觀念檢查 3'], // 網站只留正確的那張圖，校正說明不需要；題組標題由 Reader 重畫
   '6b12efad': ['電場線由正電荷出發'], // 正文已改寫成更完整的說法（含孤立負電荷）
   '6afd6e80': ['示意色帶'], // 色帶已改成指示劑表，說明刪除
   '6b12edf6': ['絕對溫度：', '甲的溫度較高', '但乙的粒子數量'], // 內能比較例子已在正文改寫（600 K 與 300 K）
 };
 function lostTexts(texts, recordText, id = '') {
-  // 比對時忽略標點、空白、Markdown 跳脫與 LaTeX 指令；人名標記只留人名
-  // 順序要緊：跳脫與指令要在刪空白之前拿掉，否則「\mathrm m」「2\. AgCl」會把後面的字母當成指令一起刪
-  const norm = value => plain(value.replace(/\\(?=[^A-Za-z])/g, '').replace(/\\[A-Za-z]+/g, ' ')
-    .replace(entityMark, (raw, json) => { try { return String(JSON.parse(json)[1]); } catch { return raw; } }))
-    .replace(/[{}^_\\]|[\s\p{P}\p{S}\p{Cf}]/gu, '');
   const local = norm(recordText);
   const skip = reviewed[id.slice(0, 8)] ?? [];
   return texts
@@ -124,11 +134,8 @@ async function main([captureDir, output]) {
       const record = lessonRecord(lessonFile);
       const local = lessonText(record);
       const localPlain = plain(local);
-      const localTables = (local.match(/^\|.*\|\s*\n\|(?:\s*:?-+:?\s*\|)+/gm) ?? []).map(plain);
-      const missingTables = original.tables.filter(table => {
-        const key = plain(table.head).slice(0, 12);
-        return !localTables.some(head => head.includes(key));
-      });
+      const all = norm(recordStrings(record));
+      const missingTables = original.tables.filter(table => tableMissing(table, all));
       const localFigures = (local.match(/```(?:svg|lesson-image)|!\[|genui/g) ?? []).length;
       // 卡片：每張卡的開頭文字要出現在網站上，且網站要有卡片版面標記
       // 只有互動讀數的組是互動元件，不算卡片缺失；能否轉換以 tools/apply-original-cards.cjs --check 為準
@@ -162,7 +169,7 @@ async function main([captureDir, output]) {
   console.log(JSON.stringify(total));
 }
 
-module.exports = { plain, features, lostTexts };
+module.exports = { plain, norm, features, lostTexts, tableMissing };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

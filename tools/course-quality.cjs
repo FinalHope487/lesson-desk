@@ -33,7 +33,7 @@ function readerRules(root) {
 const publicFields = {
   record: 'annotationAliases conversationId leadIns messages project projectId questions quizGroups restoredAssets source subject title',
   message: 'id role text',
-  group: 'count questions scoreFillPerBlank start until',
+  group: 'count lead questions scoreFillPerBlank start until',
   legacy: 'answers correctOptions feedback options prompt source title tolerance type visibleCorrectOption visibleFeedback',
   question: 'answers explanation guidance hint multiple options parts placeholder prompt reference source title tolerance trackCompletion type',
   option: 'label value',
@@ -85,6 +85,9 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
         fields(part.area, 'area', pAt + 'area/');
         fields(part.blank, 'blank', pAt + 'blank/');
       });
+      // 表格少了分隔列，題卡上會直接露出直線符號
+      const written = [q.prompt, q.reference, q.explanation, ...(q.parts ?? []).map(part => part?.text)];
+      if (written.some(value => /(?:^|\n[ \t]*\n)\|[^\n]*\|[ \t]*\r?\n\|(?![ \t]*:?-{3})/.test(value ?? ''))) issue('quiz-table', qAt);
       const item = rules.normalizeQuizGroups([{ start: group.start, questions: [q] }])[0]?.questions[0];
       if (!item) issue('question-schema', qAt);
       else if (q.type === 'choice' && (!item.answers.length || item.answers.length !== q.answers.length ||
@@ -98,6 +101,15 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
     if (!normalized) issue('question-schema', at);
     else if (!normalized.answers.length) issue('question-answer', at);
   });
+  // 題組範圍少算一段，作答按鈕會漏在題卡後面
+  for (const group of groups.filter(item => item.count)) {
+    for (const message of messages) {
+      const start = message.blocks.findIndex(b => !['code','rule'].includes(b.kind) && b.text.trim() === group.start);
+      if (start < 0) continue;
+      const next = message.blocks[rules.quizGroupEndIndex(message.blocks, start, group)]?.text.trim();
+      if (/^\[(?:確認|檢查|查看)答案[^\]]*\]$/.test(next ?? '')) issue('quiz-range', group.start);
+    }
+  }
   const blocks = messages.flatMap(item => item.blocks);
   const tokens = messages.flatMap(({message}) => marked.lexer(message.text));
   const sections = title => messages.flatMap(({ blocks }) => blocks.flatMap((block, index) => {
@@ -125,6 +137,8 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
       if (group) {
         structured.push(...group.questions);
         i = rules.quizGroupEndIndex(sectionBlocks, i, group);
+        // lead：題卡前面的正文不會超出題組範圍
+        if (group.lead && sectionBlocks[i - 1] === block) issue('quiz-anchor', title, { lead: group.lead });
       } else {
         const n = i > 0 && ['heading','paragraph'].includes(block.kind) && chapterQuestion.exec(clean(block.text))?.[1];
         if (n) numbers.add(n.normalize('NFKC'));
