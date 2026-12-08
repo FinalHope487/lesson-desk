@@ -193,13 +193,35 @@ async function aliases(page, message, oldText, newText) {
     };
     let i = 0, j = 0;
     while (i < x.length || j < y.length) {
-      if (i < x.length && j < y.length && x[i].text === y[j].text) { flush(); i++; j++; }
+      if (i < x.length && j < y.length && x[i].text === y[j].text) {
+        flush();
+        // 文字沒變但出現次序變了：舊註解鍵會指到別段
+        if (x[i].n !== y[j].n) lost.push(x[i].text.slice(0, 40));
+        i++; j++;
+      }
       else if (j >= y.length || (i < x.length && L[i + 1][j] >= L[i][j + 1])) gx.push(x[i++]);
       else gy.push(y[j++]);
     }
     flush();
-    return { pairs, lost };
+    // Reader 只認兩端都是第一次出現的別名；其他的搬不過去
+    const movable = pair => pair.from === pair.to || /:1$/.test(pair.from) && /:1$/.test(pair.to);
+    lost.push(...pairs.filter(pair => !movable(pair)).map(pair => pair.previous.slice(0, 40)));
+    return { pairs: pairs.filter(movable), lost };
   }, [String(message.id ?? message.role), message.role, oldText, newText]);
+}
+
+// 題組按段數取代正文、作答鍵掛在起點段落：回傳蓋到的內容有變的題組起點
+async function quizShifts(page, groups, oldText, newText) {
+  return page.evaluate(([groups, oldText, newText]) => {
+    const covered = (text, group) => {
+      const blocks = markdownBlocks(text);
+      const at = blocks.findIndex(block => block.text.trim() === group.start);
+      if (at < 0) return null;
+      return JSON.stringify([quizLead(blocks, at, group, groups), blocks.slice(at, quizGroupEndIndex(blocks, at, group))
+        .filter(block => !cardMarkers.has(block.language)).map(block => block.text)]);
+    };
+    return groups.filter(group => covered(oldText, group) !== covered(newText, group)).map(group => group.start);
+  }, [groups, oldText, newText]);
 }
 
 // 新別名併入舊別名：Reader 只認一跳，舊別名若已指向這次被改的段落（A→B，現在 B→C），改成 A→C，
@@ -252,19 +274,21 @@ async function main([captureDir, ...flags]) {
       const { pairs, lost } = await aliases(page, message, before, message.text);
       if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
       summary.aliases += pairs.length;
-      summary.lostAnnotations.push(...lost.map(value => `${id.slice(0, 8)} ${value}`));
-      // 有註解搬不過去就整篇不寫：回報不等於保住資料
-      if (write && !lost.length) fs.writeFileSync(file, wrap(next, eol));
+      const shifted = await quizShifts(page, next.quizGroups ?? [], before, message.text);
+      const stuck = [...lost, ...shifted.map(start => `題組範圍改變：${start}`)];
+      summary.lostAnnotations.push(...stuck.map(value => `${id.slice(0, 8)} ${value}`));
+      // 有註解或作答搬不過去就整篇不寫：回報不等於保住資料
+      if (write && !stuck.length) fs.writeFileSync(file, wrap(next, eol));
     }
   } finally {
     await browser.close();
   }
   console.log(JSON.stringify(summary, null, 1));
   // --check：還有能轉成卡片卻沒轉的組就失敗，供提交前稽核
-  if (flags.includes('--check') && summary.applied) process.exitCode = 1;
+  if (flags.includes('--check') && summary.applied || summary.lostAnnotations.length) process.exitCode = 1;
 }
 
-module.exports = { rewrite, readLesson, wrap, aliases, mergeAliases };
+module.exports = { rewrite, readLesson, wrap, aliases, mergeAliases, quizShifts };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

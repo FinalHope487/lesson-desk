@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const { plan, insert } = require('./restore-original-figures.cjs');
 const { tableMissing, norm } = require('./compare-original-layout.cjs');
 const { checkLesson } = require('./course-quality.cjs');
-const { rewrite } = require('./apply-original-cards.cjs');
+const { rewrite, aliases, quizShifts } = require('./apply-original-cards.cjs');
 
 const svg = '<svg viewBox="0 0 10 10"><circle cx="3" cy="4" r="2"/><path d="M0 0L9 9"/></svg>';
 const paragraphs = ['第一段說明活塞容器的狀態變化。', '第二段說明粒子撞擊器壁的效果。'];
@@ -121,20 +121,50 @@ test('卡片邊界落在段落中間而拒絕時，該組的標題也不改寫',
   assert.equal(result.text, text);
 });
 
-test('掛在空項目上的舊註解仍看得到，沒有註解時不顯示', async t => {
+test('掛在六個空項目上的舊註解重開網站後仍讀得到，刪掉後那一行收起來', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
-  const shown = await page.evaluate(async () => {
-    const id = [...library.keys()].find(key => key.startsWith('6b127d86'));
-    await openLesson(library.get(id));
-    const key = '8396997b-4bef-4f31-96e1-53b82b43638e:b41feg:3';
-    const count = () => document.querySelectorAll(`#body [data-anchor="${key}"]`).length;
-    const before = count();
-    library.get(id).annotations.set(key, { question: '舊註解', answer: '' });
-    render();
-    return [before, count()];
+  const keys = [1, 2, 3, 4, 5, 6].map(n => `8396997b-4bef-4f31-96e1-53b82b43638e:b41feg:${n}`);
+  const open = () => page.evaluate(async () => {
+    await openLesson(library.get([...library.keys()].find(key => key.startsWith('6b127d86'))));
   });
-  assert.deepEqual(shown, [0, 1]);
+  const shown = () => page.evaluate(keys => keys.filter(key => document.querySelector(`#body [data-anchor="${key}"]`)).length, keys);
+  await open();
+  assert.equal(await shown(), 0);
+  await page.evaluate(keys => {
+    const doc = library.get(activeId);
+    keys.forEach((key, i) => doc.annotations.set(key, { note: `舊筆記${i + 1}` }));
+    render();
+    saveCatalogAnnotations(doc);
+  }, keys);
+  await page.reload();
+  await open();
+  assert.equal(await shown(), 6);
+  const body = await page.locator('#body').innerText();
+  for (let n = 1; n <= 6; n++) assert.ok(body.includes(`舊筆記${n}`), `舊筆記${n}`);
+  const row = page.locator(`#body .reading-block:has([data-anchor="${keys[2]}"])`);
+  await row.locator('.note-edit').click();
+  await page.locator('#note').fill('');
+  await page.locator('#annotation-form').evaluate(form => form.requestSubmit());
+  assert.equal(await shown(), 5);
+});
+
+test('卡片轉換搬不走的註解與改變的題組範圍都回報出來', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  const join = (...parts) => parts.join(String.fromCharCode(10, 10));
+  const message = { id: 'm', role: 'assistant' };
+  const second = await aliases(page, message, join('重複段落', '中間', '重複段落'), join('重複段落', '中間', '**重複段落**'));
+  assert.deepEqual(second.pairs, []);
+  assert.equal(second.lost.length, 1);
+  const renumbered = await aliases(page, message, join('甲', '同一段', '同一段'), join('同一段', '甲', '同一段', '同一段'));
+  assert.ok(renumbered.lost.length > 0);
+  const before = join('題目起點', '第一段', '第二段', '後文');
+  const marked = join('題目起點', ['```lesson-cards', '```'].join(String.fromCharCode(10)), '第一段', '第二段', '後文');
+  assert.deepEqual(await quizShifts(page, [{ start: '題目起點', count: 3 }], before, marked), ['題目起點']);
+  assert.deepEqual(await quizShifts(page, [{ start: '題目起點', count: 3 }], before, before), []);
 });

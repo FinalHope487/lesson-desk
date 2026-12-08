@@ -1802,7 +1802,13 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       }
       continue;
     }
-    if (uiResidue.test(block.text.trim()) && !annotationForBlock(doc, key, message.role, block) && !doc.leadIns.has(key)) continue;
+    if (uiResidue.test(block.text.trim())) {
+      // 只為掛著的註解或引導文字露出；刪掉註解後這一行要一起收掉
+      const note = annotationForBlock(doc, key, message.role, block);
+      const leadIn = doc.leadIns.get(key);
+      if (note || leadIn) parent.append(revealedRow(block, key, note, leadIn));
+      continue;
+    }
     const legacyWidget = legacyPlan.get(index);
     if (legacyWidget?.spec.after) {
       parent.append(globalThis.LessonLegacyWidgets.render(legacyWidget.spec, legacyWidget.values, legacyWidget.sourceParameters));

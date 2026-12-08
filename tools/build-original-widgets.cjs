@@ -145,7 +145,7 @@ async function main(args) {
   const shorts = args.filter(arg => !arg.startsWith('--'));
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-  fs.mkdirSync(output, { recursive: true });
+  if (!check) fs.mkdirSync(output, { recursive: true });
   const originals = path.join(root, '.course-batch', 'original-pages');
   try {
     const page = await browser.newPage();

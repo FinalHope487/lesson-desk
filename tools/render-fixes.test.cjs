@@ -313,7 +313,8 @@ test('舊錨點別名指到模型換掉的段落時，註解仍搬得過來並�
   assert.equal(await page.locator(`#body [data-anchor="${found}"]`).count(), 0);
   // 焦點留在附近的控制項，不掉回頁首；重新整理後註解不復活
   await page.waitForFunction(() => !document.getElementById('annotation').open);
-  assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest('#body'))), true);
+  // 對話框關閉後焦點才移回，等它到位；真的掉回頁首會逾時失敗
+  await page.waitForFunction(() => Boolean(document.activeElement?.closest('#body')), null, { timeout: 5000 });
   assert.equal(await page.locator('#body .legacy-lesson-widget[data-anchor]').count(), 0);
   await page.reload();
   await open(page, '6b12eb86');
@@ -602,8 +603,15 @@ test('主量子數選擇器：方框數與電子容量隨 n 改變，原本攤�
   assert.deepEqual(await view(), { boxes: 16, summary: 'n = 4：副層 4s、4p、4d、4f；總軌域數 n² = 16；最大電子數 2n² = 32。' });
   await widget.locator('select').selectOption('1');
   assert.deepEqual(await view(), { boxes: 1, summary: 'n = 1：副層 1s；總軌域數 n² = 1；最大電子數 2n² = 2。' });
+  await widget.locator('select').selectOption('2');
+  assert.deepEqual(await view(), { boxes: 4, summary: 'n = 2：副層 2s、2p；總軌域數 n² = 4；最大電子數 2n² = 8。' });
+  await widget.getByRole('button', { name: /重設/ }).click();
+  assert.equal((await view()).boxes, 9);
   const text = await page.locator('#body').textContent();
-  assert.equal(text.includes('總軌域數 \(n^2\)'), false);
+  assert.equal(await page.locator('#body .reading-block').filter({ hasText: /^總軌域數/ }).count(), 0);
+  const choice = page.locator('#body .quiz-group').nth(2).locator('input[type=radio]').first();
+  await choice.check();
+  assert.equal(await choice.isChecked(), true);
   assert.equal(await page.locator('#body .reading-block li').filter({ hasText: /^[1-4]$/ }).count(), 0);
   assert.ok(text.includes('每個方框是一個軌域'));
   assert.ok(text.includes('理解檢查 3'));
