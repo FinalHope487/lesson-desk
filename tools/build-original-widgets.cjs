@@ -25,9 +25,9 @@ const visible = text => sliderNote(text) ? '' : isFigure(text) ? [...text.matchA
 // 靜態文字常缺目前數值（「質量： kg」），比對時兩邊都不看數字
 const letters = text => norm(text).replace(/[0-9]/g, '');
 
-// 測驗沿用網站題組，不嵌：有作答欄位、提到答案或解答，或單選前面是問句
+// 測驗沿用網站題組，不嵌：有作答欄位、提到答案或解答，單選前面是問句，或可勾選的選項標 A. B.
 const isQuiz = entry => entry.kinds.some(kind => ['input', 'textarea'].includes(kind)) ||
-  /提交|送出|批改|作答|得分|答案|解答|解析|提供回饋|理解檢查|單選|多選|選出|下列/.test(entry.text) || entry.kinds.includes('radio') && /[？?]/.test(entry.text);
+  /提交|送出|批改|作答|得分|答案|解答|解析|提供回饋|理解檢查|單選|多選|選出|下列/.test(entry.text) || ['radio', 'checkbox'].some(kind => entry.kinds.includes(kind)) && /(?:^|\s)A[.．、].*\sB[.．、]/.test(entry.text) || entry.kinds.includes('radio') && /[？?]/.test(entry.text);
 const isComponent = entry => entry.kinds.some(kind => ['slider', 'button', 'checkbox', 'select', 'radio'].includes(kind)) && !isQuiz(entry);
 
 const shapesIn = svg => (svg.match(/<(?:path|rect|circle|ellipse|line|polygon|polyline)\b/g) || []).length;

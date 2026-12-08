@@ -12,6 +12,7 @@ const entry = (at, text, ...kinds) => ({ at, text, kinds, shapes: 0 });
 const block = text => ({ text, kind: 'paragraph' });
 
 test('只收實驗與檢核清單，測驗不收', () => {
+  assert.equal(isQuiz(entry('o', 'A. 變成原來的 2 倍 B. 仍然是零', 'radio')), true);
   assert.equal(isComponent(entry('a', '拖曳滑桿觀察斜率', 'slider')), true);
   assert.equal(isComponent(entry('a', '我已完成', 'checkbox')), true);
   assert.equal(isQuiz(entry('a', '寫下你的想法', 'textarea')), true);
