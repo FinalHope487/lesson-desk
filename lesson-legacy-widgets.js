@@ -152,6 +152,11 @@
     "能區分地心說、日心說及重要科學家的貢獻。", "能辨認橢圓的中心、焦點、近日點、遠日點與半長軸。", "能理解並應用克卜勒三大定律。",
     "能正確處理萬有引力的質量及距離比例關係。", "能區分質量、重力、重力加速度與重力場。", "能解釋不同質量物體的自由落體加速度為何相同。",
     "能解釋衛星運動、向心作用與太空失重。", "能理解牛頓力學如何統整地面運動及天體運動。"]), "八項依原頁核對；勾選狀態不保存。");
+  // 原頁擷取沒有這個元件的程式，依原頁畫面手寫（user 2026-12-09 同意）
+  original("6afd5605-635c-83ee-80e0-5bec3e6c7759", "4e7cfd5d-fd24-40a0-bff9-f85bfccaa5c7")(
+    "**選擇主量子數", 6, "選擇主量子數", "orbitalShells",
+    [s("shell", "主量子數 n", "3", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]])],
+    "選項、初值與方框排列依原頁畫面手寫重建。", "paragraph");
   // 只有文字結果、沒有圖的元件
   const textOnly = new Set(["selfAssessment", "unitConverter", "averageSpeed", "weight"]);
   // 沿用原頁座標的圖，畫布大小各自不同
@@ -763,6 +768,11 @@
         const share = 1 / v.distance ** 2;
         return { share, distance: v.distance, summary: `距離 ${v.distance} 倍：引力剩餘 ${(share * 100).toFixed(2)}%，F′ = F₀ / ${quantity(v.distance ** 2)}。` };
       }
+      case "orbitalShells": {
+        const shell = Number(v.shell);
+        const subshells = Array.from({ length: shell }, (_, l) => ({ name: `${shell}${"spdf"[l]}`, orbitals: 2 * l + 1 }));
+        return { subshells, summary: `n = ${shell}：副層 ${subshells.map(item => item.name).join("、")}；總軌域數 n² = ${shell ** 2}；最大電子數 2n² = ${2 * shell ** 2}。` };
+      }
       case "fieldDirection": return { polarity: v.polarity, summary: v.polarity === "positive"
         ? "正電荷產生的電場方向向外，因此會排斥其他正電荷。" : "負電荷產生的電場方向向內，因此會吸引其他正電荷。" };
       case "elasticity": return { stretch: v.stretch, summary: v.stretch < 0 ? "壓縮：粒子距離縮短，產生抵抗進一步壓縮的恢復作用。"
@@ -1042,6 +1052,22 @@
       .join("");
   }
 
+  // 每列一個副層，一個方框是一個軌域（填滿時兩個電子）
+  function drawOrbitalShells(svg, state) {
+    svg.setAttribute("viewBox", `0 0 340 ${state.subshells.length * 38 + 4}`);
+    const text = (x, y, content, anchor = "start") =>
+      createSvg("text", { x, y, fill: "currentColor", "font-size": 16, "text-anchor": anchor }, content);
+    state.subshells.forEach(({ name, orbitals }, row) => {
+      const y = row * 38 + 4;
+      svg.append(text(0, y + 20, name), text(338, y + 20, `${2 * orbitals} e⁻`, "end"));
+      for (let index = 0; index < orbitals; index++) {
+        const x = 30 + index * 37;
+        svg.append(createSvg("rect", { x, y, width: 32, height: 30, rx: 5, fill: "none", stroke: "currentColor" }),
+          text(x + 16, y + 20, "↑↓", "middle"));
+      }
+    });
+  }
+
   function draw(type, state, v, svg, spec) {
     switch (type) {
       case "kinematics": drawRows(svg, state.graph.curves, state.graph.domain, state.graph.labels); break;
@@ -1098,6 +1124,7 @@
       case "particleStates": drawParticleStates(svg, state); break;
       case "inverseSquare": drawInverseSquare(svg, state); break;
       case "fieldDirection": drawFieldDirection(svg, state); break;
+      case "orbitalShells": drawOrbitalShells(svg, state); break;
       case "elasticity": drawElasticity(svg, state); break;
       default: throw new RangeError(`沒有圖形繪製器：${type}`);
     }

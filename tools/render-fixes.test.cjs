@@ -592,3 +592,19 @@ test('index.html 掛的版本號和檔案內容一致，瀏覽器才會換掉舊
     assert.equal(require('node:crypto').createHash('sha256').update(text).digest('hex').slice(0, 12), version, file);
   }
 });
+
+test('主量子數選擇器：方框數與電子容量隨 n 改變，原本攤平的清單不再顯示', () => withReader(async page => {
+  await open(page, '6afd5605');
+  const widget = page.locator('#body [data-visualization="orbitalShells"]');
+  const view = async () => ({ boxes: await widget.locator('svg rect').count(), summary: await widget.locator('output').textContent() });
+  assert.deepEqual(await view(), { boxes: 9, summary: 'n = 3：副層 3s、3p、3d；總軌域數 n² = 9；最大電子數 2n² = 18。' });
+  await widget.locator('select').selectOption('4');
+  assert.deepEqual(await view(), { boxes: 16, summary: 'n = 4：副層 4s、4p、4d、4f；總軌域數 n² = 16；最大電子數 2n² = 32。' });
+  await widget.locator('select').selectOption('1');
+  assert.deepEqual(await view(), { boxes: 1, summary: 'n = 1：副層 1s；總軌域數 n² = 1；最大電子數 2n² = 2。' });
+  const text = await page.locator('#body').textContent();
+  assert.equal(text.includes('總軌域數 \(n^2\)'), false);
+  assert.equal(await page.locator('#body .reading-block li').filter({ hasText: /^[1-4]$/ }).count(), 0);
+  assert.ok(text.includes('每個方框是一個軌域'));
+  assert.ok(text.includes('理解檢查 3'));
+}));
