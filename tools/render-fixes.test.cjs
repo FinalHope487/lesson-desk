@@ -79,3 +79,55 @@ test('複利圖的標籤在桌面與手機寬度都不超出畫布', () => withR
     assert.ok(outside <= 0, width + 'px 超出 ' + outside);
   }
 }));
+
+test('填空與申論題卡看得到題幹的已知條件', () => withReader(async page => {
+  const missing = await page.evaluate(async () => {
+    const list = JSON.parse(document.getElementById('course-catalog').textContent).conversations;
+    const squash = text => text.replace(/\s+/g, '');
+    const missing = [];
+    for (const { conversationId: id } of list) {
+      const short = id.slice(0, 8);
+      await openLesson(library.get(id));
+      const cards = [...document.querySelectorAll('#body .quiz-item')].map(item => squash(item.textContent));
+      for (const question of library.get(id).quizGroups.flatMap(group => group.questions)) {
+        if (!question.parts.length || !question.prompt) continue;
+        const expected = squash(appendMarkdown(document.createElement('div'), question.prompt).textContent);
+        if (!cards.some(card => card.includes(expected))) missing.push(`${short} ${question.title}`);
+      }
+    }
+    return missing;
+  });
+  assert.deepEqual(missing, []);
+}));
+
+test('題組起點與被蓋掉的段落若有註解，註解仍看得到', () => withReader(async page => {
+  await open(page, '6b12ef1b');
+  const result = await page.evaluate(async () => {
+    const list = JSON.parse(document.getElementById('course-catalog').textContent).conversations;
+    const doc = library.get(list.find(item => item.conversationId.startsWith('6b12ef1b')).conversationId);
+    const message = doc.messages.find(item => item.role === 'assistant');
+    const blocks = markdownBlocks(message.text);
+    const start = blocks.findIndex(block => doc.quizGroups.some(group => group.start === block.text.trim()));
+    // 理解檢查的起點不是章末標題，起點與下一段平常都不顯示
+    const inner = blocks.findIndex(block => block.text.includes('理解檢查 A｜波的基本概念'));
+    const keys = [inner, inner + 1, start + 1].map(index => {
+      const print = fingerprint(blocks[index].text);
+      return `${message.id}:${print}:${blocks.slice(0, index + 1).filter(block => fingerprint(block.text) === print).length}`;
+    });
+    const shown = () => keys.map(key => Boolean(document.querySelector(`[data-anchor="${key}"] , [data-anchor="${key}"] ~ *`)));
+    const before = shown();
+    keys.forEach(key => doc.annotations.set(key, { note: '我的舊註記' }));
+    render();
+    return [before, shown()];
+  });
+  assert.deepEqual(result, [[false, false, false], [true, true, true]]);
+}));
+
+test('波動篇章末題卡蓋掉整份原頁考卷', () => withReader(async page => {
+  await open(page, '6b12ef1b');
+  const result = await page.evaluate(() => {
+    const text = document.getElementById('body').textContent;
+    return ['觀念綜合測驗', '[填答欄位', '[作答欄位', '本章公式與範圍的最終說明'].map(word => text.includes(word));
+  });
+  assert.deepEqual(result, [false, false, false, true]);
+}));

@@ -665,8 +665,9 @@ const chapterExerciseHeading = /(?:章末|本章).*(?:習題|試題|練習|測�
 
 function quizGroupEndIndex(blocks, start, group) {
   const stop = quizGroupStopIndex(blocks, start, group);
+  if (group.count) return stop;
   let next = start + 1;
-  while (next < stop && (group.count || blocks[next].kind !== "rule") &&
+  while (next < stop && blocks[next].kind !== "rule" &&
       !(blocks[next].kind === "heading" && (chapterExerciseHeading.test(blocks[next].text) || blocks[next].level < blocks[start].level)) &&
       !(group.until && startsQuizGroupUntil(blocks[next], group.until))) next++;
   return next;
@@ -1365,6 +1366,11 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
     doc.answerable?.add(responseKey);
     const parts = ensureEssayAnswerArea(question);
     if (parts.length) {
+      // 題幹的已知條件只寫在 prompt、版面裡沒有時，要先畫出來
+      const squash = text => text.replace(/\s+/g, "");
+      if (question.prompt && !squash(parts.map(part => part.text ?? "").join("")).includes(squash(question.prompt))) {
+        appendMarkdown(prompt, question.prompt);
+      }
       // 文字、填空格與作答區依原順序穿插
       let blank = 0;
       let areaNumber = 0;
@@ -1742,6 +1748,14 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         const row = annotatableBlock(heading, block, key, annotationForBlock(doc, key, message.role, block));
         if (doc.leadIns.has(key)) renderLeadIn(row, doc.leadIns.get(key));
         parent.append(row);
+      } else {
+        // 起點段落平常由題卡取代；掛著註解時要顯示，註解才找得回來
+        const note = annotationForBlock(doc, key, message.role, block);
+        if (note) {
+          const node = blockElement(block);
+          node.dataset.anchor = key;
+          parent.append(annotatableBlock(node, block, key, note));
+        }
       }
       // 題組卡片取代原文的題目與選項；跳過的區塊仍計入出現次序，避免後面的註解錨點位移。
       const lastExercise = exercises.at(-1);
@@ -1751,7 +1765,16 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       const end = quizGroupEndIndex(blocks, index, group);
       for (let next = index + 1; next < end; next++) {
         const skipped = fingerprint(blocks[next].text);
-        blockCounts.set(skipped, (blockCounts.get(skipped) ?? 0) + 1);
+        const skippedOccurrence = (blockCounts.get(skipped) ?? 0) + 1;
+        blockCounts.set(skipped, skippedOccurrence);
+        // 被題卡蓋掉的段落若掛著註解，仍要顯示，註解才找得回來
+        const skippedKey = `${message.id ?? message.role}:${skipped}:${skippedOccurrence}`;
+        const note = annotationForBlock(doc, skippedKey, message.role, blocks[next]);
+        if (note) {
+          const node = blockElement(blocks[next]);
+          node.dataset.anchor = skippedKey;
+          parent.append(annotatableBlock(node, blocks[next], skippedKey, note));
+        }
       }
       index = end - 1;
       continue;

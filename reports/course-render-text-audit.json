@@ -3,20 +3,21 @@
   "scanned": 146,
   "catalog": 146,
   "confirmed": {
-   "total": 190,
-   "blocks": 170,
+   "total": 147,
+   "blocks": 131,
    "lessons": 11,
    "byRule": {
-    "dead-component": 190
+    "dead-component": 147
    }
   },
   "suspected": {
-   "total": 12,
-   "blocks": 12,
-   "lessons": 12,
+   "total": 22,
+   "blocks": 22,
+   "lessons": 22,
    "byRule": {
-    "missing-control": 10,
-    "figure-overflow": 2
+    "missing-control": 19,
+    "figure-overflow": 2,
+    "repeated-text": 1
    }
   },
   "minor": {
@@ -12331,6 +12332,19 @@
    "block": 4678
   },
   {
+   "id": "6b1300ec-eb64-83ee-9c0b-3fce05badcb2",
+   "subject": "化學",
+   "title": "10. 環境化學、資源利用與永續發展",
+   "rule": "repeated-text",
+   "level": "suspected",
+   "match": "年再生能源發電量、次年再生能源發電量、次",
+   "context": "電 1200 億度，再生能源占 25%，其餘為火力。依序填原年再生能源發電量、次年再生能源發電量、次年火力發電量較原年增加量。",
+   "anchor": null,
+   "quiz": "章末第 5 題・能源結構",
+   "field": null,
+   "block": 4652
+  },
+  {
    "id": "6b127822-c9a4-83ee-b28c-340ebdd4b563",
    "subject": "生物",
    "title": "1. 細胞學說與細胞的構造",
@@ -13186,7 +13200,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:1whtxxr:1",
    "quiz": null,
    "field": null,
-   "block": 3671
+   "block": 3673
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13199,7 +13213,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:1av22sf:1",
    "quiz": null,
    "field": null,
-   "block": 3676
+   "block": 3678
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13212,7 +13226,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:ekvzqa:1",
    "quiz": null,
    "field": null,
-   "block": 3681
+   "block": 3683
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13225,7 +13239,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:gubody:1",
    "quiz": null,
    "field": null,
-   "block": 3686
+   "block": 3688
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13238,7 +13252,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:d07np9:1",
    "quiz": null,
    "field": null,
-   "block": 3691
+   "block": 3693
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13251,7 +13265,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:13f560d:1",
    "quiz": null,
    "field": null,
-   "block": 3696
+   "block": 3698
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13264,7 +13278,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:zbpccx:1",
    "quiz": null,
    "field": null,
-   "block": 3701
+   "block": 3703
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13277,7 +13291,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:my642b:1",
    "quiz": null,
    "field": null,
-   "block": 3706
+   "block": 3708
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13290,7 +13304,7 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:s4nvd6:1",
    "quiz": null,
    "field": null,
-   "block": 3711
+   "block": 3713
   },
   {
    "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
@@ -13303,7 +13317,20 @@
    "anchor": "ad7871d3-99a6-4a69-89f7-4c9ebd80f341:1vyd1dz:1",
    "quiz": null,
    "field": null,
-   "block": 3716
+   "block": 3718
+  },
+  {
+   "id": "6b12eb86-6660-83ec-ad49-f04b7d5fcc1a",
+   "subject": "物理",
+   "title": "1. 物理學、科學測量與物質尺度",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 5 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13433,7 +13460,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:8xir17:1",
    "quiz": null,
    "field": null,
-   "block": 3201
+   "block": 3205
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13446,7 +13473,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:1p4u7bj:1",
    "quiz": null,
    "field": null,
-   "block": 3206
+   "block": 3210
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13459,7 +13486,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:1bn2ekz:1",
    "quiz": null,
    "field": null,
-   "block": 3211
+   "block": 3215
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13472,7 +13499,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:18a0lzk:1",
    "quiz": null,
    "field": null,
-   "block": 3216
+   "block": 3220
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13485,7 +13512,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:1wj5s0f:1",
    "quiz": null,
    "field": null,
-   "block": 3221
+   "block": 3225
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13498,7 +13525,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:i6j7u2:1",
    "quiz": null,
    "field": null,
-   "block": 3226
+   "block": 3230
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13511,7 +13538,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:lcl7sx:1",
    "quiz": null,
    "field": null,
-   "block": 3231
+   "block": 3235
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13524,7 +13551,7 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:rmjunl:1",
    "quiz": null,
    "field": null,
-   "block": 3236
+   "block": 3240
   },
   {
    "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
@@ -13537,7 +13564,20 @@
    "anchor": "3c56eb28-9382-4cf6-bc47-b0c7dab167ec:1w747lp:1",
    "quiz": null,
    "field": null,
-   "block": 3241
+   "block": 3245
+  },
+  {
+   "id": "6b12ebe1-f8d0-83e8-a3f0-a8685c440736",
+   "subject": "物理",
+   "title": "2. 物質的組成與基本交互作用",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 3 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13680,7 +13720,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:1dsxf5w:1",
    "quiz": null,
    "field": null,
-   "block": 4466
+   "block": 4469
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13693,7 +13733,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:1pdtkky:1",
    "quiz": null,
    "field": null,
-   "block": 4471
+   "block": 4474
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13706,7 +13746,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:lu62o9:1",
    "quiz": null,
    "field": null,
-   "block": 4476
+   "block": 4479
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13719,7 +13759,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:155ie65:1",
    "quiz": null,
    "field": null,
-   "block": 4481
+   "block": 4484
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13732,7 +13772,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:aa5cq5:1",
    "quiz": null,
    "field": null,
-   "block": 4486
+   "block": 4489
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13745,7 +13785,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:hypv7s:1",
    "quiz": null,
    "field": null,
-   "block": 4491
+   "block": 4494
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13758,7 +13798,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:mdzjly:1",
    "quiz": null,
    "field": null,
-   "block": 4496
+   "block": 4499
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13771,7 +13811,7 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:1t6vzi5:1",
    "quiz": null,
    "field": null,
-   "block": 4501
+   "block": 4504
   },
   {
    "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
@@ -13784,7 +13824,20 @@
    "anchor": "ddaeacae-0d96-41ba-8994-29f3e3cf9724:12vnu7n:1",
    "quiz": null,
    "field": null,
-   "block": 4506
+   "block": 4509
+  },
+  {
+   "id": "6b12ec91-3d18-83ee-a8b5-e7509fe65158",
+   "subject": "物理",
+   "title": "3. 物體運動與運動學的發展",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 5 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12ecc9-b364-83e8-af14-0361e15be974",
@@ -13876,6 +13929,19 @@
    "quiz": null,
    "field": null,
    "block": 2168
+  },
+  {
+   "id": "6b12ecc9-b364-83e8-af14-0361e15be974",
+   "subject": "物理",
+   "title": "4. 牛頓運動定律與常見作用力",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 7 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14031,7 +14097,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:4wawsm:1",
    "quiz": null,
    "field": null,
-   "block": 4355
+   "block": 4361
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14044,7 +14110,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:mvsf8g:1",
    "quiz": null,
    "field": null,
-   "block": 4360
+   "block": 4366
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14057,7 +14123,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:1b7qpc8:1",
    "quiz": null,
    "field": null,
-   "block": 4365
+   "block": 4371
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14070,7 +14136,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:15525do:1",
    "quiz": null,
    "field": null,
-   "block": 4370
+   "block": 4376
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14083,7 +14149,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:1oius83:1",
    "quiz": null,
    "field": null,
-   "block": 4375
+   "block": 4381
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14096,7 +14162,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:jssm25:1",
    "quiz": null,
    "field": null,
-   "block": 4380
+   "block": 4386
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14109,7 +14175,7 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:lmko1w:1",
    "quiz": null,
    "field": null,
-   "block": 4385
+   "block": 4391
   },
   {
    "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
@@ -14122,7 +14188,20 @@
    "anchor": "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0:7x7rc7:1",
    "quiz": null,
    "field": null,
-   "block": 4390
+   "block": 4396
+  },
+  {
+   "id": "6b12ed3a-82bc-83e8-85a7-e0782598fb92",
+   "subject": "物理",
+   "title": "5. 萬有引力與天體運動",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 5 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
@@ -14201,6 +14280,19 @@
    "quiz": null,
    "field": null,
    "block": 2617
+  },
+  {
+   "id": "6b12edf6-a474-83e8-b90e-2fa743a7d8ec",
+   "subject": "物理",
+   "title": "6. 功、能量、溫度與熱",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 6 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
@@ -14323,565 +14415,6 @@
    "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
    "subject": "物理",
    "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": " m/s 向右傳播，頻率為 4 Hz。下列何者正確？（單選）☐ A. 繩子上的質點皆以 8 m/s 向右移動",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:sfgdsk:1",
-   "quiz": null,
-   "field": null,
-   "block": 4039
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ B. 波長為 2 m",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:13mr5lv:1",
-   "quiz": null,
-   "field": null,
-   "block": 4044
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ C. 波的週期為 4 s",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:yg5s71:1",
-   "quiz": null,
-   "field": null,
-   "block": 4049
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ D. 波源頻率加倍後，波速必定加倍",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:to5si5:1",
-   "quiz": null,
-   "field": null,
-   "block": 4054
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "空氣斜向進入折射率為 1.5 的玻璃。哪些敘述正確？（多選）☐ A. 光在玻璃中的速率為真空光速的 2/3",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:otk7tg:1",
-   "quiz": null,
-   "field": null,
-   "block": 4064
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ B. 光在玻璃中的頻率為原來的 2/3",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:syxmb6:1",
-   "quiz": null,
-   "field": null,
-   "block": 4069
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ C. 光在玻璃中的波長為原來的約 2/3",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:15utmo8:1",
-   "quiz": null,
-   "field": null,
-   "block": 4074
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ D. 折射角小於入射角",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1m864p7:1",
-   "quiz": null,
-   "field": null,
-   "block": 4079
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ E. 光進入玻璃後不再是電磁波",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1q6gl3h:1",
-   "quiz": null,
-   "field": null,
-   "block": 4084
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "源前方、乙在後方，兩人皆相對空氣靜止。哪些敘述正確？（多選）☐ A. 甲聽到的音調比乙高",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:12k3a53:1",
-   "quiz": null,
-   "field": null,
-   "block": 4094
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ B. 甲處的聲速比乙處快",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:v53dge:1",
-   "quiz": null,
-   "field": null,
-   "block": 4099
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ C. 聲源前方的波長較短",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:omkvhn:1",
-   "quiz": null,
-   "field": null,
-   "block": 4104
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ D. 聲源後方的波長較長",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:svvixl:1",
-   "quiz": null,
-   "field": null,
-   "block": 4109
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ E. 警笛本身必須改變振動頻率",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1rsw1z0:1",
-   "quiz": null,
-   "field": null,
-   "block": 4114
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "波長，且兩道光到達 P 點的振幅相等。下列何者正確？（單選）☐ A. P 點為中央亮紋",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1tv2uqg:1",
-   "quiz": null,
-   "field": null,
-   "block": 4124
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ B. P 點發生完全建設性干涉",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1l0vhfd:1",
-   "quiz": null,
-   "field": null,
-   "block": 4129
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ C. P 點發生完全破壞性干涉",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:m2csv:1",
-   "quiz": null,
-   "field": null,
-   "block": 4134
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ D. 路徑差必須是整數個波長才能發生干涉",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1mkdsjv:1",
-   "quiz": null,
-   "field": null,
-   "block": 4139
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "0 分關於光的物理本質與歷史實驗，下列哪些敘述正確？（多選）☐ A. 反射現象本身足以區分古典微粒說與波動說",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:hjijd3:1",
-   "quiz": null,
-   "field": null,
-   "block": 4149
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ B. 雙狹縫干涉是光具有波動性的重要證據",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1oqe42g:1",
-   "quiz": null,
-   "field": null,
-   "block": 4154
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ C. 馬克士威由電磁理論預測電磁波的存在",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:16okwoa:1",
-   "quiz": null,
-   "field": null,
-   "block": 4159
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ D. 赫茲的實驗支持光屬於電磁波的理論",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1hyvpes:1",
-   "quiz": null,
-   "field": null,
-   "block": 4164
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "☐",
-   "context": "☐ E. 雙狹縫實驗足以否定現代光子理論",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1dewbhc:1",
-   "quiz": null,
-   "field": null,
-   "block": 4169
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：繳交並批改]",
-   "context": "[按鈕：繳交並批改][按鈕：重新作答]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:1",
-   "quiz": null,
-   "field": null,
-   "block": 4174
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：重新作答]",
-   "context": "[按鈕：繳交並批改][按鈕：重新作答]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:1",
-   "quiz": null,
-   "field": null,
-   "block": 4174
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "振動。進入介質乙後，波速變為 4.5 m/s。1. 波的頻率[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:16oxona:1",
-   "quiz": null,
-   "field": null,
-   "block": 4202
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "波在介質甲中的速率[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:ljcg2s:1",
-   "quiz": null,
-   "field": null,
-   "block": 4213
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "波在介質乙中的波長[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:dori1c:1",
-   "quiz": null,
-   "field": null,
-   "block": 4224
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "37°＝0.6。1. 光的頻率（以 10¹⁴ Hz 為單位）[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:6sdxe7:1",
-   "quiz": null,
-   "field": null,
-   "block": 4240
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "玻璃中的光速（以 10⁸ m/s 為單位）[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:gwkt90:1",
-   "quiz": null,
-   "field": null,
-   "block": 4251
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "玻璃中的光波長[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1ljgxqz:1",
-   "quiz": null,
-   "field": null,
-   "block": 4262
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "折射角的正弦值[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1hkky93:1",
-   "quiz": null,
-   "field": null,
-   "block": 4273
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "0 m、4.25 m，兩波在甲點的振幅相等。1. 聲波的波長[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1n5onh3:1",
-   "quiz": null,
-   "field": null,
-   "block": 4289
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "兩波到達甲點的路徑差[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:uk1z41:1",
-   "quiz": null,
-   "field": null,
-   "block": 4300
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[填答欄位：輸入數值]",
-   "context": "路徑差相當於多少個波長[填答欄位：輸入數值]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:fh6z1f:1",
-   "quiz": null,
-   "field": null,
-   "block": 4311
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：繳交並批改]",
-   "context": "[按鈕：繳交並批改][按鈕：重新作答]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:2",
-   "quiz": null,
-   "field": null,
-   "block": 4321
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：重新作答]",
-   "context": "[按鈕：繳交並批改][按鈕：重新作答]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:tpefer:2",
-   "quiz": null,
-   "field": null,
-   "block": 4321
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[作答欄位：以完整的因果關係解釋你的答案……]",
-   "context": "象，解釋造成此差異的原因，並說明能否因此推論光不具有波動性。[作答欄位：以完整的因果關係解釋你的答案……]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:95yr8a:1",
-   "quiz": null,
-   "field": null,
-   "block": 4390
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：送出申論題批改]",
-   "context": "[按鈕：送出申論題批改][按鈕：查看參考答案與評分標準]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:1",
-   "quiz": null,
-   "field": null,
-   "block": 4395
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：查看參考答案與評分標準]",
-   "context": "[按鈕：送出申論題批改][按鈕：查看參考答案與評分標準]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:1",
-   "quiz": null,
-   "field": null,
-   "block": 4395
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[作答欄位：以完整的因果關係解釋你的答案……]",
-   "context": "，並分別說明楊氏實驗、馬克士威理論及赫茲實驗能支持什麼結論。[作答欄位：以完整的因果關係解釋你的答案……]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1bnulj7:1",
-   "quiz": null,
-   "field": null,
-   "block": 4406
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：送出申論題批改]",
-   "context": "[按鈕：送出申論題批改][按鈕：查看參考答案與評分標準]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:2",
-   "quiz": null,
-   "field": null,
-   "block": 4411
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
-   "rule": "dead-component",
-   "level": "confirmed",
-   "match": "[按鈕：查看參考答案與評分標準]",
-   "context": "[按鈕：送出申論題批改][按鈕：查看參考答案與評分標準]",
-   "anchor": "5243d196-8408-46da-9b92-28c1d6d0661d:1vq9w18:2",
-   "quiz": null,
-   "field": null,
-   "block": 4411
-  },
-  {
-   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
-   "subject": "物理",
-   "title": "7. 波動、聲音與光",
    "rule": "raised-degree",
    "level": "minor",
    "match": "30°",
@@ -14916,6 +14449,19 @@
    "quiz": null,
    "field": null,
    "block": 2237
+  },
+  {
+   "id": "6b12ef1b-aec8-83ec-a033-57b883175b0e",
+   "subject": "物理",
+   "title": "7. 波動、聲音與光",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 8 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15162,7 +14708,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:kvv8pk:1",
    "quiz": null,
    "field": null,
-   "block": 4282
+   "block": 4286
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15175,7 +14721,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1kw1s02:1",
    "quiz": null,
    "field": null,
-   "block": 4287
+   "block": 4291
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15188,7 +14734,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:4irpdg:1",
    "quiz": null,
    "field": null,
-   "block": 4292
+   "block": 4296
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15201,7 +14747,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1h6iazc:1",
    "quiz": null,
    "field": null,
-   "block": 4297
+   "block": 4301
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15214,7 +14760,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:sxkkq5:1",
    "quiz": null,
    "field": null,
-   "block": 4302
+   "block": 4306
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15227,7 +14773,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1myt4s4:1",
    "quiz": null,
    "field": null,
-   "block": 4307
+   "block": 4311
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15240,7 +14786,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1ijsm28:1",
    "quiz": null,
    "field": null,
-   "block": 4312
+   "block": 4316
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15253,7 +14799,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:1b9kdow:1",
    "quiz": null,
    "field": null,
-   "block": 4317
+   "block": 4321
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15266,7 +14812,7 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:yi15xo:1",
    "quiz": null,
    "field": null,
-   "block": 4322
+   "block": 4326
   },
   {
    "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
@@ -15279,7 +14825,20 @@
    "anchor": "f2002095-6267-4f54-8b57-af35b9042d67:ixmea0:1",
    "quiz": null,
    "field": null,
-   "block": 4327
+   "block": 4331
+  },
+  {
+   "id": "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
+   "subject": "物理",
+   "title": "8. 電磁現象、電磁波與生活用電",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 10 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15422,7 +14981,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:t92i1a:1",
    "quiz": null,
    "field": null,
-   "block": 3068
+   "block": 3072
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15435,7 +14994,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1gln7ro:1",
    "quiz": null,
    "field": null,
-   "block": 3073
+   "block": 3077
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15448,7 +15007,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:252kys:1",
    "quiz": null,
    "field": null,
-   "block": 3078
+   "block": 3082
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15461,7 +15020,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:tsijx6:1",
    "quiz": null,
    "field": null,
-   "block": 3083
+   "block": 3087
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15474,7 +15033,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:11eg5e9:1",
    "quiz": null,
    "field": null,
-   "block": 3088
+   "block": 3092
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15487,7 +15046,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:13681ky:1",
    "quiz": null,
    "field": null,
-   "block": 3093
+   "block": 3097
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15500,7 +15059,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:173tasi:1",
    "quiz": null,
    "field": null,
-   "block": 3098
+   "block": 3102
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15513,7 +15072,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1ah58vc:1",
    "quiz": null,
    "field": null,
-   "block": 3103
+   "block": 3107
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15526,7 +15085,7 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:g952ak:1",
    "quiz": null,
    "field": null,
-   "block": 3108
+   "block": 3112
   },
   {
    "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
@@ -15539,7 +15098,20 @@
    "anchor": "aaf2881d-34fd-479c-b52d-96e598470f7c:1gjuqdu:1",
    "quiz": null,
    "field": null,
-   "block": 3113
+   "block": 3117
+  },
+  {
+   "id": "6b12f1b2-71e0-83ee-85af-b0f04fb50eae",
+   "subject": "物理",
+   "title": "9. 量子現象、質能互換與核能",
+   "rule": "missing-control",
+   "level": "suspected",
+   "match": "原頁 5 個，畫面 0 個",
+   "context": "",
+   "anchor": null,
+   "quiz": null,
+   "field": null,
+   "block": -1
   }
  ]
 }
