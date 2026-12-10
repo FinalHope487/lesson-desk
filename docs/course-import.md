@@ -4,7 +4,7 @@
 
 ## 擷取與保存
 
-1. 確認原對話 ID、回覆分支與該分支的可見助教訊息 UUID。先讀原頁並記下章節、公式、圖表、題卡與必要互動的來源位置。圖表要從資料表取得原值。操作可逆控制前後記下輸入與結果，完成後恢復原顯示。送出訊息、代答、重生須有另行授權。
+1. 確認原對話 ID、回覆分支與該分支的可見助教訊息 UUID。從原頁逐章記下章節、題目、答案、題組後第一段、公式、圖表與必要互動。將需驗收的項目寫入擷取的 `observations`，每筆加 `checklistKey`、`kind`、`sourceNeedle`。圖片另加從原圖解碼得到的 `pixelHash`。圖表要從資料表取得原值。操作可逆控制前後記下輸入與結果，完成後恢復原顯示。送出訊息、代答、重生須有另行授權。
 2. 執行 `node tools/course-import.cjs receive <對話UUID> <嘗試名稱> <分支>`。用同一登入瀏覽器另開工具印出的 loopback 頁面，先確認「擷取資料」表單可達。接收器使用隨機埠和路徑，表單必須同來源，成功存檔即關閉。
 3. 讀取 `tools/capture-course-page.js` 的函式。在原頁執行該函式，參數填 `{ conversationId, branch, assistantId, observations }`。`observations` 是原頁操作證據陣列，每筆記位置、操作、操作前後結果或未取得原因。使用 CUA 時，把函式直接作為 `sourceTab.playwright.evaluate(函式, 參數)` 的第一個參數，將結果留在同一個 REPL 變數。原頁顯示範圍有限時先展開或逐段比對。擷取到 HTML 或控制元素只證明當下可見狀態。以 `JSON.stringify(capture)` 將結果填進接收頁，核對欄位長度再按「保存」。確認 HTTP 201、終端輸出的 SHA-256 與 `status` 階段 `captured`。只回報訊息、公式、資產件數及缺口。
 4. 若瀏覽器到不了 loopback，先查接收器是否已在本機監聽及登入瀏覽器是否能到該頁。已持有完整本機 JSON 時改用 `node tools/course-import.cjs save <對話UUID> <嘗試名稱> <分支> <JSON 路徑>`。既有擷取符合上述格式就直接沿用。舊格式有完整證據時，在私有副本轉成同一格式，保留原檔。傳輸失敗保留已取得證據，依實際缺項記待辦。
@@ -41,6 +41,7 @@ ChatGPT 原頁使用已授權的網頁工具擷取。隔離候選預設從專案
 | `proof` | 紀錄實際命令、結束碼、案例數、對帳、截圖及其他證據的位置。 |
 | `lessonVersion` | `browser` 必填實際驗收的單篇版本（64 位小寫十六進位 SHA-256），取自 `node tools/course-batch.cjs status 單元ID`（私有講義加 `private`）的 `currentLessonVersion`。批次 `verify` 只認同一版本的紀錄。Reader、入口 HTML、引用圖片或該篇目錄資料改變後重驗，用新的 `lessonVersion` 再執行一次 `record … browser`，原紀錄保留。缺少版本的舊瀏覽器紀錄仍可讀取及追加新版證據，但不能作為本輪版本驗收。 |
 | `checks`、`pending` | `browser` 必填。依本節的瀏覽器驗收條件逐項通過後填 `{"sourceMatch":true,"desktop":true,"narrow":true,"interactions":true,"savedWork":true}`，並填 `pending: []`。仍有阻擋本輪驗收的缺項時，留在 `build` 並保存待辦。 |
+| `checklistHash`、`observations` | `browser` 必填來源清單雜湊及桌面、窄版逐項實測資料。依[匯入後逐項驗收](#匯入後逐項驗收)取得。 |
 
 工具核對檔案、階段和雜湊，以及候選與建置教材的完整資料（僅排除建置器依 manifest 覆寫的 `project`、`projectId`、`subject`）。操作者負責查閱對帳與實測證據。
 
@@ -49,3 +50,21 @@ ChatGPT 原頁使用已授權的網頁工具擷取。隔離候選預設從專案
 每個 session 負責當輪分配的一篇或多篇。同一單元同時只由一個 session 負責。記下單元、原對話與分支（取得後補登）、建置基線、可寫位置與交付對象。各自在獨立工作副本或隔離建置目錄操作，來源、候選和證據寫入各單元自己的匯入嘗試目錄。開工先確認來源可讀、私有目錄可寫、本機驗收入口可用。
 
 各 session 依[整批分階段](course-batch.md#操作)完成負責範圍的對帳、修正、建置與瀏覽器驗收，逐篇依當輪授權登記 `browser`。依[多 session 共同交付](course-batch.md#多-session-共同交付)確定接收者，交付原對話及分支、候選與建置檔雜湊、驗收報告、截圖、已記錄的未知元件和剩餘阻擋項。同批其他篇受阻時，完成當前階段可做的檢查。需要修改和其他 session 共用的 Reader、教材目錄或其他共用檔案時，先保留證據與最小修正建議，交共用檔案的負責人處理。共同候選由指定整合者合批，各 session 驗收各自負責的篇目。
+
+## 匯入後逐項驗收
+
+由驗收 agent 在已確認的 ChatGPT 分支逐章展開，先獨立觀察並寫下每個章名、題幹條件、子題、解答、題組後第一段正文、表格、圖與模型。禁止從候選或擷取函式反推預期。每項標記章節位置與唯一 key；必要項無法展開或辨識時留在 pending。對照原頁與擷取，漏擷取就回原分支補取；抓到卻轉錯就修轉換器；候選正確而顯示或操作失敗就修 Reader。修後重驗該項、同批同型案例與受影響版本。
+
+在此次私有匯入目錄保存 `source-checklist.json`（conversationId、branch、assistantId、mode 為 new 或 reimport、pending 陣列、items 陣列）。每項填 key、location、kind、expected、sourceNeedle。kind 可填 text、question、answer、boundary、table、image、model、saved-note、saved-answer。原頁項目依擷取時登記的 checklistKey 逐一填入。sourceNeedle 填原助手訊息中能唯一定位該項的原文或資產標記。擷取清冊與驗收清單須一致，缺項先回已確認的原頁補證。文字預期填實際可讀片段；圖片須符合擷取時登記的原圖指紋；模型填以相同輸入操作前後的兩筆不同讀值。對同型模型分別操作並觀察其他模型維持原值。
+
+重匯時先用舊版建立測試註記及可作答題目的測試作答，匯出同一篇為 `old-work.json`，保存於私有匯入目錄。在清單填此備份的 SHA-256 為 `oldWorkHash`，將測試值填入 `saved-note`、適用時的 `saved-answer`，定位到原段與原題。把測試備份載入候選，重載並確認可見、可編輯。舊版備份有題目、題組、前導題或作答資料時，須實測作答保留。截圖及操作證據留私有目錄。
+
+將定位方式寫成私有 JSON 的 `probes` 陣列，逐項填與來源清單相同的 `key`、`kind` 和 Reader 的 `selector`。每個 selector 指向該項所在的章節、題卡、圖或讀值。文字可用 `fragment` 核對指定片段。模型填 `input.selector`、`input.values`、同型元件的 `input.peers` 讀值位置。用 `actions` 依序開啟章節、上傳測試備份、重載並開回原題。程式與欄位見 [Reader 探針](../tools/reader-observations.cjs)。
+
+執行 `node tools/reader-observations.cjs <候選入口.html> <對話ID> <私有探針JSON>`。工具在桌面和窄版各開一個新瀏覽器資料環境、輸出實測 JSON，並在探針檔旁保存兩張截圖。用舊版測試備份驗重匯，勿拿學生的真資料當測試資料。圖的預期值由已核對的原圖解碼成 RGBA，填「寬:高:像素 SHA-256」。不同渲染機制的行為、內容正確性、畫面重疊與重新編輯後再次保存，仍需保存實際操作和畫面證據。
+
+把輸出填入 `browser` 證據的 `observations`，以原始清單位元組的 SHA-256 填入 `checklistHash`。執行 `record browser` 逐項比對相同來源及版本。已登記的來源清單留原檔，清單或候選的內容改變時開新嘗試。舊紀錄仍可查，當前版本一律依新流程驗收。
+
+驗收任務只查授權範圍。只讀驗收時回報可重現的位置、預期、實際、歸因與下一步；有修復授權時直接處理技術問題。相同輸入和修法再失敗就定位原因，繼續其他獨立篇目。只在要改教學取捨、影響既有學生資料、缺少專屬來源或新增授權時合併詢問。Agent 負責找錯與技術驗收，最後由使用者驗收交付版本。
+
+在私有匯入目錄記下對話分支、候選與驗收版本、重現步驟、預期、實際、證據位置、第一個失真層及重驗結果。修掉會重現的缺陷時，優先補能讓舊錯誤重現的最小檢查，確認修前失敗、修後通過，並以同一入口掃描同類案例。依 [修過的問題](fixed-issues.md) 登記檢查名稱及仍未覆蓋的情況。未解的阻擋項留在私有待辦及批次摘要，持續更新下一步。環境坑依[收尾程序](procedures/close-round.md#紀錄條件成立才做)登記。

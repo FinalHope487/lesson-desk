@@ -10,7 +10,7 @@
 
 移除已整合的工作副本前，把原始工作副本內容與版本留在主專案忽略的 `.course-batch/worktree-archive/`。以 `archive-manifest.json` 登記代號、原主機路徑、Git 分支與提交。`status all` 的 `archives` 讀取封存批次及原版稽核狀態。封存或恢復時，保留各次匯入目錄的建立時間，批次用該時間判定在登記候選後是否又開了重匯。續跑時先從封存恢復獨立副本並核對版號。整合版的驗收證據綁定整合版，舊證據保留供查閱。
 
-接手匯入或重匯時，摘要列出符合目前分支的擷取與候選。需查單次證據時再用 `node tools/course-import.cjs status 對話ID run`。舊版的 `verified` 保留供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。
+接手匯入或重匯時，摘要列出符合目前分支的擷取與候選。需查單次證據時再用 `node tools/course-import.cjs status 對話ID run`。舊版的 `verified` 保留供回查。待續跑的重匯依[擷取與續跑流程](course-import.md)處理。登記 `verify` 前逐篇完成[來源清單與 Reader 驗收](course-import.md#匯入後逐項驗收)。發現缺漏時依該節定位、修復同類問題並登記防退化檢查。
 
 同時只讓一名操作者控制同一個瀏覽器工作階段。停機先停外部動作。只在所有程序退出後備份整個私有 .course-batch/（含 SQLite、附件與證據），不得提交或公開。換工作副本須帶最新備份。資料缺失、版本不符、外部狀態不明時停手；禁止刪紀錄、改庫、另開批次重置次數。
 
@@ -31,11 +31,11 @@
 
 當輪已明示授權的單元、操作及技術驗收，直接沿用。重生成只在已授權的額度內執行。遇到阻礙時列出具體操作和實際錯誤，繼續本階段仍可做的檢查。使用者已委託技術驗收時，由負責驗收的 agent 依證據判定結果，完成整批後交使用者檢閱。
 
-第 23 步可交付時，以一則訊息提供可開啟的交付入口、交付版本、篇目範圍及查看重點。確認訊息已送出才登記 `deliver`，`proof` 填可回查的交付訊息。送出後中斷時先核對原訊息再補登。收到該版的驗收原話才登記 `accept`，再執行 `finish`。等待使用者時結束本輪，沒有新回覆就勿重送。若使用者退回，登記 `withdraw`，把回覆記入 `proof`，修正後交付新版。
+第 23 步可交付時，以一則訊息提供可開啟的交付入口、交付版本、篇目範圍及查看重點。公開版的這則訊息在同版本公開稽核通過後才送。使用者若要求先看隔離候選，可提供預覽並標明候選版本，預覽不登記 `deliver`。確認正式交付訊息已送出才登記 `deliver`，`proof` 填可回查的交付訊息。送出後中斷時先核對原訊息再補登。收到該版的驗收原話才登記 `accept`，再執行 `finish`。等待使用者時結束本輪，沒有新回覆就勿重送。若使用者退回，登記 `withdraw`，把回覆記入 `proof`，修正後交付新版。
 
 依[驗證指令](project-rules.md#驗證指令)完成靜態檢查與適用的本機、公開稽核。逐篇驗收前以 `status 單元ID` 讀取 `currentLessonVersion`，驗收該版後用相同值填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗受影響的篇目後再登記。公開批次用 `--batch-evidence` 產生目前版本的全站離線與公開報告，兩份報告都通過且離線入口一致才可交付。
 
-以 `release` 查 `releaseVersion`。`deliver`、`accept`、`withdraw` 和 `finish` 都填此完整交付版本。`accept` 加填 `userApproval` 原話。使用私有講義時，用 `status 單元ID private`、`release private`，各登記動作填 `edition: "private"`。
+以 `release` 查 `releaseVersion`。`deliver`、`accept`、`withdraw` 和 `finish` 都填此完整交付版本。`accept` 加填 `userApproval` 原話。使用私有講義時，用 `status 單元ID private`、`release private`，各登記動作填 `edition: "private"`。公開候選在推送前須通過逐篇及離線驗證，並符合[發布授權](project-rules.md#發布)和[收尾程序](procedures/close-round.md)。上線後以同一版本跑公開稽核，通過後才交付公開入口。
 
 公開候選建置須從 `.course-batch/` 下各自的候選目錄執行該目錄內的 `node build-course-library.js --pages`。已在 `course-content/` 的篇目原檔保留，匯出檔只用來加新篇目；要用匯出檔更新舊篇目（含重匯）須逐篇加 `--update=對話ID`，更新會整篇重生，蓋掉該篇只寫在教材檔的後續修正。舊目錄列過、教材檔卻不見的篇目會讓建置停手；先把檔案還原，確定要用匯出檔重生才加 `--update`。對帳檔放在 `.course-batch/imports/對話ID/run/reconciliation.json`，包含 `branch`、`sourceHash`、`artifact`、`artifactHash`、`rows`。`sourceHash` 是原頁擷取檔的 SHA-256。`artifactHash` 是候選教材 JS 將 CRLF 視為 LF 後的 SHA-256。
 
@@ -45,7 +45,7 @@ branch 一律用字串，填小寫回覆 UUID 或畫面上從 1 起算的分支�
 
 所有命令前綴為 `node tools/course-batch.cjs`。寫入用 `apply 路徑`，傳 UTF-8 JSON，每筆必填最新 rev、action、proof（簡短證據位置或確認原話）。單元另填數字 id。首筆放系統暫存目錄，之後放 .course-batch/。出錯重查 status，禁止盲目重放。時間為 Unix 毫秒。
 
-1. 預設使用網頁版 ChatGPT 或 Gemini。依既有匯入程序第 12 步確認有可執行的完整擷取路徑，也可由使用者交回完整內容與附件。先確認目標專案、新對話及額度授權。現行 CLI 與匯入程序只接受 ChatGPT 專案及對話 ID。可用 Gemini 整理教材或起草，正式生成、續跑與匯入仍使用網頁版 ChatGPT 的原對話。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
+1. 使用網頁版 ChatGPT 的原對話生成、續跑與匯入。依既有匯入程序第 12 步確認有可執行的完整擷取路徑，也可由使用者交回完整內容與附件。先確認目標專案、新對話及額度授權。現行 CLI 與匯入程序只接受 ChatGPT 專案及對話 ID。start 填 scope 需求原文、project「高中學科規格」真實 ID。proof 記授權與資料版本。
 2. 用 `prompt A` 取得課綱訊息，附指定資料。outline-send 填輸入框實際 text，成功才送一次；outline-link 填已送 text 與 url。使用者親自調整並確認完整定稿。
 3. plan 填 outline（定稿的完整課程區塊原文）、targets（依序每單元一個 {"project":"正式專案ID"}，沿用者加 reuse 對話網址）。比對內容、分類及既有目錄，不用編號判重，不用 mixed。課程格式為 ## 大標、### 1. 單元、簡介、涵蓋內容：、- 條列。來源註記另存，格式不符請使用者確認，不能省略單元或自行改寫。
 4. 展示 list 與 `prompt 1`、`prompt 2` 的完整 B（僅一單元就展示一份）。確認目標、篇數、驗收與重試額度後 approve。只有使用者可改 [固定模板](course-prompts.json)。A 只替換需求，B 只替換課程大標與單元原文。用程式直接搬運 stdout，勿加前綴、改標點、換行或續寫。

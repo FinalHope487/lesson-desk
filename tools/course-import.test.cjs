@@ -11,11 +11,16 @@ const id = '11111111-1111-1111-1111-111111111111';
 const assistantId = '22222222-2222-2222-2222-222222222222';
 const userId = '33333333-3333-3333-3333-333333333333';
 const sourceUrl = 'https://chatgpt.com/c/' + id;
+const imageFingerprint = '2:2:' + 'b'.repeat(64);
 const capture = {
-  conversationId: id, sourceUrl, assistantId, branch: '1', observations: [],
+  conversationId: id, sourceUrl, assistantId, branch: '1',
+  observations: [
+    { checklistKey: 'q', kind: 'question', sourceNeedle: 'answer' },
+    { checklistKey: 'img', kind: 'image', sourceNeedle: 'original.png', pixelHash: imageFingerprint },
+  ],
   messages: [
     { id: userId, role: 'user', text: 'question', blocks: [] },
-    { id: assistantId, role: 'assistant', text: 'answer', blocks: [{ tex: ['x'] }] },
+    { id: assistantId, role: 'assistant', text: 'answer', blocks: [{ tex: ['x'], src: 'original.png' }] },
   ],
 };
 
@@ -30,6 +35,18 @@ function setup(t) {
   const write = (file, data) => fs.writeFileSync(file, JSON.stringify(data));
   const readStatus = () => JSON.parse(run('status').stdout);
   return { base, cli, target, run, write, readStatus };
+}
+
+function observations(target, replace = value => value) {
+  const items = [
+    {key:'q', kind:'question', location:'第一章', sourceNeedle:'answer', expected:'answer'},
+    {key:'img', kind:'image', location:'第一章', sourceNeedle:'original.png', expected:imageFingerprint},
+  ];
+  const list = replace({ conversationId:id, branch:'1', assistantId, mode:'new', pending:[], items });
+  const data = JSON.stringify(list);
+  fs.writeFileSync(path.join(target,'source-checklist.json'),data);
+  const rows = list.items.map(item => ({ key: item.key, actual: item.expected }));
+  return {checklistHash:createHash('sha256').update(data).digest('hex'), observations:{desktop:rows,narrow:rows}};
 }
 
 test('保存來源後可續跑，拒絕覆寫與來源身分不符', t => {
@@ -107,6 +124,33 @@ test('候選、建置與瀏覽器證據須依序綁定，拒絕缺項或修改�
     assert.equal(fs.existsSync(path.join(target, 'browser.json')), false);
   }
   write(input, { ...evidence, lessonVersion, checks, pending: [] });
+  assert.match(run('record','browser',input).stderr,/原頁清單/);
+  const browserBase = { ...evidence, lessonVersion, checks, pending: [] };
+  const reject = (edit, message) => {
+    write(input, { ...browserBase, ...observations(target, edit) });
+    assert.match(run('record', 'browser', input).stderr, message);
+    assert.equal(readStatus().stage, 'build');
+  };
+  reject(list => ({ ...list, items: list.items.slice(1) }), /漏列原頁項目：q/);
+  reject(list => {
+    list.items[1].expected = '2:2:' + 'a'.repeat(64);
+    return list;
+  }, /預期圖與原頁圖不符/);
+  const old = JSON.stringify({ conversationId: id, annotations: { a: '舊註記' }, responses: { b: ['舊作答'] } });
+  fs.writeFileSync(path.join(target, 'old-work.json'), old);
+  reject(list => ({
+    ...list, mode: 'reimport', oldWorkHash: createHash('sha256').update(old).digest('hex'),
+    noAnswersReason: '無作答', items: [...list.items, { key: 'note', kind: 'saved-note', location: '第一章', expected: '舊註記' }],
+  }), /缺少舊註記或舊作答/);
+  const browserEvidence = { ...evidence, ...observations(target), lessonVersion, checks, pending: [] };
+  write(input, { ...browserEvidence, observations: {
+    ...browserEvidence.observations, narrow: [
+      { key: 'q', actual: 'different answer' }, browserEvidence.observations.narrow[1],
+    ],
+  } });
+  assert.match(run('record', 'browser', input).stderr, /narrow.*第一章.*different answer/);
+  assert.equal(readStatus().stage, 'build');
+  write(input, browserEvidence);
   assert.equal(run('record', 'browser', input).status, 0);
   assert.equal(readStatus().stage, 'browser');
   assert.deepEqual(readStatus().lessonVersions, [lessonVersion]);
@@ -114,6 +158,64 @@ test('候選、建置與瀏覽器證據須依序綁定，拒絕缺項或修改�
   assert.match(run('status').stderr, /雜湊/);
   const listing = spawnSync(process.execPath, [path.join(base, 'tools', 'course-import.cjs'), 'status'], { encoding: 'utf8' });
   assert.equal(JSON.parse(listing.stdout)[0].stage, 'blocked');
+});
+
+test('Reader 探針在真瀏覽器抓到消失的正文、換錯的圖、串控及作答遺失', {
+  skip: process.env.CHROME_PATH ? false : '以 CHROME_PATH 指定已安裝的 Chrome 或 Chromium',
+}, t => {
+  const { base, write } = setup(t);
+  const entry = path.join(base, 'index.html');
+  const plan = path.join(base, 'probes.json');
+  for (const color of ['red', 'blue']) {
+    fs.writeFileSync(path.join(base, color + '.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="' + color + '"/></svg>');
+  }
+  const fixture = ({ bad }) => `<meta charset="utf-8"><script>
+    const library = new Map([['lesson', {}]]);
+    function openLesson() {}
+  </script>
+  <p id="after" ${bad ? 'hidden' : ''}>正文仍在</p>
+  <img id="figure" src="${bad ? 'blue.svg' : 'red.svg'}">
+  <input id="control" type="number" value="0">
+  <span id="result">0</span><span id="peer">0</span>
+  <textarea id="answer"></textarea>
+  <script>
+    control.oninput = () => {
+      result.innerText = Number(control.value) * 2;
+      if (${bad}) peer.innerText = result.innerText;
+    };
+    answer.oninput = () => localStorage.setItem('answer', answer.value);
+    if (!${bad}) answer.value = localStorage.getItem('answer') || '';
+  </script>`;
+  write(plan, { probes: [
+    { key: 'boundary', kind: 'boundary', selector: '#after' },
+    { key: 'image', kind: 'image', selector: '#figure' },
+    { key: 'model', kind: 'model', selector: '#result', input: { selector: '#control', values: ['1', '2'], peers: ['#peer'] } },
+    { key: 'saved', kind: 'saved-answer', selector: '#answer',
+      actions: [{ selector: '#answer', fill: '保留這個作答' }, { reload: true }] },
+  ] });
+  const run = bad => {
+    fs.writeFileSync(entry, fixture({ bad }));
+    return spawnSync(process.execPath, [path.join(__dirname, 'reader-observations.cjs'), entry, 'lesson', plan],
+      { encoding: 'utf8', timeout: 30000 });
+  };
+  const good = run(false);
+  assert.equal(good.status, 0, good.stderr);
+  const bad = run(true);
+  assert.equal(bad.status, 1, bad.stderr);
+  for (const viewport of ['desktop', 'narrow']) {
+    const pass = JSON.parse(good.stdout)[viewport];
+    const fail = JSON.parse(bad.stdout)[viewport];
+    assert.equal(pass[0].actual, '正文仍在');
+    assert.match(fail[0].error, /visible/);
+    assert.match(pass[1].actual, /^2:2:[a-f0-9]{64}$/);
+    assert.notEqual(fail[1].actual, pass[1].actual);
+    assert.deepEqual(pass[2].actual, [{ input: '1', output: '2' }, { input: '2', output: '4' }]);
+    assert.match(fail[2].error, /changed another model/);
+    assert.equal(pass[3].actual, '保留這個作答');
+    assert.equal(fail[3].actual, '');
+    assert.ok(fs.existsSync(path.join(base, 'reader-' + viewport + '.png')));
+  }
 });
 
 test('缺少單篇版本的舊瀏覽器證據可讀，且可追加新版驗收而不覆寫', t => {
@@ -141,7 +243,7 @@ test('缺少單篇版本的舊瀏覽器證據可讀，且可追加新版驗收�
   write(input, legacy);
   assert.match(run('record', 'browser', input).stderr, /lessonVersion/);
   const lessonVersion = 'b'.repeat(64);
-  write(input, { ...legacy, lessonVersion });
+  write(input, { ...legacy, ...observations(target), lessonVersion });
   assert.equal(run('record', 'browser', input).status, 0);
   assert.deepEqual(readStatus().lessonVersions, [lessonVersion]);
   assert.deepEqual(fs.readFileSync(marker), original);

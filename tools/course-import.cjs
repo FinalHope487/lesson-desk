@@ -11,7 +11,7 @@ const sha256 = /^[a-f0-9]{64}$/;
 const formLimit = 24 * 1024 * 1024;
 const gates = ['build', 'browser'];
 // 呈現版本改變後補登的瀏覽器紀錄；原紀錄保留。
-const laterBrowser = /^browser-[a-f0-9]{64}\.json$/;
+const laterBrowser = /^browser-(?:checked-)?[a-f0-9]{64}\.json$/;
 const browserChecks = ['sourceMatch', 'desktop', 'narrow', 'interactions', 'savedWork'];
 
 function requireCondition(ok, message) {
@@ -138,6 +138,88 @@ function candidateState(dir, id) {
   return { stage: 'candidate', branch: capture.branch, sourceHash, candidateHash };
 }
 
+function verifyObservations(dir, evidence) {
+  const file = path.join(dir, 'source-checklist.json');
+  requireCondition(sha256.test(evidence.checklistHash) && fs.existsSync(file), '瀏覽器對帳缺少原頁清單');
+  requireCondition(hash(file) === evidence.checklistHash, '瀏覽器對帳清單已改變');
+  const list = jsonFile(file);
+  const capture = jsonFile(captureFile(dir));
+  requireCondition(list.conversationId === capture.conversationId && list.branch === capture.branch &&
+    list.assistantId === capture.assistantId && ['new', 'reimport'].includes(list.mode) &&
+    Array.isArray(list.pending) && !list.pending.length && Array.isArray(list.items) && list.items.length,
+    '原頁清單身分不符或來源未確認');
+  const kinds = new Set(['text','question','answer','boundary','table','image','model','saved-note','saved-answer']);
+  const keys = new Set();
+  const present = new Set();
+  const source = capture.messages.filter(m => m.role === 'assistant')
+    .flatMap(m => [m.text, ...m.blocks.map(b => JSON.stringify(b))]);
+  const nonempty = value => typeof value === 'string' && Boolean(value.trim());
+  const inventory = new Map();
+  for (const row of capture.observations.filter(row => row?.checklistKey !== undefined)) {
+    requireCondition(nonempty(row.checklistKey) && !inventory.has(row.checklistKey), '原頁清冊項目重複');
+    inventory.set(row.checklistKey, row);
+  }
+  for (const item of list.items) {
+    requireCondition(nonempty(item.key) && !keys.has(item.key) && nonempty(item.location) &&
+      kinds.has(item.kind), '原頁項目重複或缺位置');
+    keys.add(item.key);
+    present.add(item.kind);
+    if (!item.kind.startsWith('saved-')) {
+      const original = inventory.get(item.key);
+      requireCondition(original?.kind === item.kind && original.sourceNeedle === item.sourceNeedle,
+        '來源清冊缺項或位置標記不一致：' + item.location + ' ' + item.key);
+      requireCondition(nonempty(item.sourceNeedle) && source.some(text => text.includes(item.sourceNeedle)),
+        '擷取缺少原頁項目：' + item.location + ' ' + item.key);
+      inventory.delete(item.key);
+      if (item.kind === 'image') requireCondition(item.expected === original.pixelHash,
+        '預期圖與原頁圖不符：' + item.location + ' ' + item.key);
+    }
+    if (item.kind === 'model') {
+      const values = item.expected;
+      requireCondition(Array.isArray(values) && values.length >= 2 &&
+        values.every(v => nonempty(v?.input) && nonempty(v?.output)) &&
+        new Set(values.map(v => v.input)).size === values.length &&
+        new Set(values.map(v => v.output)).size > 1, '模型缺少可區分的輸入及讀值');
+    } else if (item.kind === 'image') {
+      requireCondition(typeof item.expected === 'string' &&
+        /^[1-9]\d*:[1-9]\d*:[a-f0-9]{64}$/.test(item.expected), '圖缺少原頁影像指紋');
+    } else {
+      requireCondition(nonempty(item.expected), '原頁缺少預期值');
+    }
+  }
+  requireCondition(!inventory.size, '驗收清單漏列原頁項目：' + [...inventory.keys()].join(', '));
+  if (list.mode === 'reimport') {
+    const backup = path.join(dir, 'old-work.json');
+    requireCondition(typeof list.oldWorkHash === 'string' && fs.existsSync(backup) &&
+      hash(backup) === list.oldWorkHash, '重匯缺少舊版 Reader 備份');
+    const old = jsonFile(backup);
+    requireCondition(old.conversationId === capture.conversationId, '舊版 Reader 備份身分不符');
+    const has = key => Object.keys(old[key] ?? {}).length > 0;
+    const hasQuestions = ['questions', 'quizGroups', 'leadIns', 'responses'].some(has);
+    requireCondition(has('annotations') && present.has('saved-note') &&
+      (!hasQuestions || has('responses') && present.has('saved-answer')), '重匯缺少舊註記或舊作答');
+    for (const item of list.items.filter(item => item.kind.startsWith('saved-'))) {
+      const data = item.kind === 'saved-note' ? old.annotations : old.responses;
+      requireCondition(data && JSON.stringify(data).includes(JSON.stringify(item.expected)),
+        '保存項目的預期值不在舊版備份：' + item.location + ' ' + item.key);
+    }
+  }
+  const differences = [];
+  for (const viewport of ['desktop','narrow']) {
+    const rows = evidence.observations?.[viewport];
+    requireCondition(Array.isArray(rows) && rows.length === keys.size, viewport + ' 驗收筆數不符');
+    const actuals = new Map(rows.map(row => [row.key, row]));
+    for (const item of list.items) {
+      const row = actuals.get(item.key);
+      if (!row || row.error || !isDeepStrictEqual(row.actual, item.expected)) {
+        differences.push({ viewport, location:item.location, key:item.key, expected:item.expected,
+          actual:row?.error ?? row?.actual ?? null });
+      }
+    }
+  }
+  requireCondition(!differences.length, 'Reader 對帳失敗 ' + JSON.stringify(differences));
+}
+
 function verifyEvidence(dir, gate, evidence, state) {
   requireCondition(evidence.branch === state.branch && evidence.sourceHash === state.sourceHash &&
     evidence.candidateHash === state.candidateHash && typeof evidence.proof === 'string' && evidence.proof.trim(),
@@ -160,6 +242,7 @@ function verifyEvidence(dir, gate, evidence, state) {
     requireCondition(evidence.artifactHash === state.artifactHash && Array.isArray(evidence.pending) &&
       evidence.pending.length === 0 && browserChecks.every(check => evidence.checks?.[check] === true),
       '瀏覽器對帳仍缺必要證據');
+    if (evidence.checklistHash !== undefined) verifyObservations(dir, evidence);
   }
 }
 
@@ -181,7 +264,7 @@ function status(dir, id) {
     state.lessonVersions = ['browser.json', ...fs.readdirSync(dir).filter(name => laterBrowser.test(name))].map(name => {
       const evidence = jsonFile(path.join(dir, name));
       verifyEvidence(dir, 'browser', evidence, state);
-      return evidence.lessonVersion;
+      return evidence.checklistHash && evidence.lessonVersion;
     }).filter(Boolean);
   }
   return state;
@@ -242,7 +325,8 @@ function main([command, id, run, argument, input, ...extra]) {
     requireCondition(later || gates.includes(argument) && state.stage === (argument === 'build' ? 'candidate' : 'build'),
       '重匯階段不符或紀錄已存在');
     verifyEvidence(target, argument, evidence, state);
-    saveNew(path.join(target, later ? `browser-${evidence.lessonVersion}.json` : argument + '.json'), evidence);
+    if (argument === 'browser') requireCondition(typeof evidence.checklistHash === 'string', '瀏覽器對帳缺少原頁清單');
+    saveNew(path.join(target, later ? `browser-checked-${evidence.lessonVersion}.json` : argument + '.json'), evidence);
     console.log(JSON.stringify(status(target, id)));
     return;
   }

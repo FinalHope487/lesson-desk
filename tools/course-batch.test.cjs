@@ -425,7 +425,8 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const dir=path.join(tmp,'.course-batch','imports',id,'capture-2');
   fs.mkdirSync(dir,{recursive:true});
   const messageId='00000000-0000-0000-0000-0000000000a2';
-  const source=JSON.stringify({conversationId:id,branch:'2',assistantId:messageId,sourceUrl:'https://chatgpt.com/c/'+id,observations:[],
+  const source=JSON.stringify({conversationId:id,branch:'2',assistantId:messageId,sourceUrl:'https://chatgpt.com/c/'+id,
+    observations:[{checklistKey:'section',kind:'text',sourceNeedle:'答'}],
     messages:[{id:'00000000-0000-0000-0000-0000000000a1',role:'user',text:'問',blocks:[]},{id:messageId,role:'assistant',text:'答',
     blocks:[{assets:[],controls:[{role:'button'}]}]}]});
   fs.writeFileSync(path.join(dir,'source-capture.json'),source);
@@ -441,7 +442,10 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   // 在同一嘗試目錄登記建置與瀏覽器驗收。
   function accept({js,record}) {
     fs.writeFileSync(path.join(dir,'candidate.json'),record);
-    const proof={branch:'2',sourceHash:digest(source),candidateHash:digest(record),artifact:'candidate.js',artifactHash:digest(js),proof:'測試證據',
+    const checklist=JSON.stringify({conversationId:id,assistantId:messageId,branch:'2',mode:'new',pending:[],items:[{key:'section',location:'章節',kind:'text',sourceNeedle:'答',expected:'答'}]});
+    fs.writeFileSync(path.join(dir,'source-checklist.json'),checklist);
+    const observed=[{key:'section',actual:'答'}];
+    const proof={checklistHash:digest(checklist),observations:{desktop:observed,narrow:observed},branch:'2',sourceHash:digest(source),candidateHash:digest(record),artifact:'candidate.js',artifactHash:digest(js),proof:'測試證據',
       checks:{sourceMatch:true,desktop:true,narrow:true,interactions:true,savedWork:true},pending:[],lessonVersion:lessonVersion()};
     for(const gate of ['build','browser']) fs.writeFileSync(path.join(dir,gate+'.json'),JSON.stringify(proof));
   }
