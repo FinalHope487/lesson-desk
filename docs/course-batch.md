@@ -31,6 +31,8 @@
 
 當輪已明示授權的單元、操作及技術驗收，直接沿用。重生成只在已授權的額度內執行。遇到阻礙時列出具體操作和實際錯誤，繼續本階段仍可做的檢查。使用者已委託技術驗收時，由負責驗收的 agent 依證據判定結果，完成整批後交使用者檢閱。
 
+批次交接或回報時，逐步寫明[發布、交付與結案](#發布交付與結案)的完成狀態與版本證據，從本機驗證到 `finish`。每個缺陷另按[缺陷記錄與防退化](course-import.md#缺陷記錄與防退化)交代重現證據、修前失敗、修後通過與缺陷紀錄位置。未執行的步驟寫待辦與原因。
+
 公開候選建置須從 `.course-batch/` 下各自的候選目錄執行該目錄內的 `node build-course-library.js --pages`。已在 `course-content/` 的篇目原檔保留，匯出檔只用來加新篇目；要用匯出檔更新舊篇目（含重匯）須逐篇加 `--update=對話ID`，更新會整篇重生，蓋掉該篇只寫在教材檔的後續修正。舊目錄列過、教材檔卻不見的篇目會讓建置停手；先把檔案還原，確定要用匯出檔重生才加 `--update`。對帳檔放在 `.course-batch/imports/對話ID/run/reconciliation.json`，包含 `branch`、`sourceHash`、`artifact`、`artifactHash`、`rows`。`sourceHash` 是原頁擷取檔的 SHA-256。`artifactHash` 是候選教材 JS 將 CRLF 視為 LF 後的 SHA-256。
 
 每筆 `rows` 填 `key`、`classification` 和 `proof`。來源鍵格式為 `訊息ID:區塊索引:asset或control:項目索引`，補記控制用 `supplement:control:索引`，索引從 0 起算。`restored` 或 `duplicate-mapped` 須附候選 JSON 的 `target`，元件可指到 `widgets/類型`。排除宿主介面時用 `decorative-excluded` 並寫理由。對帳檢查通過才能在 `stage` 填 `branch`、`run`、`artifactHash`。候選變更後更新對帳並重跑 `stage`，再重做 `verify`。登記後又開的重匯會阻擋交付，重跑原候選不會解除；完成該次重匯並改採用，或另開更新的一次匯入完成對帳後 `stage`。沒有 `stageRun` 的舊紀錄要先 `stage` 才能 `verify`。
