@@ -52,7 +52,7 @@
 | `QUESTIONS.md` | 人、agent | 有待決問題時 |
 | `docs/spec.md`、`docs/plans/` | 人、agent | 動到公開契約或接手跨輪計畫時 |
 | `docs/procedures/` | agent | `AGENTS.md`〈程序〉的觸發條件成立時 |
-| `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」。批次整理另讀 `docs/repo-cleanup.md` |
+| `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」。批次整理讀 `docs/repo-cleanup.md`，重測用 `tools/repo-cleanup.test.ps1` |
 | `docs/project-rules.md`、`docs/testing.md`、`docs/cold-review.md` | agent | 要跑驗證、審查或委派時 |
 
 ## 測試
