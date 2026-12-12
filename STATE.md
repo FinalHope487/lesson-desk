@@ -2,6 +2,8 @@
 
 最後更新：2026-12-05。只記目前生效的事；理由與沿革看 Git 與 `DECISIONS.md`。上限 6 KiB。
 
+接手與收尾依 `docs/project-rules.md`「暫存與接手」清查遺留物。舊稿只當線索。
+
 啟動、換 session 或 compact 後，若根目錄有 `.course-batch/`，先跑 `node tools/course-batch.cjs status`，依 `workflow` 的步驟、缺證據及下一步接手。新增或續做講義必讀 `docs/course-batch.md`。查狀態不授權送出訊息。紀錄缺失或損壞時停手，不憑摘要重送。
 
 在主專案執行 `node tools/course-batch.cjs status all` 查驗收進度。進行中的批次在原工作副本登記，已整併的批次從私有封存查回原版證據。
@@ -50,6 +52,7 @@
 | `QUESTIONS.md` | 人、agent | 有待決問題時 |
 | `docs/spec.md`、`docs/plans/` | 人、agent | 動到公開契約或接手跨輪計畫時 |
 | `docs/procedures/` | agent | `AGENTS.md`〈程序〉的觸發條件成立時 |
+| `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」。批次整理另讀 `docs/repo-cleanup.md` |
 | `docs/project-rules.md`、`docs/testing.md`、`docs/cold-review.md` | agent | 要跑驗證、審查或委派時 |
 
 ## 測試
