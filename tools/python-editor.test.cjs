@@ -11,7 +11,9 @@ test('Python 編輯器', async t => {
   page.on('pageerror', e => errors.push(e.message));
   let downloads = 0;
   page.on('request', r => { if (r.url().includes('/pyodide/')) downloads++; });
-  await page.goto(pathToFileURL(require.resolve('../python/index.html')).href);
+  await page.goto(pathToFileURL(require.resolve('../index.html')).href);
+  await page.getByRole('link', {name:'Python 編輯器'}).click();
+  await page.waitForURL(pathToFileURL(require.resolve('../python/index.html')).href);
   const code = page.locator('#code'), stdin = page.locator('#stdin');
   const state = page.locator('#state'), output = page.locator('#output');
   const start = () => page.locator('#run').click();
