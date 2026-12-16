@@ -2,6 +2,8 @@
 
 講義桌是用來閱讀教材、加入段落註解和作答的靜態網頁，支援繁體中文介面。
 
+[Python 線上編輯器](python/index.html) 可獨立開啟，首次執行時需連網下載 Python。
+
 ## 開始使用
 
 1. 開啟 [線上講義桌](https://finalhope487.github.io/lesson-desk/)，或下載儲存庫後在瀏覽器開啟 `index.html`。

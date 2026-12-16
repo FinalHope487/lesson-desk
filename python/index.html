@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>main.py · Python 編輯器</title>
+<link rel="stylesheet" href="editor.css">
+<script defer src="runner.js"></script>
+<script defer src="editor.js"></script>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#559ad1" d="M16 1Q8 1 8 5v4h9v1H5q-4 0-4 7t5 7h2v-4q0-5 5-5h7q4 0 4-4V5q0-4-8-4"/><circle cx="12" cy="5" r="1.5" fill="#202124"/><g transform="rotate(180 16 16)"><path fill="#ffdb64" d="M16 1Q8 1 8 5v4h9v1H5q-4 0-4 7t5 7h2v-4q0-5 5-5h7q4 0 4-4V5q0-4-8-4"/><circle cx="12" cy="5" r="1.5" fill="#202124"/></g></svg>main.py</h1>
+  <button id="download" aria-label="下載 main.py" title="下載 main.py"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+  <button id="clear" title="清除草稿" aria-label="清除草稿"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+  <button id="run" title="執行 (Ctrl + Enter)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>執行<kbd>Ctrl ↵</kbd></button>
+  <button id="stop" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>停止</button>
+</header>
+<main>
+  <div id="active"></div>
+  <pre id="lines" aria-hidden="true"></pre>
+  <div class="source">
+    <pre id="paint" aria-hidden="true"></pre>
+    <textarea id="code" aria-label="Python 程式碼" placeholder="在這裡輸入 Python 程式碼" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" autofocus></textarea>
+  </div>
+</main>
+<section>
+  <div class="panel">
+    <label for="stdin"><svg viewBox="0 0 24 24"><path d="M10 4h10v16H10M2 12h13m-5-5 5 5-5 5"/></svg>輸入</label>
+    <textarea id="stdin" placeholder="每行提供一次 input()" spellcheck="false" autocapitalize="off"></textarea>
+  </div>
+  <div class="panel">
+    <h2><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></svg>終端機</h2>
+    <span id="state" role="status">就緒</span>
+    <pre id="output" tabindex="0" aria-label="執行結果"></pre>
+  </div>
+</section>
+<footer><span id="save" role="status"></span><span id="position"></span><span class="wide">空格: 4</span><span class="wide">UTF-8</span><span>Python</span></footer>
+</body>
+</html>
