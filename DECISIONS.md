@@ -49,3 +49,4 @@
 | 2026-12-08 | 「只嵌實驗與圖、不嵌測驗」開一個例外：題目裡作答欄已壞成佔位字的題組，整段改嵌原頁版本；原題組不顯示，框內作答不保存，舊作答仍留在儲存與備份裡 | user 知道這個代價後選「仍要嵌原頁版本」 | revert 該 commit，原題組與舊作答照舊顯示 | tools/original-widgets.test.cjs |
 | 2026-12-08 | 嵌回計算題的改動直接推 `main`；第三次冷審查 2 條阻擋的修正不再追加審查 | user 選「直接推」 | `git revert 01bb61c` | tools/original-widgets.test.cjs |
 | 2026-12-09 | 〈2. 原子軌域〉的主量子數選擇器手寫補回（原頁擷取沒有元件程式）；必修物理 9 篇公開版驗收通過 | user 選「手寫補回」與「通過驗收」 | `git revert` 該 commit | tools/render-fixes.test.cjs |
+| 2026-12-16 | Python 前測採獨立頁，按章呈現，每題獨立作答，試跑與答案分開，首次執行才載入 Pyodide | 使用者選「只交付規格，這輪先不改網站。」並同意引入 Pyodide | 實作前可直接調整規格，無資料遷移成本 | docs/plans/python-pretest.md |
