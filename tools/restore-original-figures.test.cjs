@@ -39,7 +39,7 @@ test('表格的格子大多找得到就不算缺表，互動框的讀數不算',
 });
 
 test('題組轉換器寫回表格時保留分隔列', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'quiz-convert.js'), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, 'quiz-convert.js'), 'utf8');
   const body = source.slice(source.indexOf('const blockMarkdown'), source.indexOf('const joinMarkdown'));
   const blockMarkdown = vm.runInNewContext(`${body}\nblockMarkdown`);
   assert.equal(blockMarkdown({ kind: 'table', rows: ['| 甲 | 乙 |', '| 1 | 2 |'] }), '| 甲 | 乙 |\n| --- | --- |\n| 1 | 2 |');

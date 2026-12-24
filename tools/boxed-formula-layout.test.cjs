@@ -9,7 +9,7 @@ test('手機窄版的加框行內公式不超出段落、可捲到結尾，表�
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(pathToFileURL(path.join(__dirname, '..', 'index.html')).href);
-  for (const id of ['6b12ecc9-b364-83e8-af14-0361e15be974', '6b12eb86', '6af95540']) {
+  for (const id of ['6af95540', '6af95615']) {
     const result = await page.evaluate(async prefix => {
       const fullId = [...library.keys()].find(key => key.startsWith(prefix));
       await openLesson(library.get(fullId));

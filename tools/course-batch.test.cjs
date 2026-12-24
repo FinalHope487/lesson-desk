@@ -32,7 +32,7 @@ test('接手摘要指出首次缺證據的關卡，同時保留後續已通過�
   let local=readyReport('local'), online=readyReport('online'), lessonVersion='a'.repeat(64);
   let artifact=stagedProof.artifactHash;
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>artifact,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,
+    artifactHash:()=>artifact,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true,
     release:()=>({version:releaseVersion,ids}), offlineMatches:()=>true,
     browserAudit:edition=>edition==='local'?local:online};
   const {s,act,send}=fixture(2,evidence);
@@ -85,7 +85,7 @@ test('恢復較早交付版本時，交付與退回紀錄仍屬於原版本',()=
   let releaseVersion=first;
   const lessonVersion='c'.repeat(64);
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true,
     release:()=>({version:releaseVersion,ids:[url(1).split('/').at(-1)]})};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
@@ -102,7 +102,7 @@ test('選定的候選仍有效時，新開的同分支重匯也要顯示並阻�
   const releaseVersion='a'.repeat(64), lessonVersion='b'.repeat(64);
   let imports=[];
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,importAttempts:()=>imports,
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true,importAttempts:()=>imports,
     release:()=>({version:releaseVersion,ids:[url(1).split('/').at(-1)]})};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
@@ -121,7 +121,7 @@ test('剛開、還沒有來源或讀不出分支的重匯也阻擋交付',()=>{
   const releaseVersion='a'.repeat(64), lessonVersion='b'.repeat(64);
   let imports=[];
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true,
     importAttempts:()=>imports,release:()=>({version:releaseVersion,ids:[url(1).split('/').at(-1)]})};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
@@ -135,15 +135,17 @@ test('剛開、還沒有來源或讀不出分支的重匯也阻擋交付',()=>{
 
 test('同一候選沒有瀏覽器驗收紀錄時不能登記 verify',()=>{
   const lessonVersion='b'.repeat(64);
-  let accepted=null;
+  let accepted=null, parity=false;
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:()=>accepted};
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:()=>accepted,sourceParity:()=>parity};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
   assert.throws(()=>act('verify',{edition:'private',lessonVersion}),/瀏覽器/);
   accepted='c'.repeat(64);
   assert.throws(()=>act('verify',{edition:'private',lessonVersion}),/瀏覽器/);
   accepted=stagedProof.artifactHash;
+  assert.throws(()=>act('verify',{edition:'private',lessonVersion}),/和原頁比對通過/);
+  parity=true;
   act('verify',{edition:'private',lessonVersion});
   assert.equal(s.units[0].state,'verified');
 });
@@ -207,7 +209,7 @@ test('重跑舊候選不能清掉未處理的重匯，改採用更新的候選�
   const lessonVersion='b'.repeat(64);
   let imports=[];
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true,
     importAttempts:()=>imports};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'}); act('stage',stagedProof);
@@ -228,7 +230,7 @@ test('重跑舊候選不能清掉未處理的重匯，改採用更新的候選�
 test('沒有對帳 run 的舊紀錄可讀，但不能充當本輪驗收',()=>{
   const lessonVersion='b'.repeat(64);
   const evidence={stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
-    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed};
+    artifactHash:()=>stagedProof.artifactHash,lessonVersion:()=>lessonVersion,browserArtifactHash:browserPassed,sourceParity:()=>true};
   const {s,act,send}=fixture(1,evidence);
   send(1); act('result',{result:'complete',branch:'1'});
   Object.assign(s.units[0],{state:'verified',edition:'private',lessonVersion});
@@ -283,7 +285,7 @@ test('教材改版、過時瀏覽器報告及缺少使用者驗收都阻擋結�
     stageAudit:()=>({branch:'1',artifactHash:stagedProof.artifactHash,issues:[]}),
     artifactHash:()=>stagedProof.artifactHash,
     lessonVersion:()=>lessonVersion,
-    browserArtifactHash:browserPassed,
+    browserArtifactHash:browserPassed,sourceParity:()=>true,
     release:()=>({version:releaseVersion, ids:[url(1).split('/').at(-1)]}),
     browserAudit:edition=>({edition,version:edition==='online'?onlineVersion:releaseVersion,issues:[],
       verifiedOnlineLessons:1,checks:{catalog:1,lessons:1}}),
@@ -449,6 +451,11 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
       checks:{sourceMatch:true,desktop:true,narrow:true,interactions:true,savedWork:true},pending:[],lessonVersion:lessonVersion()};
     for(const gate of ['build','browser']) fs.writeFileSync(path.join(dir,gate+'.json'),JSON.stringify(proof));
   }
+  // 和原頁比對通過的登記，綁當下的單篇版本
+  function matchSource() {
+    fs.mkdirSync(path.join(privateRoot,'reports'),{recursive:true});
+    fs.writeFileSync(path.join(privateRoot,'reports','source-parity.json'),JSON.stringify({[id]:{lesson:lessonVersion()}}));
+  }
   const rows=[{key:messageId+':0:control:0',classification:'decorative-excluded',proof:'原頁宿主控制'}];
   const incomplete=buildCandidate('初版',[]);
   assert.throws(()=>apply('stage',incomplete.stage),/source-unmapped/);
@@ -459,6 +466,8 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const old=lessonVersion();
   assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:old}),/瀏覽器/);
   accept(initial);
+  assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:old}),/和原頁比對通過/);
+  matchSource();
   apply('verify',{edition:'private',id:1,lessonVersion:old});
   assert.equal(JSON.parse(run('status')).counts.verified,1);
   const runtime=path.join(privateRoot,'reader.js');
@@ -486,6 +495,7 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   assert.throws(()=>apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()}),/對帳候選版本/);
   apply('stage',changed.stage);
   accept(changed);
+  matchSource();
   apply('verify',{edition:'private',id:1,lessonVersion:lessonVersion()});
   // 呈現版本改變後，舊的瀏覽器紀錄不能充當新版驗收；補登後新舊版本各自有效。
   const inspected=lessonVersion();
@@ -497,9 +507,11 @@ test('獨立 CLI 程序跨次恢復點擊意圖、拒絕舊版本與損壞資料
   const record=()=>spawnSync(process.execPath,['tools/course-import.cjs','record',id,'capture-2','browser',proofFile],{cwd:tmp,encoding:'utf8'});
   assert.equal(record().status,0);
   assert.equal(record().status,1,'同一版本不能重複登記');
+  matchSource();
   apply('verify',{edition:'private',id:1,lessonVersion:redesigned});
   fs.writeFileSync(runtime,'fixture');
   assert.equal(lessonVersion(),inspected);
+  matchSource();
   apply('verify',{edition:'private',id:1,lessonVersion:inspected});
   const {releaseVersion}=JSON.parse(run('release','private'));
   const before=JSON.parse(run('status'));

@@ -107,7 +107,7 @@ function reader(source, at, constants) {
 // 所有「const 名稱=__dilSafe(()=>([...字面值」的陣列資料。
 function literalArrays(code, constants) {
   const found = {};
-  for (const match of code.matchAll(/(?:^|\n)\s*const (\w+)\s*=\s*__dilSafe\(\(\)=>\(\s*(?=\[)/g)) {
+  for (const match of code.matchAll(/(?:^|[\n;{])\s*const (\w+)\s*=\s*__dilSafe\(\(\)=>\(\s*(?=\[)/g)) {
     try {
       const data = reader(code, match.index + match[0].length, constants).value();
       if (data.length) found[match[1]] = data;
@@ -129,11 +129,11 @@ function normalize(item) {
   const type = pick(item, 'type', 'kind');
   const fields = fieldList(item)?.map(field => Array.isArray(field) ? { label: field[0], ans: field[1], unit: '' }
     : { label: pick(field, 'label', 'l', 'q') ?? '', ans: pick(field, 'ans', 'a', 'answer', 'v'), unit: pick(field, 'unit', 'u') ?? '', why: pick(field, 'exp', 'why') });
-  const options = pick(item, 'opts', 'o', 'options');
+  const options = pick(item, 'opts', 'o', 'options', 'ops');
   const answers = pick(item, 'ans', 'a', 'correct', 'answer');
-  const flag = pick(item, 'multi', 'm') ?? { multi: true, single: false }[type];
+  const flag = pick(item, 'multi', 'm') ?? { multi: true, single: false, 多選: true, 單選: false }[type];
   return {
-    kind: type === 'essay' ? 'essay' : fields ? 'fill' : type ?? (options ? 'choice' : undefined),
+    kind: type === 'essay' ? 'essay' : fields ? 'fill' : { 多選: 'multi', 單選: 'single' }[type] ?? type ?? (options ? 'choice' : undefined),
     heading: body === undefined ? item.title : pick(item, 'title', 'q'),
     prompt: body !== undefined && typeof item.prompt === 'string' ? `${prompt}\n\n${item.prompt}` : prompt,
     points: pick(item, 'pts', 'points', 'point', 'p'),
@@ -192,8 +192,52 @@ function question(raw, fallbackTitle) {
 const isQuestionBank = items => items.every(item => item && typeof item === 'object' && !Array.isArray(item) &&
   (pick(item, 'opts', 'o', 'options') || fieldList(item) || pick(item, 'type', 'kind') === 'essay'));
 
+// 在瀏覽器裡執行。去掉原頁上不是教材的介面：朗讀專用文字、引用來源標籤、圖片卡的按鈕與「還有 n 張」數字。
+// 內建圖表、教學元件換成佔位段落（⟦圖表n⟧、⟦互動圖n⟧），呼叫端必須把每一個都換成真的內容。
+function prepare(root, { slots = true } = {}) {
+  const doc = root.ownerDocument;
+  const note = text => { const node = doc.createElement('p'); node.setAttribute('data-d-component', 'text'); node.textContent = text; return node; };
+  let charts = 0, builtins = 0;
+  if (slots) {
+    for (const svg of root.querySelectorAll('svg.recharts-surface')) {
+      // 換掉含圖與朗讀清單的整個外框，座標軸數字才不會變成正文
+      let frame = svg;
+      while (frame.parentElement !== root && !frame.parentElement.hasAttribute('data-d-component') && !frame.parentElement.hasAttribute('data-dil-response') && !frame.querySelector('ul.sr-only')) frame = frame.parentElement;
+      frame.replaceWith(note(`⟦圖表${charts++}⟧`));
+    }
+    for (const widget of root.querySelectorAll('[data-client-defined-widget=learning_block]')) widget.replaceWith(note(`⟦互動圖${builtins++}⟧`));
+  }
+  root.querySelectorAll('.sr-only, [data-d-component=image] button, [data-client-defined-widget=app_block] [role=status]').forEach(node => node.remove());
+  // 製作者對自己查核結果的標籤
+  root.querySelectorAll('[data-d-component=badge]').forEach(node => { if (/課綱|查核|查證/.test(node.textContent)) node.remove(); });
+  const cites = node => node.querySelector('[data-d-component=favicon], [data-d-component=badge], img[src*=favicon]');
+  for (const node of root.querySelectorAll('[data-d-component=popover-trigger], [aria-haspopup=dialog], [data-d-component=badge]')) {
+    if (cites(node) || node.matches('[data-d-component=badge]') && node.querySelector('[data-d-component=favicon]')) node.remove();
+  }
+  // 原頁一行一個的小標籤（caption）和「甲 → 乙」的並排標題，轉成文字時不能黏在一起
+  for (const row of root.querySelectorAll('[data-d-component=row]')) {
+    const parts = [...row.children].filter(node => node.textContent.trim() || node.matches('[data-d-component=icon]'));
+    const icons = parts.filter(node => node.matches('svg[data-d-component=icon]')).length;
+    const labels = parts.filter(node => !node.matches('svg'));
+    if (labels.length < 2 || !['title', 'caption'].some(name => labels.every(node => node.getAttribute('data-d-component') === name))) continue;
+    const line = note('');
+    labels.forEach((node, i) => {
+      if (i) line.append(icons === labels.length - 1 ? ' → ' : '　｜　');
+      const part = doc.createElement(node.matches('[data-d-component=title]') ? 'strong' : 'span');
+      part.textContent = node.textContent.trim();
+      line.append(part);
+    });
+    row.replaceWith(line);
+  }
+  for (const label of root.querySelectorAll('[data-d-component=caption]')) {
+    const next = label.nextSibling;
+    if (label.matches('span') && next?.nodeType === 3 && next.textContent.trim() && !/[\p{P}\p{S}]\s*$/u.test(label.textContent) && !/^\s*[\p{P}\p{S}]/u.test(next.textContent)) label.append('：');
+  }
+  return { charts, builtins };
+}
+
 // 在瀏覽器內走訪回覆 DOM，輸出 Markdown 區塊。
-function walk({ html, images, quizzes, stages, proxied }) {
+function walk({ html, images, quizzes, stages, proxied, cards = false }) {
   // 原頁的段落內可含區塊元素；改用自訂標籤，避免重新解析時段落被提前關閉。
   const doc = new DOMParser().parseFromString(html.replace(/<(\/?)p(?=[\s>])/g, '<$1x-p'), 'text/html');
   let root = doc.body.querySelector('[data-response-body]') ?? doc.body;
@@ -207,6 +251,7 @@ function walk({ html, images, quizzes, stages, proxied }) {
       [...root.childNodes].some(node => node.nodeType === 3 && node.textContent.trim())) break;
     root = filled[0];
   }
+  let inCards = false;
   const report = { quizCards: [], models: [], checklists: 0, webImages: 0, diagrams: 0, unmatchedImages: [] };
   const kind = el => el.getAttribute('data-d-component') ?? '';
   const controls = el => ({
@@ -217,7 +262,9 @@ function walk({ html, images, quizzes, stages, proxied }) {
     input: el.querySelectorAll('[data-d-component=input], textarea').length,
     segmented: el.querySelectorAll('[data-d-component=segmented-control]').length,
   });
-  const skip = el => ['icon', 'favicon', 'loading-block', 'popover-trigger', 'spacer'].includes(kind(el)) ||
+  const skip = el => ['icon', 'favicon', 'loading-block', 'spacer'].includes(kind(el)) ||
+    // 引用標籤（網站圖示、「網域+2」）不收；句子裡直接寫出名稱的連結是教材文字
+    kind(el) === 'popover-trigger' && (!el.hasAttribute('data-d-inline-text') || el.querySelector('[data-d-component=favicon]') !== null || /\+\d+$|^[\w-]+(?:\.[\w-]+)+$/.test(el.textContent.trim())) ||
     // 網頁引用標籤（網站圖示加網域）不屬於講義內文。
     el.getAttribute('aria-haspopup') === 'dialog' && el.querySelector('[data-d-component=favicon]') !== null ||
     ['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) ||
@@ -275,7 +322,7 @@ function walk({ html, images, quizzes, stages, proxied }) {
     const item = imageEntry(img);
     if (!item) report.unmatchedImages.push(src);
     report.webImages++;
-    const alt = escapeText(img.alt || item?.title || '網頁圖片');
+    const alt = escapeText((img.alt || item?.title || '網頁圖片').replace(/\|/g, '｜')); // 直線會把圖片表格切壞
     const original = item?.original_content_url;
     // 帶簽章參數的網址會過期且含他人金鑰識別；載不到的原圖也改用原頁實際顯示的網址。
     const usable = original && !/[?&](X-Amz-|Signature=|token=|sig=|key=)/i.test(original) && !proxied.includes(original);
@@ -329,6 +376,15 @@ function walk({ html, images, quizzes, stages, proxied }) {
     if (skip(el)) return;
     const component = kind(el);
     if (component === 'card' && card(el, out)) return;
+    // 並排的多欄內容：每一欄的邊界取自原頁，不靠文字位置猜。Reader 的卡片不能巢狀。
+    if (cards && component === 'grid' && !inCards) {
+      const columns = [...el.children].map(child => { inCards = true; const part = []; blocks(child, part); inCards = false; return part.filter(Boolean); }).filter(part => part.length);
+      if (columns.length > 1) {
+        columns.forEach((part, index) => out.push('```' + (index ? 'lesson-card' : 'lesson-cards') + '\n```', ...part));
+        out.push('```lesson-cards-end\n```');
+      } else out.push(...columns.flat());
+      return;
+    }
     if (el.hasAttribute('data-lesson-diagram')) {
       const copy = el.cloneNode(true);
       copy.querySelectorAll('[class]').forEach(node => node.removeAttribute('class'));
@@ -753,7 +809,7 @@ function jsxMarkdown(node) {
   return inner();
 }
 
-module.exports = { literalArrays, question, reader, jsxMarkdown, domQuestions, attachMedia, walk };
+module.exports = { prepare, literalArrays, question, reader, jsxMarkdown, domQuestions, attachMedia, walk };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

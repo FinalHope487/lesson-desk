@@ -159,6 +159,6 @@ test('同一篇放兩個同型模型時各自綁定；少綁一個要報', () =>
   assert.deepEqual(binding(record), []);
   const mutated = structuredClone(record);
   const message = mutated.messages.find(item => item.role === 'assistant');
-  message.text = message.text.replace('重新排列，即可得到等加速度運動的速度公式。', '整理後得到速度公式。');
+  message.text = message.text.replace('【互動圖 3】', '');
   assert.deepEqual(binding(mutated).map(issue => [issue.expected, issue.actual]), [[2, 1]]);
 });

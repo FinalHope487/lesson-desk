@@ -226,6 +226,20 @@ async function quizShifts(page, groups, oldText, newText) {
 
 // 新別名併入舊別名：Reader 只認一跳，舊別名若已指向這次被改的段落（A→B，現在 B→C），改成 A→C，
 // 讓還沒看過 B 版本的學生註解直接跟到 C。Reader 只接受兩端都是第一次出現的段落。
+// 段落改過或搬走時，舊註解（annotationAliases）和掛在上面的前導題（leadIns）一起跟到新位置
+function followAnchors(record, pairs) {
+  if (!pairs.length) return;
+  record.annotationAliases = mergeAliases(record.annotationAliases, pairs);
+  if (!record.leadIns) return;
+  const moved = new Map(pairs.map(pair => [pair.from, pair.to]));
+  const next = {};
+  for (const [key, entry] of Object.entries(record.leadIns)) {
+    const to = moved.get(key) ?? key;
+    next[to] = { ...next[to], ...entry };
+  }
+  record.leadIns = next;
+}
+
 function mergeAliases(existing = [], pairs) {
   const result = existing.map(alias => ({ ...alias }));
   for (const pair of pairs) {
@@ -272,7 +286,7 @@ async function main([captureDir, ...flags]) {
       if (text === before.replace(/\r\n/g, '\n')) continue;
       message.text = text.replace(/\n/g, eolText);
       const { pairs, lost } = await aliases(page, message, before, message.text);
-      if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
+      followAnchors(next, pairs);
       summary.aliases += pairs.length;
       const shifted = await quizShifts(page, next.quizGroups ?? [], before, message.text);
       const stuck = [...lost, ...shifted.map(start => `題組範圍改變：${start}`)];
@@ -288,7 +302,7 @@ async function main([captureDir, ...flags]) {
   if (flags.includes('--check') && summary.applied || summary.lostAnnotations.length) process.exitCode = 1;
 }
 
-module.exports = { rewrite, readLesson, wrap, aliases, mergeAliases, quizShifts };
+module.exports = { rewrite, readLesson, wrap, aliases, mergeAliases, followAnchors, quizShifts };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { readLesson, wrap, aliases, mergeAliases } = require('./apply-original-cards.cjs');
+const { readLesson, wrap, aliases, followAnchors } = require('./apply-original-cards.cjs');
 
 // 至少兩個字母的指令才算 LaTeX：集合差 (A\B) 的 \B 是一般文字
 const latex = /\\[a-zA-Z]{2,}|[_^]\{/;
@@ -104,7 +104,7 @@ async function main(flags) {
         if (after === before) continue;
         message.text = after;
         const { pairs, lost } = await aliases(page, message, before, after);
-        if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
+        followAnchors(next, pairs);
         summary.aliases += pairs.length;
         summary.lostAnnotations.push(...lost.map(value => `${name.slice(0, 8)} ${value}`));
         summary.messages++;

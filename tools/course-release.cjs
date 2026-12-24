@@ -134,6 +134,13 @@ function releaseEvidence(root) {
       }
       return digest.digest('hex');
     },
+    // 這個版本是否已和原頁比對通過（tools/finish-lesson.cjs 登記）
+    sourceParity(edition, id) {
+      const siteInfo = site(edition);
+      const file = siteInfo && path.join(siteInfo.directory, 'reports', 'source-parity.json');
+      const version = this.lessonVersion(edition, id);
+      return Boolean(version && fs.existsSync(file) && JSON.parse(readText(file))[id]?.lesson === version);
+    },
     release(edition) {
       const siteInfo = site(edition);
       if (!siteInfo) return null;

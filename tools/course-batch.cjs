@@ -298,6 +298,8 @@ function change(s,e,now,delay,evidence) {
         '正式教材與對帳候選版本不符；請先更新對帳');
       check(browserAccepted(u,evidence,e.lessonVersion),
         '同一候選缺少本版本的瀏覽器驗收紀錄；請先 stage，並在該次匯入登記 build 與帶 lessonVersion 的 browser');
+      check(evidence.sourceParity(edition,u.cid),
+        `這個版本還沒有和原頁比對通過；先執行 ${edition==='private'?'node tools/source-parity.cjs --private --record --lesson=':'node tools/finish-lesson.cjs '}${u.cid}`);
       Object.assign(u,{state:'verified',edition,lessonVersion:e.lessonVersion});
       break;
     }

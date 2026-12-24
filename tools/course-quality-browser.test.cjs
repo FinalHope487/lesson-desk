@@ -42,7 +42,7 @@ test('六篇教材從正式 Reader 開啟，驗證桌面、窄版、章末標題
         }
         const figures = body.locator('.legacy-lesson-widget');
         const figureCount = await figures.count();
-        const widgetCount = expected.widgets?.length ?? 0;
+        const widgetCount = await page.evaluate(() => LessonLegacyWidgets.specifications.filter(spec => spec.lessonId === activeId).length);
         if (figureCount !== widgetCount) failures.push(`U${index+1}/${width} 互動 ${figureCount}/${widgetCount}`);
         for (const figure of await figures.all()) {
           const control = figure.locator('input:enabled,select:enabled').first();

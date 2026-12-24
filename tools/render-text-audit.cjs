@@ -271,6 +271,17 @@ function lessonRecord(file) {
   return context.document.currentScript.lessonRecord;
 }
 
+// 教材已開啟時，收集這一篇畫面上的渲染失敗。會展開收合區並操作元件，所以排在其他檢查後面
+async function inspectLesson(page, root, id) {
+  const quiz = await page.evaluate(normalizedQuiz, lessonRecord(path.join(root, 'course-content', `${id}.js`)));
+  await page.evaluate(reveal, answerTexts(quiz));
+  const found = findingsOf(await page.evaluate(collect));
+  const widgets = await inspectWidgets(page, slotCount(id));
+  found.push(...widgets.problems.map(({ title, problem }) => ({ rule: 'broken-widget', level: 'confirmed',
+    match: problem, context: title, anchor: null, quiz: null, field: null, block: -1 })));
+  return { found, controls: widgets.controls };
+}
+
 async function main(args) {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const root = path.resolve(__dirname, '..');
@@ -302,18 +313,13 @@ async function main(args) {
         await page.evaluate(async id => openLesson(library.get(id)), id);
         const loaded = await page.evaluate(id => activeId === id && !document.getElementById('body').hidden, id);
         if (!loaded) throw new Error('教材未載入');
-        const quiz = await page.evaluate(normalizedQuiz, lessonRecord(path.join(root, 'course-content', `${id}.js`)));
-        await page.evaluate(reveal, answerTexts(quiz));
-        const snapshot = await page.evaluate(collect);
+        const { found, controls } = await inspectLesson(page, root, id);
         if (pageErrors.length) throw new Error('頁面錯誤：' + pageErrors[0]);
-        findings.push(...findingsOf(snapshot).map(item => ({ id, subject, title, ...item })));
-        const widgets = await inspectWidgets(page, slotCount(id));
-        findings.push(...widgets.problems.map(({ title: name, problem }) => ({ id, subject, title, rule: 'broken-widget', level: 'confirmed',
-          match: problem, context: name, anchor: null, quiz: null, field: null, block: -1 })));
+        findings.push(...found.map(item => ({ id, subject, title, ...item })));
         const original = originalControls(path.join(root, '.course-batch', 'original-pages', `${id}.json`));
         if (original === null) continue;
         captured++;
-        const shown = await page.evaluate(shownControls) + widgets.controls;
+        const shown = await page.evaluate(shownControls) + controls;
         if (original > shown) findings.push({ id, subject, title, rule: 'missing-control', level: 'suspected',
           match: `原頁 ${original} 個，畫面 ${shown} 個`, context: '', anchor: null, quiz: null, field: null, block: -1 });
       } catch (error) {
@@ -339,7 +345,7 @@ async function main(args) {
   if (failed.length || !lessons.length) process.exitCode = 1;
 }
 
-module.exports = { findInText, findingsOf, answerTexts, collect, missingRenderers, inspectWidgets };
+module.exports = { findInText, findingsOf, answerTexts, collect, missingRenderers, inspectWidgets, inspectLesson };
 if (require.main === module) {
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);

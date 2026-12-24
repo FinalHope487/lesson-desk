@@ -115,7 +115,8 @@ function checkLesson(record, requirements = {}, rules = readerRules(projectRoot)
   const tokens = messages.flatMap(({message}) => marked.lexer(message.text));
   const sections = title => messages.flatMap(({ blocks }) => blocks.flatMap((block, index) => {
     if (block.kind !== 'heading' || clean(block.text) !== title) return [];
-    const end = blocks.findIndex((next, i) => i > index && next.kind === 'heading' && next.level <= block.level);
+    // 有些原頁把習題章放在比下一章更高的層級，「14. 本章學習完成標準」不算習題的一部分
+    const end = blocks.findIndex((next, i) => i > index && next.kind === 'heading' && (next.level <= block.level || /^\d+[.．]\s*.*學習(?:完成|成果)/.test(clean(next.text))));
     return [blocks.slice(index, end < 0 ? blocks.length : end)];
   }));
   const outline = requirements.outline;

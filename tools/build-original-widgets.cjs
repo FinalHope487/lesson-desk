@@ -16,19 +16,37 @@ const brokenInput = /\[輸入欄位提示文字/;
 
 // 比對用：拿掉匯出時留下的元件佔位字，只留中英數字
 const sliderNote = text => text.includes('**滑桿**') && text.includes('調整幅度');
-const norm = text => (sliderNote(text) ? [] : text.replace(/\[(?:滑桿|按鈕|填答欄位|作答欄位|輸入欄位提示文字)[^\]]*\]|（無法取得目前的值。）/g, '')
+// 匯入時補的說明行（「互動模型：以下為初始畫面」「可切換：…」）在元件嵌回後就沒有用處
+const placeholder = /^>?\s*互動模型：以下為初始畫面。?$|^可切換(?:項目)?：[^\n]*$|^應用程式原始碼[^\n]*$|<script\b[^]*<\/script>\s*$/;
+const norm = text => (sliderNote(text) || placeholder.test(text.trim()) ? [] : text.replace(/<\/?(?:strong|em|sub|sup|br|u)\b[^<>]*>/g, '').replace(/&#?\w+;/g, '').replace(/\[(?:滑桿|按鈕|填答欄位|作答欄位|輸入欄位提示文字)[^\]]*\]|（無法取得目前的值。）/g, '')
   .match(/[\p{Script=Han}\p{Script=Greek}A-Za-z0-9]/gu) || []).join('');
 
 // 教材把元件的圖存成靜態 SVG 段落：比的是圖裡寫的字
 const isFigure = text => text.trimStart().startsWith('<svg');
-const visible = text => sliderNote(text) ? '' : isFigure(text) ? [...text.matchAll(/>([^<>]+)</g)].map(match => match[1]).join(' ') : text;
+const visible = text => sliderNote(text) || placeholder.test(text.trim()) ? '' : isFigure(text) ? [...text.matchAll(/>([^<>]+)</g)].map(match => match[1]).join(' ') : text;
 // 靜態文字常缺目前數值（「質量： kg」），比對時兩邊都不看數字
 const letters = text => norm(text).replace(/[0-9]/g, '');
 
 // 測驗沿用網站題組，不嵌：有作答欄位、提到答案或解答，單選前面是問句，或可勾選的選項標 A. B.
-const isQuiz = entry => entry.kinds.some(kind => ['input', 'textarea'].includes(kind)) ||
-  /提交|送出|批改|作答|得分|答案|解答|解析|提供回饋|理解檢查|單選|多選|選出|下列/.test(entry.text) || ['radio', 'checkbox'].some(kind => entry.kinds.includes(kind)) && /(?:^|\s)A[.．、].*\sB[.．、]/.test(entry.text) || entry.kinds.includes('radio') && /[？?]/.test(entry.text);
-const isComponent = entry => entry.kinds.some(kind => ['slider', 'button', 'checkbox', 'select', 'radio'].includes(kind)) && !isQuiz(entry);
+// 逐步解析（上一步／下一步）與填數字即時換算的計算器不批改，仍是互動元件
+const graded = /提交|送出|批改|作答|得分|核對|檢查答案|確認答案/;
+const isStepper = entry => /上一步/.test(entry.text) && !graded.test(entry.text);
+const isCalculator = entry => entry.kinds.includes('input') && !entry.kinds.includes('textarea') && /^互動/.test(entry.text) && !graded.test(entry.text);
+const isQuiz = entry => !isStepper(entry) && !isCalculator(entry) && (entry.kinds.some(kind => ['input', 'textarea'].includes(kind)) ||
+  /提交|送出|批改|作答|得分|答案|解答|解析|提供回饋|理解檢查|單選|多選|選出|下列/.test(entry.text) || ['radio', 'checkbox'].some(kind => entry.kinds.includes(kind)) && /(?:^|\s)A[.．、].*\sB[.．、]/.test(entry.text) || entry.kinds.includes('radio') && /[？?]/.test(entry.text));
+const isComponent = entry => entry.kinds.some(kind => ['slider', 'button', 'checkbox', 'select', 'radio', 'app'].includes(kind)) && !isQuiz(entry) || isCalculator(entry);
+
+// 原頁的小程式（app_block）：原始碼在原稿文字裡，依出現順序配回版面程式的呼叫編號
+function appsOf(html, code, constants, markdown) {
+  const kinds = [...html.matchAll(/data-client-defined-widget="([^"]+)"/g)].map(match => match[1]);
+  const calls = [...code.matchAll(/__chatgptClientDefinedWidget",\{"key":"cdw:\d+","invocationId":__dilConstants\["(\d+)"\]/g)].map(match => constants[match[1]]);
+  const sources = [...(markdown ?? '').matchAll(/^#+ ([^\n]+)\n+應用程式原始碼[^\n]*\n+```html\n([^]*?)\n```/gm)].map(([, title, source]) => ({ title, html: source }));
+  const wanted = kinds.filter(kind => kind === 'app_block').length;
+  if (!wanted) return {};
+  if (kinds.length !== calls.length || sources.length !== wanted) throw new Error(`原頁有 ${wanted} 個小程式，擷取檔只有 ${sources.length} 份原始碼`);
+  let next = 0;
+  return Object.fromEntries(kinds.flatMap((kind, i) => kind === 'app_block' ? [[calls[i], sources[next++]]] : []));
+}
 
 const shapesIn = svg => (svg.match(/<(?:path|rect|circle|ellipse|line|polygon|polyline)\b/g) || []).length;
 
@@ -155,9 +173,12 @@ async function main(args) {
       const file = fs.readdirSync(originals).find(name => name.startsWith(short) && name.endsWith('.json'));
       if (!file) throw new Error(`沒有原頁擷取：${short}`);
       const id = file.slice(0, -5);
-      const genui = JSON.parse(fs.readFileSync(path.join(originals, file), 'utf8')).observations.filter(item => item.kind === 'genui');
+      const capture = JSON.parse(fs.readFileSync(path.join(originals, file), 'utf8'));
+      const genui = capture.observations.filter(item => item.kind === 'genui');
       if (genui.length !== 1) throw new Error(`${short} 的原頁元件程式不是剛好一份`);
-      const record = { code: genui[0].code, constants: genui[0].constants };
+      const html = capture.messages.find(item => item.id === capture.assistantId).blocks.map(block => block.html).join('');
+      const apps = appsOf(html, genui[0].code, genui[0].constants, genui[0].fallbackMarkdown);
+      const record = { code: genui[0].code, constants: genui[0].constants, ...(Object.keys(apps).length ? { apps } : {}) };
       const { messageId, blocks, keys } = await page.evaluate(async lesson => {
         window.lessonWidgetIndex = {};
         await loadCourseLesson(library.get(lesson));
@@ -181,7 +202,17 @@ async function main(args) {
       const { entries, report } = await frame.evaluate(() => ({ entries: window.__describe(), report: window.__report }));
       await page.evaluate(() => document.getElementById('describe').remove());
       if (report.errors.length || Object.keys(report.unknown).length) throw new Error(`${short} 的元件畫不完整：${JSON.stringify(report).slice(0, 300)}`);
-      const { slots, skipped } = place(blocks, entries, { quiz });
+      const { slots: placed, skipped } = place(blocks, entries, { quiz });
+      // 和可作答題組重疊的格子 Reader 不會畫，留在檔裡只會讓稽核以為少了一格
+      const shown = new Set(await page.evaluate(([lesson, slots]) => {
+        const doc = library.get(lesson);
+        const message = doc.messages.filter(item => item.role === 'assistant').sort((a, b) => b.text.length - a.text.length)[0];
+        const plan = new Map(slots.map(slot => [slot.index, { replace: Array(slot.count).fill('') }]));
+        settleQuizWidgets(markdownBlocks(message.text), doc.quizGroups, plan);
+        return [...plan.keys()];
+      }, [id, placed.map(({ index, count }) => ({ index, count }))]));
+      const slots = placed.filter(slot => shown.has(slot.index));
+      skipped.push(...placed.filter(slot => !shown.has(slot.index)).map(slot => ({ title: slot.title, reason: '已由可作答的題組呈現' })));
       const data = { messageId, ...record, slots: slots.map(slot => ({ title: slot.title, pick: slot.pick,
         after: slot.index ? keys[slot.index - 1] : null, replace: keys.slice(slot.index, slot.index + slot.count) })) };
       const target = path.join(output, `${id}.js`);
@@ -221,5 +252,5 @@ function slotCount(id) {
   return JSON.parse(JSON.parse(payload)).slots.length;
 }
 
-module.exports = { isQuiz, isComponent, place, slotCount };
+module.exports = { isQuiz, isComponent, place, slotCount, appsOf };
 if (require.main === module) main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });

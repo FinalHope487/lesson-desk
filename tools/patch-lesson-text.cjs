@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { readLesson, wrap, aliases, mergeAliases } = require('./apply-original-cards.cjs');
+const { readLesson, wrap, aliases, followAnchors } = require('./apply-original-cards.cjs');
 
 async function main([listFile, ...flags]) {
   if (!listFile) throw new Error('用法：patch-lesson-text.cjs 修補清單 [--write]');
@@ -69,7 +69,7 @@ async function main([listFile, ...flags]) {
       const unexpected = lost.filter(value => !removed.some(span => span.includes(value)));
       summary.dropped = (summary.dropped ?? 0) + lost.length - unexpected.length;
       summary.problems.push(...unexpected.map(value => `${name.slice(0, 8)} 註解會對不上：${value}`));
-      if (pairs.length) next.annotationAliases = mergeAliases(next.annotationAliases, pairs);
+      followAnchors(next, pairs);
       summary.aliases += pairs.length;
       summary.lessons++;
       writes.push([file, wrap(next, eol)]);
