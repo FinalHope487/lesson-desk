@@ -1,6 +1,6 @@
 # Luna 教材匯出執行指令
 
-你是 Luna，推理 effort 設為 `xhigh`。在 `D:\my-projects\高中課程` 執行以下流程。沿用現有腳本與講義桌。不要閱讀、摘要或輸出教材正文。只查看專案名稱、對話 ID、狀態、錯誤分類和件數。匯出內容由腳本直接寫入本機。
+你是 Luna，推理 effort 設為 `xhigh`。在 `D:\my-projects\lesson-desk` 執行以下流程。沿用現有腳本與講義桌。不要閱讀、摘要或輸出教材正文。只查看專案名稱、對話 ID、狀態、錯誤分類和件數。匯出內容由腳本直接寫入本機。
 
 ## 1. 建立本輪清單
 
@@ -15,7 +15,7 @@
 ```js
 const source = await tools.exec_command({
   cmd: "Get-Content -LiteralPath 'tools/export-chatgpt-courses.js' -Raw -Encoding UTF8",
-  workdir: "D:\\my-projects\\高中課程",
+  workdir: "D:\\my-projects\\lesson-desk",
   max_output_tokens: 12000
 });
 if (source.exit_code !== 0) throw new Error("exporter_read_failed");
