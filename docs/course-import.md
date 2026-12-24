@@ -6,7 +6,7 @@
 
 1. 確認原對話 ID、回覆分支與該分支的可見助教訊息 UUID。從原頁逐章記下章節、題目、答案、題組後第一段、公式、圖表與必要互動。將需驗收的項目寫入擷取的 `observations`，每筆加 `checklistKey`、`kind`、`sourceNeedle`。圖片另加從原圖解碼得到的 `pixelHash`。圖表要從資料表取得原值。操作可逆控制前後記下輸入與結果，完成後恢復原顯示。送出訊息、代答、重生須有另行授權。
 2. 執行 `node tools/course-import.cjs receive <對話UUID> <嘗試名稱> <分支>`。用同一登入瀏覽器另開工具印出的 loopback 頁面，先確認「擷取資料」表單可達。接收器使用隨機埠和路徑，表單必須同來源，成功存檔即關閉。
-3. 讀取 `tools/capture-course-page.js` 的函式。在原頁執行該函式，參數填 `{ conversationId, branch, assistantId, observations }`。`observations` 是原頁操作證據陣列，每筆記位置、操作、操作前後結果或未取得原因。使用 CUA 時，把函式直接作為 `sourceTab.playwright.evaluate(函式, 參數)` 的第一個參數，將結果留在同一個 REPL 變數。原頁顯示範圍有限時先展開或逐段比對。擷取到 HTML 或控制元素只證明當下可見狀態。以 `JSON.stringify(capture)` 將結果填進接收頁，核對欄位長度再按「保存」。確認 HTTP 201、終端輸出的 SHA-256 與 `status` 階段 `captured`。只回報訊息、公式、資產件數及缺口。
+3. 讀取 `tools/capture-course-page.js` 的函式。在原頁執行該函式，參數填 `{ conversationId, branch, assistantId, observations }`。`observations` 是原頁操作證據陣列，每筆記位置、操作、操作前後結果或未取得原因。原頁有滑桿、選項、輸入欄等互動元件時，先在原頁執行 `tools/capture-genui-observations.js`，把回傳的 `kind: "genui"`（元件程式與常數）併入 `observations`；缺這一筆，`finish-lesson` 會拒絕，之後也沒有東西可以還原元件。使用 CUA 時，把函式直接作為 `sourceTab.playwright.evaluate(函式, 參數)` 的第一個參數，將結果留在同一個 REPL 變數。原頁顯示範圍有限時先展開或逐段比對。擷取到 HTML 或控制元素只證明當下可見狀態。以 `JSON.stringify(capture)` 將結果填進接收頁，核對欄位長度再按「保存」。確認 HTTP 201、終端輸出的 SHA-256 與 `status` 階段 `captured`。只回報訊息、公式、資產件數及缺口。
 4. 若瀏覽器到不了 loopback，先查接收器是否已在本機監聽及登入瀏覽器是否能到該頁。已持有完整本機 JSON 時改用 `node tools/course-import.cjs save <對話UUID> <嘗試名稱> <分支> <JSON 路徑>`。既有擷取符合上述格式就直接沿用。舊格式有完整證據時，在私有副本轉成同一格式，保留原檔。傳輸失敗保留已取得證據，依實際缺項記待辦。
 
 ## 接手與驗收
@@ -52,6 +52,8 @@ ChatGPT 原頁使用已授權的網頁工具擷取。隔離候選預設從專案
 各 session 依[整批分階段](course-batch.md#操作)完成負責範圍的對帳、修正、建置與瀏覽器驗收，逐篇依當輪授權登記 `browser`。依[多 session 共同交付](course-batch.md#多-session-共同交付)確定接收者，交付原對話及分支、候選與建置檔雜湊、驗收報告、截圖、已記錄的未知元件和剩餘阻擋項。同批其他篇受阻時，完成當前階段可做的檢查。需要修改和其他 session 共用的 Reader、教材目錄或其他共用檔案時，先保留證據與最小修正建議，交共用檔案的負責人處理。共同候選由指定整合者合批，各 session 驗收各自負責的篇目。
 
 ## 匯入後逐項驗收
+
+先跑 `node tools/finish-lesson.cjs <前8碼> --fresh`，把列出的缺漏全部修掉，再開始下面的人工驗收。題幹、選項、空格照原頁抄，不濃縮、不改寫；原頁沒有的補充題要在 `tools/source-parity-reviewed.json` 寫理由。工具比對原頁與畫面的文字、題目、圖表、模型是否齊全；答案對不對、圖畫得對不對、操作手感仍要人看。
 
 由驗收 agent 在已確認的 ChatGPT 分支逐章展開，先獨立觀察並寫下每個章名、題幹條件、子題、解答、題組後第一段正文、表格、圖與模型。禁止從候選或擷取函式反推預期。每項標記章節位置與唯一 key；必要項無法展開或辨識時留在 pending。對照原頁與擷取，漏擷取就回原分支補取；抓到卻轉錯就修轉換器；候選正確而顯示或操作失敗就修 Reader。修後重驗該項、同批同型案例與受影響版本。
 

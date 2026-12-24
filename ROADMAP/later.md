@@ -17,3 +17,9 @@
 **怎麼做**：若流程文件調整後仍反覆漏步，評估讓既有 hook 在講義交付或收尾時，依可查的批次狀態提示缺少的步驟，並用同一情境重測提醒是否有效。
 **會改變什麼**：符合觸發條件時顯示收尾提示。批次登記及發布授權沿用既有流程。
 **做後回退代價**：`git revert` 提醒功能的 commit。
+
+### [later] 本機遺留物等 user 清除
+**具體細節**：`.course-local/github-pages-release/`（22 MB，2026-11-26 的舊發布副本，只有 103 篇；2026-12-24 從根目錄搬入，內容雜湊相同）、`.course-local/before-migration/`、`.course-local/root-logs/`（舊除錯紀錄）都不再被程式使用。`archive/` 收了舊交接稿、舊匯出工具、舊備份與過期報告。Git 還登記著兩個工作副本：物理批次用的資料夾已不在；另一個在別的 session 的暫存目錄（`git worktree list` 可看位置）。
+**怎麼做**：user 確認不需要後刪除；工作副本用 `git worktree prune` 清登記。
+**會改變什麼**：只清本機磁碟；網站不受影響。
+**做後回退代價**：`.course-local/` 沒有進 Git，刪了救不回；`archive/` 可從 Git 歷史取回。

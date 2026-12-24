@@ -57,7 +57,7 @@ CLI 限制登記順序、文字、分支、版本與次數。它不控制瀏覽�
 
 ## 發布、交付與結案
 
-1. **本機驗證**。依[驗證指令](project-rules.md#驗證指令)完成靜態檢查、逐篇驗收與離線驗證。逐篇以 `status 單元ID` 的 `currentLessonVersion` 驗收並填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗後再登記。公開批次用 `node audit-course-browser.js --local --batch-evidence` 保存該版報告並確認離線入口一致。
+1. **本機驗證**。先跑 `node tools/finish-lesson.cjs <前8碼>…`（剛匯入的加 `--fresh`），和原頁比對全過才算完成；沒過就修到過，不得先宣稱完成再補。`verify` 只認 `reports/source-parity.json` 裡同一版本的通過紀錄，私有講義改用 `node tools/source-parity.cjs --private --record`。再依[驗證指令](project-rules.md#驗證指令)完成靜態檢查、逐篇驗收與離線驗證。逐篇以 `status 單元ID` 的 `currentLessonVersion` 驗收並填入 `verify` 的 `lessonVersion`。顯示 `stale` 時重驗後再登記。公開批次用 `node audit-course-browser.js --local --batch-evidence` 保存該版報告並確認離線入口一致。
 2. **推送與公開稽核**。公開版須通過上一步並符合[發布授權](project-rules.md#發布)與[收尾程序](procedures/close-round.md)才推送。上線後以 `node audit-course-browser.js --online --batch-evidence` 核對同一交付版本，通過才進正式交付。私有講義跳過推送與公開稽核。
 3. **正式交付**。以一則訊息提供可開啟的入口、交付版本、篇目範圍及查看重點。確認送出才登記 `deliver`，以可回查的交付訊息為 `proof`。送出後中斷時先核對原訊息再補登。使用者若要求先看隔離候選，可提供標明候選版本的預覽。預覽不登記 `deliver`。
 4. **使用者驗收**。收到該版的驗收原話才登記 `accept`，以原話填 `userApproval`，再執行 `finish`。等待使用者時結束本輪，沒有新回覆就勿重送。若使用者退回，登記 `withdraw`，把回覆記入 `proof`，修正後交付新版。

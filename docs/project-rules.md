@@ -24,8 +24,9 @@
 | 網站入口、根層設定、工具指定位置 | 只有外部工具、公開網址或啟動流程要求時才新增根檔。先查載入端，既有根層腳本不構成新增先例。 |
 | 現況、決策、問題、待辦 | 依 `STATE.md` 檔案地圖更新原條目。交接只指向仍有效的來源，避免另開進度、日誌或新版清單。 |
 | 可重用說明、跨輪方案 | 先搜 `docs/` 同主題文件。獨立操作指南放 `docs/`，執行中的計畫放 `docs/plans/`。專案自訂流程避開套件重裝會覆寫的 `docs/procedures/`。過期文件依 `docs/procedures/chores.md` 判斷是否封存。 |
-| 可重跑工具、測試 | 沿用 `tools/` 同類工具與相鄰測試的命名。一次性探查留在暫存目錄，避免被誤當正式入口。 |
+| 可重跑工具、測試 | 沿用 `tools/` 同類工具與相鄰測試的命名。根目錄只留網站載入的檔案、建置與稽核入口（`build-course-library.js`、`audit-course-browser.js`）和教材清單。一次性探查留在暫存目錄，避免被誤當正式入口。 |
 | 公開教材、圖像、互動元件 | 沿用 `course-content/`、`course-media/`、`course-widgets/` 的產生流程與識別碼。可重建的檔案也可能是 Pages 必需品，查清發布清單再決定是否追蹤。 |
+| 不再使用的文件、工具與舊報告 | `archive/`，保留原路徑層級。裡面的指令與結論一律視為過期。 |
 | 稽核、截圖、原始匯出與私人講義 | 稽核依下方「驗證指令」區分一般報告與版本證據。匯出與私有資料依 `docs/course-batch.md` 分流。只提交明確需要且可公開的證據，避免把原始資料、對話或私人路徑帶上網站。 |
 
 先用現有目錄。只有同一組檔案有獨立的讀取者、產生流程、保留期限或存取邊界時才建子目錄。沿用鄰近命名，新文件用小寫英文與連字號。避免以人名、日期、版本尾碼或「雜項」分類，既定版本證據路徑照舊。新常設入口在最近的索引補一個連結，讓下次接手者找得到。
@@ -48,6 +49,9 @@
 
 ## 驗證指令
 
+- **宣稱講義完成前必跑：`node tools/finish-lesson.cjs [<對話ID前8碼>…]`**，以 `passed` 等於 `lessons`、結束碼 0 為準。它更新版本號、同步離線版，再把每篇的原頁擷取和實際畫面逐項比對（正文、題目、選項、正解、表格、圖、可操作的模型、卡片、前導題、露出的原始記號），全過才登記到 `reports/source-parity.json`。不帶篇目約一分鐘跑完全部。剛匯入、還沒手改過的篇目加 `--fresh`，會先依原頁重建文字、補題目、嵌元件；手改過的不要加，重建會蓋掉手改。
+  - 報 `lost-model`、`broken-widget`：段落改過後元件找不到位置，跑 `node tools/build-original-widgets.cjs <前8碼>…` 再重驗。
+  - 確認是刻意和原頁不同才登記到 `tools/source-parity-reviewed.json`，每筆要寫理由；差異消失後沒刪登記也算不過。
 - 公開批次結案證據：在有批次進度的工作副本執行 `node audit-course-browser.js --local --batch-evidence` 與 `node audit-course-browser.js --online --batch-evidence`。報告寫入 `.course-batch/releases/<完整交付版本>/`，`status`、`deliver` 和 `finish` 共用此路徑。一般稽核仍寫 `reports/`。
 - 正式教材靜態檢查：`node tools/course-quality.cjs`。用 `--lesson=對話ID` 選篇，可重複指定。型錄與 Git 發布檔清單一律全查。新增來源對帳時，用 `node tools/course-quality.cjs --stage 對話ID run` 檢查各項去向與候選版本。
 - 渲染失敗文字偵測：`node tools/render-text-audit.cjs`（可加 `--lesson=對話ID`），報告在 `reports/course-render-text-audit.json`。改教材或渲染程式後跑。
@@ -66,7 +70,7 @@
 - 修復損壞的教材元件時，凡能以跨篇共用的通用程式重現原頁元件，必須採用此方法，不得逐一手寫重建。若無法採用程式修復，須先向使用者說明原因並取得同意，才可手動修復。
 - 修復載入對話的文字時，寫不出能修某一類型問題的腳本（每支腳本一次只修得了一種或非常少種類）就不寫腳本，直接手改文字。
 - 補回原頁的靜態示意圖：`node tools/restore-original-figures.cjs .course-batch/original-pages`（先乾跑，加 `--write` 才寫入；需私有擷取檔）。寫入後更新 `index.html` 版本號。
-- 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`；`6af8c796` 重建要加 `--no-quiz`；`--check` 只列出放得進去的元件、不寫檔）；元件索引與 `index.html` 的版本號由它一起更新。
+- 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`；和可作答題組重疊的格子自動略過；`--check` 只列出放得進去的元件、不寫檔）；元件索引與 `index.html` 的版本號由它一起更新。
 
 ## 發布
 
