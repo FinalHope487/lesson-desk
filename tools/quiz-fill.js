@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // 題組答案填寫工具：讓 subagent 只讀「缺答案的題目」，再把答案寫回講義資料，不必讀講義全文。
 //
-//   node quiz-fill.js status                     各講義題組的填寫進度
-//   node quiz-fill.js todo  <id前綴> [--limit N]  只列出缺欄位的題目（精簡 JSON）
-//   node quiz-fill.js apply <id前綴> <答案.json> [--force] [--dry] [--dir 資料夾]
+//   node tools/quiz-fill.js status                     各講義題組的填寫進度
+//   node tools/quiz-fill.js todo  <id前綴> [--limit N]  只列出缺欄位的題目（精簡 JSON）
+//   node tools/quiz-fill.js apply <id前綴> <答案.json> [--force] [--dry] [--dir 資料夾]
 //
 // 答案.json 的格式（key 是 todo 給的 key；只能填 todo 列出的 need 欄位）：
 //   { "理解檢查 1": { "answers": ["B"], "explanation": "…", "guidance": "…" },
@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const root = __dirname;
+const root = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const flag = name => args.includes(name);
 const option = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

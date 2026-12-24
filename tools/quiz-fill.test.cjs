@@ -24,7 +24,7 @@ test("quiz-fill lists choice questions with omitted title and answers without un
     };
     const source = "document.currentScript.lessonRecord = JSON.parse(" + JSON.stringify(JSON.stringify(record)) + ");\n";
     fs.writeFileSync(path.join(lessons, "fixture.js"), source);
-    const result = spawnSync(process.execPath, [path.join(__dirname, "../quiz-fill.js"), "todo", "fixture", "--dir", lessons, "--text"], { encoding: "utf8" });
+    const result = spawnSync(process.execPath, [path.join(__dirname, "quiz-fill.js"), "todo", "fixture", "--dir", lessons, "--text"], { encoding: "utf8" });
     assert.equal(result.status, 0, `exit=${result.status}\n${result.stderr}`);
     assert.match(result.stdout, /待填 2/);
     assert.match(result.stdout, /P\?/);

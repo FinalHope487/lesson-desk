@@ -2,15 +2,15 @@
 // 通用題組轉換器：把講義原文裡的題目（單選、多選、填空、申論）轉成 quizGroups 結構。
 // 只新增 quizGroups 欄位，不改動原文，所以隨時可以移除該欄位還原。
 //
-//   node quiz-convert.js analyze [id前綴]          只分析並列出統計與疑點，不寫入
-//   node quiz-convert.js write   [id前綴] [--force]  寫入 quizGroups（先備份），並更新目錄版本與報告
+//   node tools/quiz-convert.js analyze [id前綴]          只分析並列出統計與疑點，不寫入
+//   node tools/quiz-convert.js write   [id前綴] [--force]  寫入 quizGroups（先備份），並更新目錄版本與報告
 //
 // 題組判定：相鄰且 ≥2 題成組；夾在正文中間的單題自成一組。正解、詳解、引導、參考答案一律留空。
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const root = __dirname;
+const root = path.resolve(__dirname, "..");
 const dir = path.join(root, "course-content");
 const readerSource = fs.readFileSync(path.join(root, "reader.js"), "utf8");
 // 直接取用講義桌自己的段落切法，才能確保「取代範圍」和實際渲染一致。
@@ -437,7 +437,7 @@ for (const name of files) {
       kinds: added.flatMap(g => g.questions.map(q => (q.type === "choice" ? (q.multiple ? "多選" : "單選") : q.type) + (q.answers?.length ? "" : "(無解)"))).join(" "),
       flags: flags.filter(f => /選項遺失|找不到選項/.test(f)) });
     if (!added.length || command !== "supplement-write") continue;
-    const backup = path.join(__dirname, "display-fix-backup");
+    const backup = path.join(root, ".course-local", "display-fix-backup");
     fs.mkdirSync(backup, { recursive: true });
     if (!fs.existsSync(path.join(backup, name))) fs.copyFileSync(file, path.join(backup, name));
     record.quizGroups = [...existing, ...added.map(({ _at, ...g }) => g)];
@@ -462,7 +462,7 @@ for (const name of files) {
   summary.converted++;
   for (const k in counts) summary.questions[k] += counts[k];
   if (command === "write") {
-    const backup = path.join(__dirname, "quiz-convert-backup");
+    const backup = path.join(root, ".course-local", "quiz-convert-backup");
     fs.mkdirSync(backup, { recursive: true });
     if (!fs.existsSync(path.join(backup, name))) fs.copyFileSync(file, path.join(backup, name));
     record.quizGroups = groups.map(({ _at, ...g }) => g);
@@ -476,7 +476,7 @@ for (const name of files) {
     else summary.rows.at(-1).flags.push("目錄找不到這份講義的 version");
   }
 }
-const reportDir = path.join(__dirname, "reports");
+const reportDir = path.join(root, "reports");
 fs.mkdirSync(reportDir, { recursive: true });
 if (command === "supplement" || command === "supplement-write") {
   fs.writeFileSync(path.join(reportDir, "quiz-supplement-report.json"), JSON.stringify(summary, null, 1));

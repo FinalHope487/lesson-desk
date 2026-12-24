@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // 前導題填寫工具：只讀小節大綱，不讀講義全文；錨點由 reader.js 的同一套切塊與雜湊算出。
 //
-//   node leadin-fill.js list [科目]           各講義 id 前綴、標題、已有前導題數
-//   node leadin-fill.js outline <id前綴> [--depth 2]  小節大綱（標題＋首段摘要）
-//   node leadin-fill.js apply <題目.json>      寫入前導題並更新 index.html 版本
-//   node leadin-fill.js check [科目]          列出所有前導題，供自檢
+//   node tools/leadin-fill.js list [科目]           各講義 id 前綴、標題、已有前導題數
+//   node tools/leadin-fill.js outline <id前綴> [--depth 2]  小節大綱（標題＋首段摘要）
+//   node tools/leadin-fill.js apply <題目.json>      寫入前導題並更新 index.html 版本
+//   node tools/leadin-fill.js check [科目]          列出所有前導題，供自檢
 //
 // 題目.json：[{ "id": "6af8b191", "sec": "有效數字", "q": "題目", "h": "提示", "a": "解答" }]
 // sec 比對小節標題（包含即可，需唯一）。題目＋提示掛在標題上；解答掛在本節講解最後一段
@@ -13,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const root = __dirname;
+const root = path.resolve(__dirname, "..");
 const dir = path.join(root, "course-content");
 const reader = fs.readFileSync(path.join(root, "reader.js"), "utf8").replace(/\r\n/g, "\n");
 const grab = name => reader.match(new RegExp(`\\nfunction ${name}\\([\\s\\S]*?\\n}\\n`))[0];
@@ -124,13 +124,13 @@ if (command === "list") {
     }
   }
 } else if (!["brief", "section"].includes(command)) fail("指令：list | outline | apply | check");
-// 精簡大綱：node leadin-fill.js brief <科目>，每份一行，只列二級小節標題。
+// 精簡大綱：node tools/leadin-fill.js brief <科目>，每份一行，只列二級小節標題。
 if (command === "brief") for (const { f, r } of bySubject(arg)) {
   if (Object.keys(r.leadIns ?? {}).length) continue;
   const hs = sections(r).filter(s => s.head.level === 2 && s.last).map(s => s.head.text.replace(/[*#]/g, "").slice(0, 16));
   console.log(path.basename(f).slice(0, 8) + " " + r.title.slice(0, 14) + "：" + hs.join("/"));
 }
-// 只讀目標小節：node leadin-fill.js section <id前綴> <小節標題片段>
+// 只讀目標小節：node tools/leadin-fill.js section <id前綴> <小節標題片段>
 // 印出標題到解答錨點之間的正文，以及本節內既有檢查題的題幹（各 120 字），不讀其他小節。
 if (command === "section") {
   const r = load(find(arg));

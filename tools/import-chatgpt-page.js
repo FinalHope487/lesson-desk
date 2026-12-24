@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const manifest = require('./chatgpt-course-export-manifest.json');
-const report = require('./reports/course-library-report.json');
+const manifest = require('../chatgpt-course-export-manifest.json');
+const report = require('../reports/course-library-report.json');
 const missing = new Set(report.missing);
 const targets = new Map();
 for (const entry of manifest.projects.filter(project => project.kind === 'subject')) {
@@ -39,7 +39,7 @@ function save(record) {
     throw new Error('invalid_transcript');
   }
   const { conversationId, title, messages } = record;
-  const folder = path.join(__dirname, 'course-exports', project.subject, `${project.project} [${project.projectId}]`);
+  const folder = path.join(__dirname, '..', 'course-exports', project.subject, `${project.project} [${project.projectId}]`);
   fs.mkdirSync(folder, { recursive: true });
   const destination = path.join(folder, conversationId + '.json');
   const temp = path.join(folder, randomUUID() + '.tmp');

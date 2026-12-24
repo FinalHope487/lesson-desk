@@ -14,7 +14,7 @@
 
 ```js
 const source = await tools.exec_command({
-  cmd: "Get-Content -LiteralPath 'export-chatgpt-courses.js' -Raw -Encoding UTF8",
+  cmd: "Get-Content -LiteralPath 'tools/export-chatgpt-courses.js' -Raw -Encoding UTF8",
   workdir: "D:\\my-projects\\高中課程",
   max_output_tokens: 12000
 });

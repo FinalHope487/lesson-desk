@@ -29,15 +29,15 @@
 10. Agent｜更新 manifest、基準及現有匯出檔 → 按第 8 步保護條件執行 node build-course-library.js --local，成功後讀 reports/course-library-report.json 的 expected、matched、missing → 新基準、已收錄 ID、待處理快照；expected 等於預期集合大小、missing 為其子集且舊 ID 未遺失。已存在且經第 6 步基準驗證完整的匯出可沿用，不要求每個新 ID 都在 missing；已收錄但內容不完整者另列待復原，不能靠 matched 判定完成。 --local 生成 .course-local/course-library-export.html、.course-local/course-content/ 等本機資料與報告，可能將 legacy JSON 寫至標準路徑，另將現有 index.html 複製為 course-library.html，不整合根目錄新教材。
 11. Agent｜最新報告、來源基準及待處理快照 → 建立／續寫逐 ID 進度紀錄（可用 course-export-progress.jsonl 交叉核對）：ID、專案、來源路徑、輪次、嘗試次數、時間、結果與下一步；每次操作前記目標，操作後記結果 → 可續跑清單；初始快照保留不變，每次另更新仍缺 ID，未實際嘗試者不得算已嘗試。只記中繼資料，不將教材正文或帳號 ZIP 輸出到審查對話。
 12. Agent｜待處理清單與可用來源 → 按下列路徑取得完整資料，逐篇或批次記錄實際結果 → 原始 JSON 與必要資產；來源、ID、完整性及覆蓋授權不符不得採用。
-    A. 直接匯出：確認 Codex functions.exec 執行端具備 exec_command、apply_patch、mcp__codex_app__read_thread、PowerShell 及授權，所有內部命令與寫入指向同一受保護的工作副本。依 luna-course-export-runbook.md 第 2 節呼叫 runCourseExport(tools, { deferIds })；每次選一個尚缺的 targetId，deferIds = manifest 中所有其他 subject ID（精確字串，包含已收錄及非本輪目標），不只 missing，避免 canonical JSON 無 conversationId 或既有檔檢查失敗時誤抓別篇。保持 includeMixed=false，不並行。先確認目標標準及 legacy 路徑不存在，既有檔異常或不完整走第五節，不讓 apply_patch 的 Add File 覆蓋既有檔。現行 exporter 每頁 10 turns、每項 20,000 字元；拒絕截斷、附件、非文字或錯誤的部分資料。等結果及報告核對後才選下一 ID；若回傳其他 ID（含非目標檔案檢查錯誤），停止查明，不記為目標下載。
+    A. 直接匯出：確認 Codex functions.exec 執行端具備 exec_command、apply_patch、mcp__codex_app__read_thread、PowerShell 及授權，所有內部命令與寫入指向同一受保護的工作副本。依 docs/luna-course-export-runbook.md 第 2 節呼叫 runCourseExport(tools, { deferIds })；每次選一個尚缺的 targetId，deferIds = manifest 中所有其他 subject ID（精確字串，包含已收錄及非本輪目標），不只 missing，避免 canonical JSON 無 conversationId 或既有檔檢查失敗時誤抓別篇。保持 includeMixed=false，不並行。先確認目標標準及 legacy 路徑不存在，既有檔異常或不完整走第五節，不讓 apply_patch 的 Add File 覆蓋既有檔。現行 exporter 每頁 10 turns、每項 20,000 字元；拒絕截斷、附件、非文字或錯誤的部分資料。等結果及報告核對後才選下一 ID；若回傳其他 ID（含非目標檔案檢查錯誤），停止查明，不記為目標下載。
     B. 官方帳號 ZIP：有完整且合法取得的 ZIP、tar.exe 及足夠空間時，先在隔離副本執行 node build-course-library.js "<ZIP 完整路徑>"。此模式依 manifest 匹配 ID，建置 .course-local 與報告（亦同步現有根目錄 HTML），不直接重建正式 course-content/ 或 index.html；匹配 ZIP 紀錄優先於既有 course-exports JSON，可能覆蓋已復原資料，即使既有檔較新。核對差異，只採用核准的完整原始資料；不得把整批候選覆蓋正式工作樹。ZIP 內同 ID 多筆時選較新 update_time；不等於與本機比較新舊。
-    C. 瀏覽器單篇接收器：先取得完整 transcript（現有腳本不提供網頁擷取）；確認目標在 manifest 與最新 missing、目標檔不存在、受保護工作副本具備同目錄 hard link 支援，再執行 node import-chatgpt-page.js。使用腳本輸出的本機隨機表單網址（127.0.0.1:48173，需可用），同來源表單送出 record JSON；只提交核准目標，不對外暴露接收器。接收器啟動時讀目標清單，清單變更需重新啟動；本輪接收結束停止服務。HTTP 201 只代表已寫檔；重建及核對報告後才算收錄。
+    C. 瀏覽器單篇接收器：先取得完整 transcript（現有腳本不提供網頁擷取）；確認目標在 manifest 與最新 missing、目標檔不存在、受保護工作副本具備同目錄 hard link 支援，再執行 node tools/import-chatgpt-page.js。使用腳本輸出的本機隨機表單網址（127.0.0.1:48173，需可用），同來源表單送出 record JSON；只提交核准目標，不對外暴露接收器。接收器啟動時讀目標清單，清單變更需重新啟動；本輪接收結束停止服務。HTTP 201 只代表已寫檔；重建及核對報告後才算收錄。
        網頁擷取：開既有對話並定位已核對的回覆分支。逐則按原序擷取 user／assistant 訊息，保留原訊息 ID；介面取不到 ID 時記錄可獨立回查的序號。逐區展開並查閱渲染結果，公式從渲染節點保留 TeX，圖片及圖表逐項保存，題卡與互動逐項記下題幹、選項、操作及原頁已提供的回饋或行為。以第 6 步的原頁清單逐項核對輸出。全頁複製或 `.md` 攤平文字可供預覽。遇到只有標題、控制文字、圖表刻度或無法驗證的截斷時，對該項記缺漏並轉等待來源。
        擷取腳本、本機接收與重匯接手命令見 docs/course-import.md。原頁擷取先存私有資料；候選只有通過第 15 步對帳才進正式整合。
     D. 完整單篇 JSON：使用者已持有可驗證的完整匯出檔時，不需重抓或使用接收器；核對實際 ID、格式與來源完整性後直接保存至第 13 步路徑，再重建。
     網站「匯入對話」只加入 Reader 記憶體，可預覽但不寫入正式資料庫，不能取代以上路徑。
 13. Agent｜來源 JSON、ID 對照與資產 → 保存至 course-exports/<subject>/<project> [<projectId>]/<conversationId>.json（必要目錄須存在或建立），核對 ID、標題、科目及專案，保留原始資料 → 可建置紀錄；不得未授權覆蓋。直接匯出／單篇 transcript 使用 messages（id、role、text）；接收器要求 conversationId、字串 title、至少一則 assistant、每則 user／assistant 訊息有字串 ID 與非空文字、ID 不重複、HTTP 請求不超過 8 MiB。官方 ZIP 或完整單篇匯出可用 conversationId／conversation_id／id，可能為 mapping＋current_node 或其他 Reader 支援格式；按格式核對可見分支與訊息。標準路徑內的紀錄保留實際小寫 conversationId，以符合 exporter 與章節稽核的 ID 契約；若需轉換保留未改原始資料。
-    Reader 能讀 mapping 不代表後續工具能讀：章節稽核直接讀原始及正式 record.messages；quiz-convert.js、leadin-fill.js 也依賴 messages。匯入前確認來源及正式候選能符合本次必需工具的格式契約；若不符，保留原始資料及資產，僅採用經逐篇完整性比對、可追溯且已驗證的相容轉換或經授權的工具調整。無可驗證方案即阻擋後續建檔／稽核，不將 mapping 原樣可顯示當作通過章節稽核。
+    Reader 能讀 mapping 不代表後續工具能讀：章節稽核直接讀原始及正式 record.messages；tools/quiz-convert.js、tools/leadin-fill.js 也依賴 messages。匯入前確認來源及正式候選能符合本次必需工具的格式契約；若不符，保留原始資料及資產，僅採用經逐篇完整性比對、可追溯且已驗證的相容轉換或經授權的工具調整。無可驗證方案即阻擋後續建檔／稽核，不將 mapping 原樣可顯示當作通過章節稽核。
 14. Agent｜已保存紀錄及執行結果 → 每次操作後成功重建 --local（若 exporter 已成功重建則讀其最新報告），核對本次目標與實際檔案 → 單篇收錄狀態；exported 必須回傳相同 targetId 且不在最新 missing；complete／deferred 只在另有該目標收錄證據時算成功，不以狀態字串代替核對。ID 仍缺或報告過時則按第五節恢復。非本輪缺漏不得自行擴大匯出範圍。
 15. Agent＋內容審查者｜原始對話、原始 JSON、本機產物及第 6 步獨立基準 → 比對可見訊息、順序、內容、章節、習題、解答、資產及必要互動，核對圖片檔存在與路徑（.course-local 建置優先讀 before-migration 的同名復原圖，與正式版可能不同） → 對帳紀錄與待復原清單。每篇記原對話 URL、分支、候選版本，以及各項在原頁、匯出和候選中的位置與結果。省略學科驗算時仍執行這份對帳。必要項缺失或無證據時，保留隔離候選並標記等待來源。瀏覽器稽核與截圖僅證明已擷取內容的載入與呈現。第一輪只有每個本輪核准的初始待處理目標都實際嘗試或證明由其他來源收錄才算走完；回報嘗試數、新增數、各科收錄數、失敗及待重試數。整批完成須所有預期 ID 仍在、expected = matched、missing 為空且本次教材完整；非本輪 ID 缺漏不擅自補，回報阻擋並待核准處理。
 
@@ -45,7 +45,7 @@
 
 16. Agent｜完整本機教材、原始資產與第 8 步基線 → 只在隔離候選副本執行（若第 15 步使用的已是隔離副本，可沿用；否則另建隔離副本並核對更新 manifest、完整匯出、資產及必要相容程式均已同步） node build-course-library.js --pages 產生正式候選，核對 catalog、course-content、版本、媒體及所有舊教材 → 候選檔與差異；--pages 保留已發布教材、只寫入新篇目；重匯舊篇目須逐篇加 --update=<對話ID>，該篇會整篇重生，蓋掉只寫在教材檔的修正。本流程禁止在正式工作樹執行 --pages。
 17. Agent＋使用者｜候選差異 → 確認保留舊教材的具體整合方式：隔離副本只納入核准的新教材、經核准以 --update 重生的舊教材、資產及目錄必要新增或更新項，保留未指名更新的舊 catalog 條目與教材版本，核對 expected、projects、conversations 與資源引用；必要加工在隔離候選中完成並核對全部差異；從原始匯入副本移交的 manifest、匯出檔、必要資產及相容程式也納入候選核對，保留來源對照；依第 23 步的公開資料檢查核對候選內容，未通過不得納入正式教材 → 可回復、經核對的增量候選及授權；若不能證明整合安全、改動核准範圍外資料或可能覆蓋既有成果，停止並呈交差異，等待可驗證方案與所需授權，不能用授權代替技術驗證。
-18. Agent｜通過第 17 步的候選 → 核對候選含已要求的題組、解答及前導題（quiz-convert.js、quiz-fill.js、leadin-fill.js 會寫教材及目錄版本；先在隔離副本核對適用格式、唯一目標與工具前置，避免全量加工及重複轉換）；先核對正式工作樹自基準以來未有衝突的新變動；核准後將 manifest、完整原始匯出及必要相容程式與教材候選一併移交至正式工作樹，僅整合最終核准差異 → 最終 course-content/<id>.js、必要 course-media、index.html；保留原始匯出、舊教材與正確版號。任何必要加工缺條件則停止，不能跳過已確認需求；正式根目錄不可再執行未驗證的全量寫入。
+18. Agent｜通過第 17 步的候選 → 核對候選含已要求的題組、解答及前導題（tools/quiz-convert.js、tools/quiz-fill.js、tools/leadin-fill.js 會寫教材及目錄版本；先在隔離副本核對適用格式、唯一目標與工具前置，避免全量加工及重複轉換）；先核對正式工作樹自基準以來未有衝突的新變動；核准後將 manifest、完整原始匯出及必要相容程式與教材候選一併移交至正式工作樹，僅整合最終核准差異 → 最終 course-content/<id>.js、必要 course-media、index.html；保留原始匯出、舊教材與正確版號。任何必要加工缺條件則停止，不能跳過已確認需求；正式根目錄不可再執行未驗證的全量寫入。
 19. Agent｜最終根目錄產物 → 按第 8 步保護條件執行 node build-course-library.js --sync-local，核對 course-library.html 與 index.html 一致；確認匯入驗收報告來自相同 manifest／原始匯出狀態（若在隔離副本建置，核對後移交核准報告；必要時按第 8 步保護條件重新生成，不執行 --pages 覆蓋正式教材）；比對 manifest、最新報告及正式 catalog 的預期 ID 集合，逐一核對被 catalog 引用的教材與資產存在、ID、projectId、科目、標題及版本，確認舊資料未退化 → 靜態驗收結果；未引用的歷史殘留檔另列，不因此刪檔。 --sync-local 只複製 HTML，不會建檔。
 20. Agent｜靜態驗收結果 → 確認現有 Playwright、Chrome／Chromium、Node.js 可用（必要時 PLAYWRIGHT_MODULE、CHROME_PATH 指向現有安裝），不要擅自安裝；稽核會寫 reports/，前後檢查 Git 狀態與報告差異，需唯讀基線時用隔離副本 → 瀏覽器環境與可追溯驗證基準；環境缺件先排除或回報阻擋。
 21. Agent｜最終正式版、原始匯出及環境 → 依 docs/project-rules.md 與 docs/testing.md 原樣執行現行指定教材稽核及全站稽核（目前 node audit-course-browser.js --lesson=6af8b3dc-5ad4-83ee-9a6c-e98105cb5cd8、node audit-course-browser.js），另對每個新增 ID 執行 node audit-course-browser.js --lesson=<conversationId> --chapter-audit；涉及媒體／共用渲染時按確認範圍執行 node audit-course-browser.js --all-media --chapter-audit（不可與 --lesson 同時用）。若要求視覺化專項，依第六節單獨執行 → 最終版本稽核報告；各次一般瀏覽器稽核須 exit 0、issues 空、checks.catalog 等於預期篇數、checks.lessons 等於該次應載入篇數，章節／媒體證據符合需求；視覺化專項依其 summary 與 inventory 核對，不套用一般報告欄位。基線通過不能代替新增後驗證。--local 稽核讀根目錄 course-library.html 而非 .course-local 匯出版。
@@ -61,7 +61,7 @@
 - invalid_cursor／empty：不接受部分或空資料，回查來源，按錯誤性質有限重試或換完整來源。truncated：若工具介面允許縮小每次讀取回合數，再試一次；仍超限或 unsupported_content／附件，改用完整 ZIP、單篇檔或已驗證的擷取，不能拿截斷資料補缺。
 - file_check_failed、file_write_failed、operation_failed：查實際日誌、檔案、父目錄、權限；無法辨識原因則停止受影響路徑。接收器 HTTP 400／403／404：查格式、大小、來源、目前隨機路徑與目標清單；既有檔衝突先核對完整性，不擅自覆蓋。已收錄但不完整的紀錄不適用直接 exporter／接收器的正常缺漏路徑；先保留原始檔，在隔離副本取得完整替代來源並核對，需取代正式原始檔時取得明確授權，否則阻擋。
 - catalog_build_failed、catalog_verification_failed 或仍在 missing：保留已取得 JSON，核對 manifest、ID、實際路徑、模板、必要資源、寫入權限及報告；本機問題排除後先重建，不重抓有效資料。只看到開始紀錄時先對最新報告與檔案，仍未收錄才重做該次。
-- 圖片、題卡及互動資產遺失：回原始來源復原並重建／核對；現有 recover-course-pages.js、recover-course-images.js 分別限制目標數恰為 7、4，且受科目映射、來源與資產格式限制，不是假定可供新教材使用的通用工具；未能復原必要資產則阻擋。
+- 圖片、題卡及互動資產遺失：回原始來源復原並重建／核對；現有 archive/recover-course-pages.js、archive/recover-course-images.js 分別限制目標數恰為 7、4，且受科目映射、來源與資產格式限制，不是假定可供新教材使用的通用工具；未能復原必要資產則阻擋。
 - 完整來源未取得：優先使用已取得的官方 ZIP，不重複申請；無可用 ZIP 時核對完整單篇來源或已驗證擷取。若仍缺，將 ID 標為「等待來源」，保存進度及所需資料、受影響專案和件數；共通故障、使用者要求暫停或沒有可執行恢復步驟時，保留待辦並回報下一步，不無限重試、不自行結案。
 - 正式候選改動舊資料：不採用候選版，保留基準，回第 16–17 步。依 STATE.md:24-30，既有功能退化則回退本輪、連續同類問題則停手重審契約；資料遺失、誤推送或誤對外發送則立即停止，由使用者決定回退方式，不自行修補。正式版找不到 ID：回第 16–19 步，不重複 --local。Offline HTML is out of sync：確認正式版後按第 8 步保護條件 --sync-local。稽核失敗依 log 定位資料或渲染層，修訂後重新驗證。
 - 任務中斷：按最後通過閘門恢復；重新核對已確認範圍、來源 ID、manifest、最新報告、原始檔、基線及執行紀錄。有效且完整的 JSON 已存在則直接建置；已收錄但不完整仍須復原。正式版已變更則重新核對版本及稽核證據，不重複生成、匯出或盲目覆蓋。
@@ -71,7 +71,7 @@
 - 既有專案沿用其 projectId；同科新專案用實際新 projectId。現行 exporter、builder、單頁接收器與復原工具依專案名稱前綴分科：「選修」或「必修」後接物理、化學、生物、地球科學者歸該科，其他正式專案預設數學（exporter 另將 manifest `kind` 為 `mixed` 的專案歸「綜合」）；不符前綴的同科新專案會錯分。Reader 目錄把必修四科併入「高中自然」顯示，不改教材的 subject。builder 以 manifest 推導 metadata 覆寫原始 JSON 的 subject，不能靠手填 subject 解除。
 - 全新科目分類：在生成及登記前確認相容工作與授權；匯入前須證明 exporter（若使用）、builder、單篇接收器（若使用）及必要復原路徑一致保留正確 subject。Reader 可動態建立未知 subject 的非空分組，但正式名稱、排序、空專案預分組依賴 courseSubjects；確認需求並實際驗收。未相容即停止該分支，不把新科目塞進數學。
 - runbook 舊基準為 14 subject 專案／103 篇，新增時以核准後 manifest 計算，不能沿用完成數字。一般 browser audit 與 `node audit-course-browser.js --visualization-audit` 都動態讀 catalog；後者只做靜態視覺化盤點，不是 live browser 驗收。該報告另含歷史觀察，不能算本次實測；核對 `summary.catalogLessons` 是否等於當前目錄篇數、來源及 inventory 缺漏，並以實際互動驗收補足。
-- audit-course-rendering.js --all 曾因模擬 DOM 缺 document.currentScript 執行失敗（2026-11-26）；重查相容性，現行正式驗收以 browser audit＋真實瀏覽器為主，不以舊 VM 稽核代替。自動報告不證明學科事實及所有原始內容完整，仍須第 6、15、22 步獨立核對。
+- archive/audit-course-rendering.js --all 曾因模擬 DOM 缺 document.currentScript 執行失敗（2026-11-26）；重查相容性，現行正式驗收以 browser audit＋真實瀏覽器為主，不以舊 VM 稽核代替。自動報告不證明學科事實及所有原始內容完整，仍須第 6、15、22 步獨立核對。
 
 來源索引（執行前重查行號）
 
@@ -79,10 +79,10 @@ STATE.md:5-30；AGENTS.md:8-33,59-103；README.md:3-15；docs/spec.md:3-26；.gi
 docs/procedures/questions.md；docs/procedures/delegation.md；docs/procedures/verification.md；docs/procedures/data-format.md；docs/procedures/close-round.md；docs/cold-review.md
 docs/project-rules.md:11-22,28-34；docs/testing.md:3-19；DESIGN.md:43-59
 chatgpt-course-export-manifest.json；reports/course-library-report.json；index.html 的 course-catalog；.course-local/index.template.html
-export-chatgpt-courses.js:3-17,19-78,81-170；luna-course-export-runbook.md:5-46
-build-course-library.js:7-68,70-164,215-225；import-chatgpt-page.js:7-87
+tools/export-chatgpt-courses.js:3-17,19-78,81-170；docs/luna-course-export-runbook.md:5-46
+build-course-library.js:7-68,70-164,215-225；tools/import-chatgpt-page.js:7-87
 reader.js:4,9-10,65-156,1350-1398,1529-1578,1631-1735
-quiz-convert.js:439-449,464-489；quiz-fill.js:135-154；leadin-fill.js:67-72,105-112
-recover-course-pages.js:11-43,94-145；recover-course-images.js:10-40,129-172
+tools/quiz-convert.js:439-449,464-489；tools/quiz-fill.js:135-154；tools/leadin-fill.js:67-72,105-112
+archive/recover-course-pages.js:11-43,94-145；archive/recover-course-images.js:10-40,129-172
 audit-course-browser.js:10-35,83-109,226-321,324-529,570-716,826-977
-audit-course-rendering.js:49-60,107-120,175-199
+archive/audit-course-rendering.js:49-60,107-120,175-199
