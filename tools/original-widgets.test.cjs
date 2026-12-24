@@ -369,6 +369,7 @@ test('元件在畫面外撐高後，回到教材仍是原來的閱讀位置', as
   await page.evaluate(openWidget, { id: 'test-widget-scroll',
     code: 'DIL.render(__dil.jsx("col",{},...Array.from({length:30},(_,i)=>__dil.jsx("text",{},"第"+i+"行"))))' });
   await page.waitForFunction(() => parseFloat(document.querySelector('.lesson-original-widget iframe').style.height) > 600);
+  await page.evaluate(() => document.querySelector('.lesson-original-widget').settled);
   const saved = await page.evaluate(() => {
     document.querySelector('#body').lastElementChild.scrollIntoView();
     return window.scrollY;
@@ -379,8 +380,32 @@ test('元件在畫面外撐高後，回到教材仍是原來的閱讀位置', as
     select(other.id);
     select('test-widget-scroll');
   });
-  await page.waitForTimeout(1500);
-  assert.ok(Math.abs(await page.evaluate(() => window.scrollY) - saved) < 5);
+  // 等到元件重新撐高、位置回來為止；電腦忙的時候固定秒數不夠
+  await page.waitForFunction(saved => parseFloat(document.querySelector('.lesson-original-widget iframe').style.height) > 600 &&
+    Math.abs(window.scrollY - saved) < 5, saved, { timeout: 15000 }).catch(async () => assert.fail(`應在 ${saved}，現況 ` + await page.evaluate(() => {
+    const widget = document.querySelector('.lesson-original-widget');
+    return JSON.stringify({ at: window.scrollY, page: document.documentElement.scrollHeight, view: innerHeight, frame: widget?.querySelector('iframe')?.style.height, state: widget?.dataset.state });
+  })));
+});
+
+test('框還沒有寬度時不回報高度；等到有寬度，量到的就是最後的高度', async t => {
+  const { page } = await openReader(t);
+  await page.evaluate(() => { document.querySelector('#body').style.display = 'none'; });
+  await page.evaluate(openWidget, { id: 'test-widget-width',
+    code: 'DIL.render(__dil.jsx("col",{},...Array.from({length:30},(_,i)=>__dil.jsx("text",{},"第"+i+"行"))))' });
+  await page.waitForTimeout(500);
+  const early = await page.evaluate(() => { const widget = document.querySelector('.lesson-original-widget'); return [widget.dataset.state, widget.querySelector('iframe').style.height]; });
+  assert.deepEqual(early, [undefined, ''], '寬度是 0 時字擠成一直排，高度不能用');
+  const settled = await page.evaluate(async () => {
+    document.querySelector('#body').style.display = '';
+    const widget = document.querySelector('.lesson-original-widget');
+    await widget.settled;
+    const first = widget.querySelector('iframe').style.height;
+    await new Promise(done => setTimeout(done, 500));
+    return [widget.dataset.state, first, widget.querySelector('iframe').style.height];
+  });
+  assert.equal(settled[0], 'ready');
+  assert.equal(settled[1], settled[2]);
 });
 
 test('改一篇的元件只讓那一篇的驗收版本失效', t => {

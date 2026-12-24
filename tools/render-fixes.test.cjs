@@ -256,8 +256,24 @@ test('重做的 ChatGPT 內建元件：數值依公式計算', () => withReader(
   await slide('compass', 0);
   assert.match(await output('compass'), /夾 0°/, 'N 極外側，磁場沿軸向外');
   await open(page, '6b127822');
-  await widget('cellStructure').locator('select').first().selectOption('plant');
-  assert.match(await widget('cellStructure').textContent(), /植物細胞示意圖/);
+  for (const kind of ['animal', 'plant']) {
+    await widget('cellStructure').locator('select').first().selectOption(kind);
+    assert.match(await widget('cellStructure').textContent(), kind === 'plant' ? /植物細胞示意圖/ : /動物細胞示意圖/);
+    assert.deepEqual(await widget('cellStructure').locator('svg').evaluate(svg => {
+      const shapes = [...svg.querySelectorAll('ellipse, circle, rect, path')];
+      const membrane = shapes.filter(node => node.getAttribute('fill') === 'none' && node.localName !== 'path').at(-1);
+      const boxes = shapes.slice(shapes.indexOf(membrane) + 1).map(node => ({ node, box: node.getBBox() }));
+      const inside = ({ node, box }) => [0, 1, 2, 3, 4, 5, 6, 7].every(step => {
+        const turn = step * Math.PI / 4, [x, y] = [box.x + box.width / 2 * (1 + Math.cos(turn)), box.y + box.height / 2 * (1 + Math.sin(turn))];
+        return membrane.isPointInFill(new DOMPoint(x, y));
+      });
+      const mitochondria = boxes.filter(({ node }) => node.localName === 'ellipse' && node.getAttribute('rx') === '24' && node.getAttribute('ry') === '12');
+      const folds = boxes.filter(({ node, box }) => node.localName === 'path' && box.width > 40);
+      const apart = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+      return { mitochondria: mitochondria.length, outside: boxes.filter(item => !inside(item)).length,
+        overlapping: mitochondria.filter(one => folds.some(other => !apart(one.box, other.box))).length };
+    }), { mitochondria: 2, outside: 0, overlapping: 0 }, `${kind}：胞器要在細胞膜裡，粒線體不能疊在內質網上`);
+  }
 }));
 
 // 在模型換掉的段落放註解，回傳畫面狀態

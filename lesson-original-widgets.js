@@ -395,12 +395,16 @@
 
     // 畫面外的框不繪製，ResizeObserver 可能不觸發：載入完與公式畫上時各同步量一次
     const measure = () => document.getElementById("app").getBoundingClientRect().height;
-    const sendHeight = () => parent.postMessage({ widget: "height", height: measure() }, "*");
-    addEventListener("load", () => {
+    const sendHeight = () => { if (innerWidth) parent.postMessage({ widget: "height", height: measure() }, "*"); };
+    // Chrome 把框放在另一個行程，剛載入時寬度可能還是 0：字會擠成一直排，量到的高度是好幾倍，外面就捲到錯的位置。
+    // 等有寬度才回報；一直沒有（整頁被藏起來）最多等 2 秒
+    const ready = waited => {
+      if (!innerWidth && waited < 2000) return setTimeout(ready, 20, waited + 20);
       loaded = true;
-      parent.postMessage({ widget: "ready", height: measure(),
+      parent.postMessage({ widget: "ready", height: innerWidth ? measure() : 0,
         ok: !report.errors.length && !!document.getElementById("app").childElementCount }, "*");
-    });
+    };
+    addEventListener("load", () => ready(0));
     new ResizeObserver(sendHeight).observe(document.getElementById("app"));
   }
 

@@ -1493,7 +1493,7 @@
     folds("smooth", 128, 46, 52);
     const golgi = plant ? [206, 200] : [236, 176];
     [0, 1, 2].forEach(i => svg.append(createSvg("path", { d: `M${golgi[0]} ${golgi[1] + i * 8}q22 9 44 0`, fill: "none", stroke: active("golgi") ? "var(--ink)" : "var(--chart-2)", "stroke-width": active("golgi") ? 5 : 3 })));
-    for (const [cx, cy] of plant ? [[238, 58], [96, 196]] : [[262, 92], [96, 176]]) svg.append(createSvg("ellipse", { cx, cy, rx: 24, ry: 12, ...paint("mitochondrion", "var(--chart-1)") }),
+    for (const [cx, cy] of plant ? [[238, 58], [96, 211]] : [[262, 92], [196, 206]]) svg.append(createSvg("ellipse", { cx, cy, rx: 24, ry: 12, ...paint("mitochondrion", "var(--chart-1)") }),
       createSvg("path", { d: `M${cx - 16} ${cy}q4-10 8 0t8 0 8 0 8 0`, fill: "none", stroke: "var(--chart-1)" }));
     if (plant) for (const [cx, cy] of [[300, 56], [88, 52]]) svg.append(createSvg("ellipse", { cx, cy, rx: 24, ry: 14, ...paint("chloroplast", "var(--chart-2)") }));
     else for (const [cx, cy] of [[206, 70], [300, 142]]) svg.append(createSvg("circle", { cx, cy, r: 11, ...paint("lysosome", "var(--chart-2)") }));
