@@ -61,110 +61,56 @@
   ];
 
   // 原頁模型：marker 段照常顯示，其後 after 段是匯出失敗的佔位內容，整批換成元件
-  const unitSets = {
-    length: [["km", "km", 1e3], ["m", "m", 1], ["cm", "cm", 1e-2], ["mm", "mm", 1e-3], ["um", "μm", 1e-6], ["nm", "nm", 1e-9], ["fm", "fm", 1e-15]],
-    area: [["m2", "m²", 1], ["cm2", "cm²", 1e-4], ["mm2", "mm²", 1e-6]],
-    volume: [["m3", "m³", 1], ["cm3", "cm³", 1e-6], ["L", "L", 1e-3], ["mL", "mL", 1e-6]],
-    speed: [["mps", "m/s", 1], ["kmph", "km/h", 1 / 3.6]],
-    density: [["kgm3", "kg/m³", 1], ["gcm3", "g/cm³", 1000]]
-  };
-  const unitControl = (key, label, position) => ({ key, label, initial: unitSets.length[position][0],
-    dependsOn: "category", position,
-    optionSets: Object.fromEntries(Object.entries(unitSets).map(([name, units]) => [name, units.map(([value, text]) => [value, text])])),
-    options: unitSets.length.map(([value, text]) => [value, text]) });
-  const checklist = labels => labels.map((label, index) => ({ key: "skill" + (index + 1), label, input: "checkbox", initial: false }));
   const original = (lessonId, messageId) => (marker, after, title, type, controls, provenance, blockKind = "heading") =>
     specs[specs.push({ lessonId, messageId, marker, after, title, type, controls, provenance, blockKind }) - 1];
-  const withFormula = (formula, spec) => { spec.formula = formula; };
-  const physics1 = original("6b12eb86-6660-83ec-ad49-f04b7d5fcc1a", "ad7871d3-99a6-4a69-89f7-4c9ebd80f341");
-  physics1("**互動探索：10 的次方**", 8, "10 的次方", "powerOfTen", [n("power", "次方", -8, 8, 1, -3)], "次方範圍與初值依原頁核對。");
-  physics1("**互動單位換算練習**", 5, "單位換算", "unitConverter", [
-    s("category", "類別", "length", [["length", "長度"], ["area", "面積"], ["volume", "體積"], ["speed", "速率"], ["density", "密度"]]),
-    nInput("value", "原始數值", 1), unitControl("from", "原單位", 0), unitControl("to", "目標單位", 1)], "類別、單位與換算倍率依原頁核對。");
-  physics1("**互動探索：原子與原子核的比例**", 12, "原子與原子核的比例", "atomZoom", [n("exponent", "原子直徑 10ˣ m 的 x", -1, 4, 1, 2)],
-    "直徑比 100,000：1、範圍與初值依原頁核對；圖中原子核放大繪製。");
-  physics1("**學習掌握程度**", 11, "學習掌握程度", "selfAssessment", checklist([
-    "能區分假說、定律、理論及科學模型。", "能辨認操縱變因、應變變因與控制變因。", "能辨認 SI 基本物理量與導出物理量。",
-    "能區分直接測量與間接測量。", "能正確進行科學記號的四則運算。", "能進行長度、面積、體積及複合單位換算。",
-    "能利用 10 的次方比較自然界的尺度。", "能計算原子與原子核的長度及體積比例。", "能解釋科學模型的適用條件與修正原因。",
-    "能理解代表性科學家的貢獻及其研究意義。"]), "十項依原頁核對；勾選狀態不保存。");
-  const physics2 = original("6b12ebe1-f8d0-83e8-a3f0-a8685c440736", "3c56eb28-9382-4cf6-bc47-b0c7dab167ec");
-  physics2("**物質三態的粒子模型**", 1, "物質三態的粒子模型", "particleStates", [{ key: "paused", label: "暫停運動", input: "checkbox", initial: false }],
-    "粒子排列及運動的簡化示意，非實際尺寸或分子動力學模擬。原頁的圖沒有保存下來，這裡依文字說明重畫。");
-  physics2("\\(\\begin{aligned}\nQ&=Z", 12, "改變質子、中子與電子數", "atom", [
-    n("protons", "質子數 p", 1, 20, 1, 6), n("neutrons", "中子數 n", 0, 24, 1, 6), n("electrons", "電子數 e", 0, 20, 1, 6)],
-    "改質子數會換元素，改中子數換同位素，改電子數改變電荷。滑桿範圍為重建設定。", "paragraph");
-  physics2("**探索平方反比定律**", 13, "平方反比定律", "inverseSquare", [n("distance", "距離倍數", 1, 4, 0.5, 1)], "範圍依原頁核對；兩物體質量維持不變。");
-  physics2("**電場方向定義為", 2, "點電荷的電場方向", "fieldDirection", [
-    s("polarity", "場源電荷", "positive", [["positive", "正電荷"], ["negative", "負電荷"]])], "選項與說明依原頁核對。", "paragraph");
-  physics2("**從微觀角度理解彈性**", 5, "彈性的微觀模型", "elasticity", [n("stretch", "壓縮（負）或拉伸（正）", -2, 2, 1, 0)], "五段刻度與說明依原頁核對。");
-  physics2("**學習目標**", 9, "學習目標", "selfAssessment", checklist([
-    "能解釋固、液、氣三態的微觀差異。", "能判斷原子序、質量數、中子數與總電荷。", "能掌握原子、原子核及夸克的結構關係與尺度。",
-    "能使用萬有引力及庫侖定律進行比例計算。", "能判斷電場方向與靜電力方向。", "能解釋原子及原子核的主要束縛作用。",
-    "能解釋中子衰變及其電荷守恆。", "能比較四種基本交互作用的強度與作用範圍。", "能由微觀角度解釋常見的巨觀作用力及物理現象。"]),
-    "九項依原頁核對；勾選狀態不保存。");
-  const physics3 = original("6b12ec91-3d18-83ee-a8b5-e7509fe65158", "ddaeacae-0d96-41ba-8994-29f3e3cf9724");
-  const physics4 = original("6b12ecc9-b364-83e8-af14-0361e15be974", "af6775ea-cf23-4219-8653-651e8f914baf");
-  const physics5 = original("6b12ed3a-82bc-83e8-85a7-e0782598fb92", "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0");
+  // ChatGPT 內建的教學元件沒有原始碼。教材正文以「【互動圖 n】」一行標出原頁位置，整行換成網站自己的版本
   const controlsOf = type => specs.find(spec => spec.type === type).controls;
-  const formulaModel = "原頁這裡是內建互動圖，原始內容沒有保存；改用相同公式的模型，範圍為重建設定。";
-  physics3("**互動演示｜路徑長與位移**", 10, "路徑長與位移", "pathDisplacement", [
-    n("forward", "向右移動", 0, 10, 1, 8, "m"), n("backward", "再向左移動", 0, 10, 1, 3, "m")],
-    "試著讓左右移動的距離相同，觀察位移與路徑長是否都變成零。");
-  withFormula("\\(v = \\frac{d}{t}\\)", physics3("\\(\\boxed{\\text{平均速率}", 3, "平均速率", "averageSpeed", [
-    n("distance", "路徑長 d", 0, 200, 10, 100, "m"), n("duration", "時間 t", 1, 30, 1, 10, "s")], formulaModel, "paragraph"));
-  physics3("**互動演示｜從平均速度逼近瞬時速度**", 12, "從平均速度逼近瞬時速度", "instantVelocity", [
-    n("window", "時間區間 Δt", 0.1, 3, 0.1, 3, "s")], "假設物體位置遵循 x = t²，觀察 t = 2 秒附近的速度。");
-  withFormula("\\(v_f = v_i + at\\)", physics3("重新排列，即可得到等加速度運動的速度公式。", 3, "等加速度運動：速度", "kinematics", controlsOf("kinematics"), formulaModel, "paragraph"));
-  withFormula("\\(\\Delta x = v_i t + \\frac{1}{2}at^2\\)", physics3("\\(\\begin{aligned}\n\\Delta x\n&=\\frac{v_0+", 3, "等加速度運動：位移", "kinematics", controlsOf("kinematics"), formulaModel, "paragraph"));
-  withFormula("\\(h(t) = h_0 + v_0t - \\frac{1}{2}gt^2\\)", physics3("是。物體脫離原本的施力物後", 3, "鉛直上拋與自由落體", "freeFall", controlsOf("freeFall"), formulaModel + "取 g = 9.8 m/s²。", "paragraph"));
-  physics3("**互動演示｜三種圖形同步變化**", 23, "三種圖形同步變化", "motionGraphs", [
-    n("velocity", "初速度 v₀", -6, 6, 1, -2, "m/s"), n("acceleration", "加速度 a", -3, 3, 1, 2, "m/s²")], "初位置設定為 0 m。試著將加速度設為零，或使初速度與加速度方向相反。範圍與初值依原頁核對。");
-  physics3("**學習成果自我評估**", 10, "學習成果自我評估", "selfAssessment", checklist([
-    "能解釋亞里斯多德與伽利略運動觀的差異。", "能說明伽利略的思想實驗、斜面實驗與慣性概念。", "能正確區分位置、路徑長與位移。",
-    "能正確區分平均速率、平均速度與瞬時速度。", "能根據速度與加速度的方向判斷速率變化。", "能使用基礎等速度及等加速度公式。",
-    "能解釋自由落體及其適用條件。", "能判讀 x-t、v-t、a-t 圖的斜率與相關面積。", "能從運動實驗資料建立並檢驗合理的運動模型。"]),
-    "九項依原頁核對；勾選狀態不保存。");
-  physics4("**互動觀察：兩個方向相反的力**", 8, "兩個方向相反的力", "forcePair", [
-    n("right", "向右的力", 0, 12, 1, 10, "N"), n("left", "向左的力", 0, 12, 1, 4, "N")], "範圍與初值依原頁核對。");
-  physics4("**互動比較：不同天體上的質量與重量**", 15, "不同天體上的質量與重量", "planetWeight", [n("mass", "質量", 1, 20, 1, 6, "kg")],
-    "地球 g ≈ 9.8 m/s²，月球 g ≈ 1.62 m/s²。同一物體的質量不因所在地點而改變，但重量會隨當地重力加速度改變。");
-  physics4("**互動觀察：向下施力與正向力**", 7, "向下施力與正向力", "normalForce", [n("press", "向下施加的外力 F", 0, 30, 5, 10, "N")],
-    "質量 2 kg 的物體靜止於水平桌面，g = 10 m/s²。正向力不一定等於重量，必須由受力情況決定。");
-  physics4("**互動實驗：逐漸推動木箱**", 15, "逐漸推動木箱", "friction", [n("push", "水平推力", 0, 25, 1, 8, "N")],
-    "從靜止增加推力，最大靜摩擦力為 15 N，動摩擦力為 10 N。每個滑桿位置均代表重新從靜止增加推力的結果，不模擬木箱已滑動後再降低推力的歷程。");
-  physics4("**互動實驗：彈簧的形變與彈力**", 16, "彈簧的形變與彈力", "springForce", [
-    n("stiffness", "彈力常數 k", 50, 300, 50, 100, "N/m"), n("stretch", "形變量 x", -10, 10, 1, 5, "cm")],
-    "向右為正。改變彈力常數可以觀察圖形斜率的變化。");
-  physics5("**橢圓的幾何結構**", 15, "橢圓的幾何結構", "ellipse", [
-    n("eccentricity", "離心率 e", 0.1, 0.85, 0.05, 0.6), n("angle", "行星位置角", 0, 360, 1, 55, "°")], "範圍與初值依原頁核對。");
-  physics5("**軌道大小與公轉週期**", 11, "軌道大小與公轉週期", "orbitPeriod", [n("axis", "半長軸 a", 0.5, 9, 0.5, 4, "AU")],
-    "以地球的軌道半長軸 1 AU、公轉週期 1 年為基準，近似計算繞太陽公轉的天體週期。");
-  physics5("**萬有引力比例模擬器**", 12, "萬有引力比例模擬器", "gravityRatio", [
-    n("massA", "質量 m₁ 倍率", 0.5, 4, 0.5, 1), n("massB", "質量 m₂ 倍率", 0.5, 4, 0.5, 1), n("distance", "距離倍率", 1, 5, 0.5, 2)],
-    "基準狀態為兩物體質量及距離倍率均為 1。箭頭僅示意引力方向及相對大小，不作精確比例尺。固定質量時，引力與距離的變化見下方圖。");
-  withFormula("\\(F_g = mg\\)", physics5("根據牛頓第二定律，可將重力大小寫為：", 3, "重量", "weight", [n("mass", "質量 m", 1, 20, 1, 5, "kg")], formulaModel, "paragraph"));
-  physics5("**離地高度與重力加速度**", 15, "離地高度與重力加速度", "altitudeGravity", [n("height", "離地高度（地球半徑 R 的倍數）", 0, 4, 0.1, 1)],
-    "圖中虛線圓的半徑依序是地球半徑的 2 到 5 倍。");
-  withFormula("\\(h(t) = h_0 + v_0t - \\frac{1}{2}gt^2\\)", physics5("**自由落體的運動特性**", 3, "自由落體", "freeFall", controlsOf("freeFall"), formulaModel + "取 g = 9.8 m/s²。"));
-  withFormula("\\(F_c = \\frac{mv^2}{r}\\)", physics5("在等速圓周運動中", 3, "向心力", "centripetal", controlsOf("centripetal"), formulaModel, "paragraph"));
-  physics5("**核心能力自我檢查**", 9, "核心能力自我檢查", "selfAssessment", checklist([
-    "能區分地心說、日心說及重要科學家的貢獻。", "能辨認橢圓的中心、焦點、近日點、遠日點與半長軸。", "能理解並應用克卜勒三大定律。",
-    "能正確處理萬有引力的質量及距離比例關係。", "能區分質量、重力、重力加速度與重力場。", "能解釋不同質量物體的自由落體加速度為何相同。",
-    "能解釋衛星運動、向心作用與太空失重。", "能理解牛頓力學如何統整地面運動及天體運動。"]), "八項依原頁核對；勾選狀態不保存。");
+  const builtins = (lessonId, messageId, list) => list.forEach(([title, type, extra = {}], index) => specs.push({ lessonId, messageId,
+    marker: `【互動圖 ${index + 1}】`, title, type, controls: extra.controls ?? controlsOf(type), provenance: "原頁這裡是 ChatGPT 內建的互動圖，沒有原始碼；依原頁畫面與相同公式重做。", ...extra }));
+  const gravity = { formula: "\\(h(t) = h_0 + v_0t - \\frac{1}{2}gt^2\\)" };
+  const organelles = { nucleus: "細胞核", ribosome: "核糖體", rough: "粗糙內質網", smooth: "平滑內質網", golgi: "高基氏體", mitochondrion: "粒線體", membrane: "細胞膜", cytoplasm: "細胞質",
+    lysosome: "溶體", wall: "細胞壁", chloroplast: "葉綠體", vacuole: "中央液泡" };
+  const cell = { controls: [s("kind", "細胞種類", "animal", [["animal", "動物細胞"], ["plant", "植物細胞"]]), s("part", "細胞構造", "nucleus", Object.entries(organelles))] };
+  const graphOf = (graph, max, initial) => ({ graph, controls: [n("x", graph.variable, 0, max, 0.1, initial)] });
+  builtins("6b12ebe1-f8d0-83e8-a3f0-a8685c440736", "3c56eb28-9382-4cf6-bc47-b0c7dab167ec", [["改變質子、中子與電子數", "atom", { controls: [
+    n("protons", "質子數 p", 1, 20, 1, 6), n("neutrons", "中子數 n", 0, 24, 1, 6), n("electrons", "電子數 e", 0, 20, 1, 6)] }]]);
+  builtins("6b12ec91-3d18-83ee-a8b5-e7509fe65158", "ddaeacae-0d96-41ba-8994-29f3e3cf9724", [
+    ["平均速率", "averageSpeed", { formula: "\\(v = \\frac{d}{t}\\)", controls: [n("distance", "路徑長 d", 0, 200, 10, 60, "m"), n("duration", "時間 t", 1, 30, 1, 5, "s")] }],
+    ["等加速度運動：速度", "kinematics", { formula: "\\(v_f = v_i + at\\)" }],
+    ["等加速度運動：位移", "kinematics", { formula: "\\(\\Delta x = v_i t + \\frac{1}{2}at^2\\)" }],
+    ["鉛直上拋與自由落體", "freeFall", gravity]]);
+  builtins("6b12ecc9-b364-83e8-af14-0361e15be974", "af6775ea-cf23-4219-8653-651e8f914baf", [
+    ["牛頓第二定律", "newton2"], ["作用力與反作用力", "newton3"]]);
+  builtins("6b12ed3a-82bc-83e8-85a7-e0782598fb92", "1d022ef8-c2a1-4ef4-be23-f64d963fb3d0", [
+    ["重量", "weight", { formula: "\\(F_g = mg\\)", controls: [n("mass", "質量 m", 1, 20, 1, 5, "kg")] }],
+    ["自由落體", "freeFall", gravity], ["向心力", "centripetal", { formula: "\\(F_c = \\frac{mv^2}{r}\\)" }]]);
+  builtins("6b12ef1b-aec8-83ec-a033-57b883175b0e", "5243d196-8408-46da-9b92-28c1d6d0661d", [["波速、頻率與波長", "waveSpeed"]]);
+  builtins("6b12efad-6370-83ec-8d0c-ed6d348e70e1", "f2002095-6267-4f54-8b57-af35b9042d67", [
+    ["點電荷的電場方向", "fieldDirection", { controls: [s("polarity", "場源電荷", "positive", [["positive", "正電荷"], ["negative", "負電荷"]])] }],
+    ["磁鐵周圍的羅盤指向", "compass", { controls: [n("angle", "羅盤繞磁鐵的位置角", 0, 345, 15, 45, "°"), n("distance", "羅盤與磁鐵中心的距離", 70, 100, 5, 85)] }]]);
+  builtins("6b12ff03-b260-83ee-8930-3517b830c7d0", "92c6b87f-0135-4d06-8b11-7d196708ad9c", [["鹽或糖在水中的溶解", "dissolution"], ["溶解度與飽和狀態", "solubility"]]);
+  builtins("6b12fff4-afb8-83e8-90e9-0b8f8235922f", "b149dabe-2419-40c1-8b85-57122b5bd0e3", [["電解質導電模型", "conductivity"]]);
+  builtins("6b1300ec-eb64-83ee-9c0b-3fce05badcb2", "44d75747-8b22-47a9-9cf0-c2f59a9eae4a", [["水循環", "waterCycle", { controls: [
+    s("stage", "過程", "evaporation", [["evaporation", "蒸發與蒸散"], ["condensation", "凝結"], ["precipitation", "降水"], ["runoff", "地表逕流"], ["groundwater", "入滲與地下水流動"]])] }]]);
+  builtins("6b12ef1c-0aec-83e8-8f64-77f7473426ab", "9607e063-0ded-4803-8c83-e721e513cd2b", [["由化學式計算莫耳質量", "molarMass", { controls: [
+    s("compound", "物質", "CaO2H2", [["H2O", "H₂O"], ["CO2", "CO₂"], ["NaCl", "NaCl"], ["CaO2H2", "Ca(OH)₂"], ["Al2S3O12", "Al₂(SO₄)₃"]])] }]]);
+  builtins("6b127822-c9a4-83ee-b28c-340ebdd4b563", "ee1981f8-33ff-4f50-a7dc-e4c6dc677b58", [["動物細胞與植物細胞的構造", "cellStructure", cell], ["比較動物細胞與植物細胞", "cellStructure", cell]]);
+  builtins("6b12784a-32b8-83ee-a451-3a09be8ffbde", "a5ac5f36-f1b4-4d24-8c3d-288497c30e6e", [["有氧呼吸的物質進出", "respiration", { controls: [n("glucose", "葡萄糖分子數", 1, 4, 1, 2)] }]]);
+  builtins("6af8b310-0274-83ec-8aa9-047161ec20af", "04fd68fc-873b-475e-aa0e-df395977285e", [["鉛直方向的運動", "freeFall", gravity]]);
+  builtins("6b10cf6b-6dec-83e8-88d2-109e7d3aa3cb", "7d8c7254-71ea-4268-a642-f663b5303742", [
+    ["兩曲線所圍成的面積", "functionGraph", graphOf({ variable: "x", x: [-1, 3], y: [-1, 7], shade: [0, 2],
+      curves: [{ name: "y = 2x", f: x => 2 * x }, { name: "y = x²", f: x => x * x }] }, 2, 1)],
+    ["速度與位移", "functionGraph", graphOf({ variable: "t", x: [0, 4.5], y: [-2.5, 2.5], shade: [0, 4],
+      curves: [{ name: "v(t) = t − 2", f: t => t - 2 }, { name: "v = 0", f: () => 0 }] }, 4, 1)]]);
   // 原頁擷取沒有這個元件的程式，依原頁畫面手寫（user 2026-12-09 同意）
   original("6afd5605-635c-83ee-80e0-5bec3e6c7759", "4e7cfd5d-fd24-40a0-bff9-f85bfccaa5c7")(
     "**選擇主量子數", 6, "選擇主量子數", "orbitalShells",
     [s("shell", "主量子數 n", "3", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]])],
     "選項、初值與方框排列依原頁畫面手寫重建。", "paragraph");
   // 只有文字結果、沒有圖的元件
-  const textOnly = new Set(["selfAssessment", "unitConverter", "averageSpeed", "weight"]);
+  const textOnly = new Set(["selfAssessment", "averageSpeed", "weight"]);
   // 沿用原頁座標的圖，畫布大小各自不同
-  const viewBoxes = {
-    pathDisplacement: "0 0 340 133", instantVelocity: "0 0 340 228", motionGraphs: "0 0 340 459", forcePair: "0 0 340 166",
-    planetWeight: "0 0 340 192", normalForce: "0 0 340 220", friction: "0 0 340 115", springForce: "0 0 340 345",
-    ellipse: "0 -30 360 305", orbitPeriod: "0 0 340 214", gravityRatio: "0 0 340 330", altitudeGravity: "0 0 340 210"
-  };
+  const viewBoxes = { cellStructure: "0 0 400 260", waterCycle: "0 0 400 250", functionGraph: "0 0 400 260" };
   let nextWidgetId = 0;
 
   function n(key, label, min, max, step, initial, unit = "") {
@@ -514,13 +460,6 @@
       criticalAngleButton.setAttribute("aria-label", "將入射角設為計算出的臨界角");
       controlsNode.append(criticalAngleButton);
     }
-    if (spec.type === "gravityRatio") {
-      const baseline = document.createElement("button");
-      baseline.type = "button";
-      baseline.textContent = "恢復基準狀態";
-      baseline.addEventListener("click", () => { for (const control of spec.controls) setValue(control, 1); });
-      controlsNode.append(baseline);
-    }
     controlsNode.append(reset);
     const output = document.createElement("output");
     output.className = "visualization-output";
@@ -588,31 +527,15 @@
         return;
       }
       const state = evaluate(spec.type, values, spec, sourceParameters);
-      // 粒子圖暫停時只切換動畫狀態；重畫會讓粒子跳回起點
-      if (spec.type === "particleStates" && svg.childElementCount) {
-        for (const particle of svg.querySelectorAll(".particle")) particle.classList.toggle("paused", state.paused);
-      } else svg.replaceChildren();
-      if (!svg.childElementCount) draw(spec.type, state, values, svg, spec);
+      svg.replaceChildren();
+      draw(spec.type, state, values, svg, spec);
       output.textContent = state.summary;
       svg.setAttribute("aria-label", `${spec.title}。${state.summary}`);
     }
-    // 選項隨另一個控制改變時（換算類別換了，單位清單要跟著換），重填下拉選單
-    function refreshDependents(changed) {
-      for (const binding of controls) {
-        const { control, select } = binding;
-        if (control.dependsOn !== changed) continue;
-        const options = control.optionSets[values[changed]];
-        select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
-        values[control.key] = options[control.position][0];
-        select.value = values[control.key];
-      }
-    }
     function setValue(control, value, exact = false) {
       if (control.options) {
-        const options = control.dependsOn ? control.optionSets[values[control.dependsOn]] : control.options;
-        if (!options.some(([key]) => key === String(value))) return;
+        if (!control.options.some(([key]) => key === String(value))) return;
         values[control.key] = String(value);
-        refreshDependents(control.key);
         if (spec.type === "geometricRatio" && control.key === "preset" && value !== "custom") values.ratio = Number(value);
       } else {
         if (control.input === "checkbox") values[control.key] = Boolean(value);
@@ -685,7 +608,6 @@
         if (binding.numberInput) binding.numberInput.value = current;
         if (binding.select) binding.select.value = current;
         if (binding.checkbox) binding.checkbox.checked = Boolean(initial);
-        refreshDependents(binding.control.key);
       }
       update();
     });
@@ -749,24 +671,50 @@
         return { ...result, summary: `本金 1,000 元、年利率 ${result.ratePercent}%；${result.frequency.toLocaleString("zh-TW")} 次計息本利和 $${result.amount.toFixed(4)}；連續複利 $${result.continuous.toFixed(4)}。` };
       }
       case "selfAssessment": return calculateSelfAssessment(v, spec.controls.length);
-      case "powerOfTen": return { power: v.power, summary: `10${sup(v.power)} = ${quantity(10 ** v.power)}` };
-      case "unitConverter": {
-        const units = unitSets[v.category];
-        const [, fromText, fromSize] = units.find(([key]) => key === v.from);
-        const [, toText, toSize] = units.find(([key]) => key === v.to);
-        const ratio = fromSize / toSize, converted = v.value * ratio;
-        // 溢位或下溢（小到失去精度）都不給數字
-        if (!Number.isFinite(converted) || v.value !== 0 && Math.abs(converted) < 2.2250738585072014e-308) return { summary: "換算結果超出可表示範圍。" };
-        return { summary: `${quantity(v.value)} ${fromText} = ${quantity(converted)} ${toText}（換算倍率 × ${quantity(ratio)}）` };
+      case "functionGraph": {
+        const { graph } = spec, step = 0.001;
+        let signed = 0, area = 0;
+        for (let i = 0; i < Math.round(v.x / step); i++) {
+          const gap = graph.curves[0].f((i + 0.5) * step) - graph.curves[1].f((i + 0.5) * step);
+          signed += gap * step;
+          area += Math.abs(gap) * step;
+        }
+        const at = `${graph.variable} = ${v.x.toFixed(1)}`;
+        return { graph, x: v.x, summary: graph.variable === "t"
+          ? `${at} 秒：速度 = ${graph.curves[0].f(v.x).toFixed(1)}；從 0 秒起的位移 = ${signed.toFixed(2)}，路徑長 = ${area.toFixed(2)}。`
+          : `${at}：2x = ${(2 * v.x).toFixed(2)}，x² = ${(v.x * v.x).toFixed(2)}；從 0 到 ${v.x.toFixed(1)} 所圍面積 ≈ ${area.toFixed(3)}（到 x = 2 時為 4/3）。` };
       }
-      case "atomZoom": {
-        const atom = 10 ** v.exponent, nucleus = atom / 1e5 * 1000;
-        return { atom, nucleus, summary: `原子直徑 ${quantity(atom)} m 時，原子核直徑約 ${quantity(nucleus)} mm（比例 100,000：1）。` };
+      case "compass": {
+        // 磁鐵沿 x 軸、N 極在右；以兩極的磁場疊加決定羅盤指向
+        const place = v.angle * Math.PI / 180, x = v.distance * Math.cos(place), y = v.distance * Math.sin(place);
+        const from = (px, sign) => { const [dx, dy] = [x - px, y]; const r = Math.hypot(dx, dy) ** 3; return [sign * dx / r, sign * dy / r]; };
+        const [north, south] = [from(45, 1), from(-45, -1)];
+        const direction = Math.atan2(north[1] + south[1], north[0] + south[0]);
+        const degrees = Math.round((direction * 180 / Math.PI + 360) % 360);
+        return { x, y, direction, summary: `羅盤在位置角 ${v.angle}° 處，N 極指向與水平右方夾 ${degrees}°（逆時針）。羅盤 N 極順著磁場方向：在磁鐵外由 N 極指向 S 極。` };
       }
-      case "particleStates": return { paused: v.paused, summary: v.paused ? "運動已暫停。" : "固態在原位振動；液態緊鄰但可移動；氣態相距很遠、自由運動。" };
-      case "inverseSquare": {
-        const share = 1 / v.distance ** 2;
-        return { share, distance: v.distance, summary: `距離 ${v.distance} 倍：引力剩餘 ${(share * 100).toFixed(2)}%，F′ = F₀ / ${quantity(v.distance ** 2)}。` };
+      case "molarMass": {
+        const masses = { H: 1.008, C: 12.01, O: 16.00, Na: 22.99, Al: 26.98, S: 32.07, Cl: 35.45, Ca: 40.08 };
+        const rows = [...v.compound.matchAll(/([A-Z][a-z]?)(\d*)/g)].map(([, element, count]) => ({ element, count: Number(count || 1), mass: masses[element] }));
+        const total = rows.reduce((sum, row) => sum + row.count * row.mass, 0);
+        return { rows, total, summary: `${rows.map(row => `${row.element}：${row.count} × ${row.mass.toFixed(2)}`).join("；")}；莫耳質量 = ${total.toFixed(2)} g/mol。` };
+      }
+      case "respiration": {
+        const count = v.glucose;
+        return { count, summary: `${count} 個葡萄糖分子 + ${count * 6} 個氧分子 → ${count * 6} 個二氧化碳分子 + ${count * 6} 個水分子 + 能量（部分儲存於 ATP，其餘以熱散失）。` };
+      }
+      case "waterCycle": {
+        const notes = { evaporation: "太陽能使水面與植物體內的水變成看不見的水蒸氣，進入大氣。", condensation: "水蒸氣上升降溫，凝結成小水滴或冰晶，形成雲。",
+          precipitation: "雲中的水滴或冰晶變大後，以雨、雪等形式落回地表。", runoff: "水受重力作用沿地表流動，匯入河川、湖泊與海洋。", groundwater: "水滲入土壤與岩層，成為地下水，再緩慢流向水體。" };
+        return { stage: v.stage, summary: notes[v.stage] };
+      }
+      case "cellStructure": {
+        const notes = { nucleus: "儲存 DNA，遺傳資訊由此指引核糖體合成蛋白質。", ribosome: "依遺傳資訊合成蛋白質。", rough: "表面附有核糖體，協助蛋白質的合成與加工。", smooth: "與脂質合成等作用有關，表面沒有核糖體。",
+          golgi: "進一步加工、分類與包裝蛋白質，再由囊泡送出。", mitochondrion: "進行有氧呼吸，將養分的能量轉換成 ATP。", membrane: "區隔細胞內外，控制物質進出。", cytoplasm: "細胞膜以內、細胞核以外的部分，許多化學反應在此進行。",
+          lysosome: "含分解酵素，分解老舊構造與吞入的物質。", wall: "位於細胞膜外側，主要成分是纖維素，提供支撐與保護。", chloroplast: "進行光合作用，將光能轉換成化學能。", vacuole: "占植物細胞大部分體積，儲存水分與物質並維持形狀。" };
+        const missing = v.kind === "animal" ? ["wall", "chloroplast", "vacuole"] : ["lysosome"];
+        const absent = missing.includes(v.part), name = organelles[v.part];
+        return { kind: v.kind, part: v.part, summary: absent ? `${name}：典型的${v.kind === "animal" ? "動物" : "植物"}細胞沒有這個構造，切換細胞種類就能看到。` : `${name}：${notes[v.part]}` };
       }
       case "orbitalShells": {
         const shell = Number(v.shell);
@@ -775,51 +723,8 @@
       }
       case "fieldDirection": return { polarity: v.polarity, summary: v.polarity === "positive"
         ? "正電荷產生的電場方向向外，因此會排斥其他正電荷。" : "負電荷產生的電場方向向內，因此會吸引其他正電荷。" };
-      case "elasticity": return { stretch: v.stretch, summary: v.stretch < 0 ? "壓縮：粒子距離縮短，產生抵抗進一步壓縮的恢復作用。"
-        : v.stretch > 0 ? "拉伸：粒子距離增大，產生抵抗進一步拉伸的恢復作用。" : "平衡：粒子在平衡位置附近，吸引與排斥作用達到平衡。" };
-      case "pathDisplacement": {
-        const d = v.forward - v.backward;
-        return { ...v, displacement: d, summary: `路徑長 ${v.forward + v.backward} m；位移 ${d > 0 ? "+" : ""}${d} m。算式：路徑長 ${v.forward} + ${v.backward}，位移 ${v.forward} − ${v.backward}。` };
-      }
       case "averageSpeed": return { summary: `v = d / t = ${v.distance} / ${v.duration} = ${(v.distance / v.duration).toFixed(2)} m/s。` };
-      case "instantVelocity": return { ...v,
-        summary: `Δt = ${v.window.toFixed(1)} s：橘線平均速度 ${(4 + v.window).toFixed(2)} m/s；灰虛線瞬時速度 4.00 m/s。算式：(${((2 + v.window) ** 2).toFixed(2)} − 4) / ${v.window.toFixed(1)}。` };
-      case "motionGraphs": return { ...v,
-        summary: `5 秒後：位置 ${5 * v.velocity + 12.5 * v.acceleration} m；速度 ${v.velocity + 5 * v.acceleration} m/s；加速度 ${v.acceleration} m/s²。` };
-      case "forcePair": {
-        const net = v.right - v.left;
-        return { ...v, net, summary: `合力 ${net > 0 ? "+" : ""}${net} N（向右為正）；` + (net === 0 ? "兩力互相抵銷。" : `方向向${net > 0 ? "右" : "左"}。`) + `算式：${v.right} − ${v.left}。` };
-      }
-      case "planetWeight": return { ...v,
-        summary: `地球重量 ${(v.mass * 9.8).toFixed(1)} N；月球重量 ${(v.mass * 1.62).toFixed(2)} N；質量都是 ${v.mass} kg。` };
-      case "normalForce": return { ...v, summary: `正向力 ${20 + v.press} N（N = mg + F = 20 + ${v.press}）。` };
-      case "friction": {
-        const sliding = v.push > 15;
-        const friction = sliding ? 10 : v.push;
-        const net = v.push - friction;
-        return { ...v, friction, summary: `摩擦力 ${friction} N；水平合力 ${net} N。` + (sliding ? "木箱已滑動，受到動摩擦力並向右加速。"
-          : v.push === 15 ? "達最大靜摩擦力，處於即將滑動的臨界狀態。" : "木箱保持靜止，靜摩擦力抵銷水平推力。") };
-      }
-      case "springForce": {
-        const force = -v.stiffness * v.stretch / 100;
-        return { ...v, force, summary: `彈力大小 ${Number(Math.abs(force).toFixed(2))} N；帶方向 ${Number(force.toFixed(2))} N（向右為正）。算式：−${v.stiffness} × (${v.stretch / 100} m)。` };
-      }
-      case "ellipse": {
-        const a = 128, e = v.eccentricity, b = a * Math.sqrt(1 - e * e), c = a * e, radians = v.angle * Math.PI / 180;
-        const x = 180 + a * Math.cos(radians), y = 125 - b * Math.sin(radians);
-        const r1 = Math.hypot(x - 180 + c, y - 125) / a, r2 = Math.hypot(x - 180 - c, y - 125) / a;
-        return { a, b, c, x, y, summary: `PF₁ = ${r1.toFixed(2)}a；PF₂ = ${r2.toFixed(2)}a；總和 ${(r1 + r2).toFixed(2)}a。` };
-      }
-      case "orbitPeriod": return { ...v, summary: `半長軸 ${v.axis.toFixed(1)} AU 時，公轉週期 ${(v.axis ** 1.5).toFixed(2)} 年。` };
-      case "gravityRatio": {
-        const ratio = v.massA * v.massB / v.distance ** 2;
-        return { ...v, ratio, summary: `萬有引力為 F₀ 的 ${ratio.toFixed(4)} 倍。算式：${v.massA} × ${v.massB} / ${v.distance}²。` };
-      }
       case "weight": return { summary: `F_g = mg = ${v.mass} × 10 = ${10 * v.mass} N。` };
-      case "altitudeGravity": {
-        const radius = 1 + v.height;
-        return { radius, summary: `距地心 ${radius.toFixed(1)}R：重力加速度為地表的 ${(100 / radius ** 2).toFixed(2)}%，約 ${(10 / radius ** 2).toFixed(2)} m/s²。算式：10 / ${radius.toFixed(1)}² m/s²。` };
-      }
       case "kinematics": {
         const { initialVelocityMetersPerSecond: vi, accelerationMetersPerSecondSquared: a, timeSeconds: t } = v;
         const domainEnd = Math.max(t, 0.5);
@@ -1107,25 +1012,14 @@
       case "piPolygon": drawPiPolygon(svg, state); break;
       case "partialGeometricSum": drawPartialSum(svg, state); break;
       case "compoundInterest": drawCompoundInterest(svg, state); break;
-      case "pathDisplacement": drawPathDisplacement(svg, state); break;
-      case "instantVelocity": drawInstantVelocity(svg, state); break;
-      case "motionGraphs": drawMotionGraphs(svg, state); break;
-      case "forcePair": drawForcePair(svg, state); break;
-      case "planetWeight": drawPlanetWeight(svg, state); break;
-      case "normalForce": drawNormalForce(svg, state); break;
-      case "friction": drawFriction(svg, state); break;
-      case "springForce": drawSpringForce(svg, state); break;
-      case "ellipse": drawEllipse(svg, state); break;
-      case "orbitPeriod": drawOrbitPeriod(svg, state); break;
-      case "gravityRatio": drawGravityRatio(svg, state); break;
-      case "altitudeGravity": drawAltitudeGravity(svg, state); break;
-      case "powerOfTen": drawPowerOfTen(svg, state); break;
-      case "atomZoom": drawAtomZoom(svg, state); break;
-      case "particleStates": drawParticleStates(svg, state); break;
-      case "inverseSquare": drawInverseSquare(svg, state); break;
       case "fieldDirection": drawFieldDirection(svg, state); break;
+      case "functionGraph": drawFunctionGraph(svg, state); break;
+      case "compass": drawCompass(svg, state); break;
+      case "molarMass": drawMolarMass(svg, state); break;
+      case "respiration": drawRespiration(svg, state); break;
+      case "waterCycle": drawWaterCycle(svg, state); break;
+      case "cellStructure": drawCellStructure(svg, state); break;
       case "orbitalShells": drawOrbitalShells(svg, state); break;
-      case "elasticity": drawElasticity(svg, state); break;
       default: throw new RangeError(`沒有圖形繪製器：${type}`);
     }
   }
@@ -1212,8 +1106,9 @@
       createSvg("line", { x1: x0, x2: x0 + width, y1: top + height, y2: top + height, class: "visualization-axis" }));
     text(svg, x0, top + height + 24, "0");
     text(svg, x0 + width, top + height + 24, "1");
-    text(svg, cursor, top - 6, `Sₙ = ${state.sum.toFixed(4)}`);
-    text(svg, x0 + width, 202, `剩餘 ${state.remainder.toFixed(4)}`);
+    // 靠近右緣時往內移，字才不會被畫布切掉
+    text(svg, Math.min(cursor, 345), top - 6, `Sₙ = ${state.sum.toFixed(4)}`);
+    text(svg, 345, 202, `剩餘 ${state.remainder.toFixed(4)}`);
   }
 
   function drawCompoundInterest(svg, state) {
@@ -1509,43 +1404,102 @@
     const [digits, exponent] = value.toExponential(6).split("e");
     return `${Number(digits)} × 10${sup(Number(exponent))}`;
   }
-  function drawPowerOfTen(svg, state) {
-    const x = power => 30 + (power + 8) * 21.25;
-    svg.append(createSvg("line", { x1: 30, x2: 370, y1: 120, y2: 120, class: "visualization-axis" }));
-    for (let power = -8; power <= 8; power++) svg.append(createSvg("line", { x1: x(power), x2: x(power), y1: 113, y2: 127, class: "visualization-axis" }));
-    svg.append(createSvg("circle", { cx: x(state.power), cy: 120, r: 9, class: "visualization-marker" }));
-    text(svg, x(-8), 150, "10⁻⁸"); text(svg, x(0), 150, "1"); text(svg, x(8), 150, "10⁸");
-    text(svg, 200, 70, "10" + sup(state.power));
+  function drawFunctionGraph(svg, state) {
+    const { graph } = state, [x0, x1, y0, y1] = [40, 380, 230, 20];
+    const px = x => x0 + (x - graph.x[0]) / (graph.x[1] - graph.x[0]) * (x1 - x0), py = y => y0 - (y - graph.y[0]) / (graph.y[1] - graph.y[0]) * (y0 - y1);
+    const points = (f, from, to) => Array.from({ length: 81 }, (_, i) => from + (to - from) * i / 80).map(x => `${px(x).toFixed(1)},${py(f(x)).toFixed(1)}`);
+    const [top, bottom] = graph.curves;
+    for (const [end, opacity] of [[graph.shade[1], .1], [state.x, .3]]) if (end > graph.shade[0]) svg.append(createSvg("polygon", {
+      points: [...points(top.f, graph.shade[0], end), ...points(bottom.f, graph.shade[0], end).reverse()].join(" "), fill: "var(--chart-0)", "fill-opacity": opacity }));
+    for (let x = Math.ceil(graph.x[0]); x <= graph.x[1]; x++) { line(svg, px(x), y0, px(x), y1, "var(--line)"); text(svg, px(x), y0 + 16, String(x)); }
+    for (let y = Math.ceil(graph.y[0]); y <= graph.y[1]; y++) { line(svg, x0, py(y), x1, py(y), "var(--line)"); svg.append(createSvg("text", { x: x0 - 6, y: py(y) + 4, class: "visualization-label", "text-anchor": "end" }, String(y))); }
+    line(svg, x0, py(0), x1, py(0), "var(--ink)");
+    line(svg, px(0), y0, px(0), y1, "var(--ink)");
+    const inside = f => { let [from, to] = graph.x; while (f(from) > graph.y[1] || f(from) < graph.y[0]) from += .01; while (f(to) > graph.y[1] || f(to) < graph.y[0]) to -= .01; return [from, to]; };
+    graph.curves.forEach((curve, index) => {
+      const [from, to] = inside(curve.f);
+      svg.append(createSvg("polyline", { points: points(curve.f, from, to).join(" "), fill: "none", stroke: `var(--chart-${index})`, "stroke-width": 2.5, "stroke-dasharray": index ? "6 4" : "none" }));
+      svg.append(createSvg("text", { x: 60 + index * 120, y: 14, class: "visualization-label", style: `fill:var(--chart-${index})` }, `${index ? "- - " : "—— "}${curve.name}`));
+      svg.append(createSvg("circle", { cx: px(state.x), cy: py(curve.f(state.x)), r: 4.5, fill: `var(--chart-${index})` }));
+    });
+    line(svg, px(state.x), y0, px(state.x), y1, "var(--muted)", { "stroke-dasharray": "3 3" });
   }
-  function drawAtomZoom(svg, state) {
-    svg.append(createSvg("circle", { cx: 200, cy: 100, r: 80, fill: "var(--wash)", stroke: "var(--chart-0)", "stroke-width": 2 }),
-      createSvg("circle", { cx: 200, cy: 100, r: 5, fill: "var(--chart-1)" }),
-      createSvg("line", { x1: 120, x2: 280, y1: 196, y2: 196, class: "visualization-axis" }),
-      createSvg("line", { x1: 205, x2: 300, y1: 96, y2: 70, class: "visualization-grid" }));
-    text(svg, 336, 66, `原子核 ${quantity(state.nucleus)} mm`);
-    text(svg, 200, 213, `原子直徑 ${quantity(state.atom)} m`);
+
+  function drawCompass(svg, state) {
+    const [cx, cy] = [200, 110];
+    svg.append(createSvg("rect", { x: cx - 45, y: cy - 12, width: 45, height: 24, fill: "var(--chart-0)" }), createSvg("rect", { x: cx, y: cy - 12, width: 45, height: 24, fill: "var(--chart-1)" }));
+    for (const [x, label] of [[-24, "S"], [24, "N"]]) svg.append(createSvg("text", { x: cx + x, y: cy + 5, class: "visualization-label", "text-anchor": "middle", style: "fill:var(--paper)" }, label));
+    const [x, y] = [cx + state.x, cy - state.y], [dx, dy] = [15 * Math.cos(state.direction), -15 * Math.sin(state.direction)];
+    svg.append(createSvg("circle", { cx: x, cy: y, r: 20, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 1.5 }));
+    line(svg, x, y, x - dx, y - dy, "var(--muted)", { "stroke-width": 4 });
+    arrow(svg, x, y, x + dx, y + dy, "var(--chart-1)");
+    svg.append(createSvg("text", { x: 12, y: 212, class: "visualization-label" }, "羅盤的橘紅色箭頭是指針 N 極"));
   }
-  function drawParticleStates(svg, state) {
-    // 固態整齊緊鄰、液態緊鄰但錯亂、氣態分散
-    const layouts = [
-      ["固態", Array.from({ length: 16 }, (_, i) => [i % 4 * 22 + 12, Math.floor(i / 4) * 22 + 78])],
-      ["液態", [[14, 144], [36, 140], [58, 145], [80, 141], [22, 122], [45, 119], [68, 124], [85, 116], [14, 101], [33, 98], [55, 103], [77, 96], [24, 79], [50, 80]]],
-      ["氣態", [[16, 44], [70, 40], [40, 74], [82, 92], [18, 110], [60, 130], [34, 144], [80, 142]]]
-    ];
-    layouts.forEach(([label, points], column) => {
-      const left = 22 + column * 128;
-      svg.append(createSvg("rect", { x: left, y: 20, width: 100, height: 150, rx: 6, fill: "none", stroke: "var(--line)", "stroke-width": 1.5 }));
-      points.forEach(([x, y], index) => svg.append(createSvg("circle", { cx: left + x, cy: Math.max(30, y), r: 8,
-        fill: "var(--chart-0)", class: `particle particle-${column}${state.paused ? " paused" : ""}`, style: `animation-delay:-${index * 0.37}s` })));
-      text(svg, left + 50, 196, label);
+
+  function drawMolarMass(svg, state) {
+    const colors = ["var(--chart-0)", "var(--chart-1)", "var(--chart-2)"], columns = [60, 140, 230, 340];
+    ["元素", "個數", "原子莫耳質量", "小計（g/mol）"].forEach((label, i) => text(svg, columns[i], 26, label));
+    line(svg, 20, 36, 380, 36);
+    state.rows.forEach((row, i) => [row.element, `× ${row.count}`, row.mass.toFixed(2), (row.count * row.mass).toFixed(2)].forEach((value, k) => text(svg, columns[k], 60 + i * 26, value)));
+    const y = 66 + state.rows.length * 26;
+    line(svg, 20, y - 8, 380, y - 8);
+    text(svg, 230, y + 12, "莫耳質量");
+    text(svg, 340, y + 12, state.total.toFixed(2));
+    let x = 20;
+    state.rows.forEach((row, i) => {
+      const width = 360 * row.count * row.mass / state.total;
+      svg.append(createSvg("rect", { x, y: y + 28, width, height: 22, fill: colors[i], stroke: "var(--paper)" }));
+      if (width > 24) svg.append(createSvg("text", { x: x + width / 2, y: y + 44, class: "visualization-label", "text-anchor": "middle", style: "fill:var(--paper)" }, row.element));
+      x += width;
     });
   }
-  function drawInverseSquare(svg, state) {
-    svg.append(createSvg("rect", { x: 45, y: 90, width: 310, height: 34, rx: 6, fill: "var(--wash)", stroke: "var(--line)" }),
-      createSvg("rect", { x: 45, y: 90, width: 310 * state.share, height: 34, rx: 6, fill: "var(--chart-0)" }));
-    text(svg, 200, 60, `距離 ${state.distance} 倍`);
-    text(svg, 200, 160, `引力 ${(state.share * 100).toFixed(2)}%`);
+
+  function drawRespiration(svg, state) {
+    svg.append(createSvg("ellipse", { cx: 200, cy: 105, rx: 62, ry: 42, fill: "var(--chart-1)", "fill-opacity": .15, stroke: "var(--chart-1)", "stroke-width": 2 }),
+      createSvg("path", { d: "M152 105q12-34 24 0t24 0 24 0 24 0", fill: "none", stroke: "var(--chart-1)", "stroke-width": 2 }));
+    text(svg, 200, 170, "粒線體");
+    [["葡萄糖", `${state.count} C₆H₁₂O₆`, 70], ["氧", `${state.count * 6} O₂`, 140]].forEach(([name, amount, y]) => { text(svg, 62, y - 8, name); text(svg, 62, y + 10, amount); arrow(svg, 104, y, 134, 105 + (y - 105) * .4, "var(--chart-0)"); });
+    [["二氧化碳", `${state.count * 6} CO₂`, 50], ["水", `${state.count * 6} H₂O`, 105], ["能量", "ATP＋熱", 160]].forEach(([name, amount, y]) => { text(svg, 340, y - 8, name); text(svg, 340, y + 10, amount); arrow(svg, 266, 105 + (y - 105) * .4, 298, y, "var(--chart-2)"); });
   }
+
+  function drawWaterCycle(svg, state) {
+    svg.append(createSvg("path", { d: "M0 200H175L230 150 290 105 340 135 400 95V250H0Z", fill: "var(--chart-2)", "fill-opacity": .18, stroke: "var(--chart-2)" }),
+      createSvg("path", { d: "M0 185H180L160 225H0Z", fill: "var(--chart-0)", "fill-opacity": .3, stroke: "var(--chart-0)" }),
+      createSvg("path", { d: "M200 232H400", stroke: "var(--chart-0)", "stroke-width": 8, "stroke-opacity": .35, "stroke-dasharray": "14 5" }),
+      createSvg("path", { d: "M185 66a18 18 0 0 1 4-35 26 26 0 0 1 48-8 22 22 0 0 1 40 12 16 16 0 0 1-2 31Z", fill: "var(--paper)", stroke: "var(--muted)", "stroke-width": 1.5 }),
+      createSvg("circle", { cx: 45, cy: 40, r: 18, fill: "var(--chart-1)", "fill-opacity": .5, stroke: "var(--chart-1)" }));
+    text(svg, 80, 209, "地表水"); text(svg, 320, 205, "陸地與植物"); text(svg, 300, 247, "地下水"); text(svg, 231, 52, "大氣（雲）"); text(svg, 45, 74, "太陽");
+    const paths = { evaporation: [[70, 180, 150, 80], [110, 182, 180, 86], [340, 130, 280, 78]], condensation: [[150, 100, 185, 60], [290, 100, 270, 62]],
+      precipitation: [[215, 74, 215, 145], [240, 74, 240, 135], [265, 74, 265, 118]], runoff: [[300, 120, 235, 158], [225, 164, 178, 196]], groundwater: [[330, 150, 330, 222], [290, 232, 190, 224]] };
+    for (const [stage, arrows] of Object.entries(paths)) for (const points of arrows) {
+      if (stage === state.stage) arrow(svg, ...points, "var(--chart-1)");
+      else line(svg, ...points, "var(--muted)", { "stroke-dasharray": "3 4", "stroke-opacity": .6 });
+    }
+  }
+
+  function drawCellStructure(svg, state) {
+    const plant = state.kind === "plant", active = part => state.part === part;
+    const paint = (part, color, extra = {}) => ({ fill: color, "fill-opacity": active(part) ? .75 : .18, stroke: active(part) ? "var(--ink)" : color, "stroke-width": active(part) ? 3 : 1.5, ...extra });
+    const outline = (part, color, tag, attrs) => svg.append(createSvg(tag, { ...attrs, fill: "none", stroke: active(part) ? "var(--ink)" : color, "stroke-width": active(part) ? 6 : 3 }));
+    const body = plant ? ["rect", { x: 62, y: 22, width: 276, height: 206, rx: 14 }] : ["ellipse", { cx: 200, cy: 125, rx: 145, ry: 102 }];
+    svg.append(createSvg(body[0], { ...body[1], ...paint("cytoplasm", "var(--chart-0)", { stroke: "none", "fill-opacity": active("cytoplasm") ? .35 : .07 }) }));
+    if (plant) outline("wall", "var(--chart-2)", "rect", { x: 54, y: 14, width: 292, height: 222, rx: 18 });
+    outline("membrane", "var(--chart-0)", ...body);
+    if (plant) svg.append(createSvg("rect", { x: 178, y: 92, width: 140, height: 106, rx: 34, ...paint("vacuole", "var(--chart-0)") }));
+    svg.append(createSvg("circle", { cx: 130, cy: 120, r: 34, ...paint("nucleus", "var(--chart-1)") }), createSvg("circle", { cx: 138, cy: 114, r: 10, fill: "var(--chart-1)", "fill-opacity": .6 }));
+    const folds = (part, x, y, width) => [0, 1, 2].forEach(i => svg.append(createSvg("path", { d: `M${x} ${y + i * 9}q${width / 4}-8 ${width / 2} 0t${width / 2} 0`, fill: "none", stroke: active(part) ? "var(--ink)" : "var(--chart-1)", "stroke-width": active(part) ? 4 : 2 })));
+    folds("rough", 106, 164, 60);
+    [[112, 160], [126, 172], [142, 160], [158, 176], [172, 62], [186, 74], [92, 78], [104, 66]].forEach(([cx, cy]) => svg.append(createSvg("circle", { cx, cy, r: active("ribosome") ? 5 : 3, ...paint("ribosome", "var(--ink)", { "fill-opacity": active("ribosome") ? 1 : .5, "stroke-width": 0 }) })));
+    folds("smooth", 128, 46, 52);
+    const golgi = plant ? [206, 200] : [236, 176];
+    [0, 1, 2].forEach(i => svg.append(createSvg("path", { d: `M${golgi[0]} ${golgi[1] + i * 8}q22 9 44 0`, fill: "none", stroke: active("golgi") ? "var(--ink)" : "var(--chart-2)", "stroke-width": active("golgi") ? 5 : 3 })));
+    for (const [cx, cy] of plant ? [[238, 58], [96, 196]] : [[262, 92], [96, 176]]) svg.append(createSvg("ellipse", { cx, cy, rx: 24, ry: 12, ...paint("mitochondrion", "var(--chart-1)") }),
+      createSvg("path", { d: `M${cx - 16} ${cy}q4-10 8 0t8 0 8 0 8 0`, fill: "none", stroke: "var(--chart-1)" }));
+    if (plant) for (const [cx, cy] of [[300, 56], [88, 52]]) svg.append(createSvg("ellipse", { cx, cy, rx: 24, ry: 14, ...paint("chloroplast", "var(--chart-2)") }));
+    else for (const [cx, cy] of [[206, 70], [300, 142]]) svg.append(createSvg("circle", { cx, cy, r: 11, ...paint("lysosome", "var(--chart-2)") }));
+    text(svg, 200, 254, `${plant ? "植物" : "動物"}細胞示意圖：粗黑線標出「${organelles[state.part]}」`);
+  }
+
   function drawFieldDirection(svg, state) {
     const positive = state.polarity === "positive", color = positive ? "var(--chart-1)" : "var(--chart-0)";
     for (let index = 0; index < 12; index++) {
@@ -1557,211 +1511,10 @@
     svg.append(createSvg("circle", { cx: 200, cy: 110, r: 20, fill: color }));
     svg.append(createSvg("text", { x: 200, y: 115, class: "visualization-label", "text-anchor": "middle", style: "fill:var(--paper)" }, positive ? "+" : "−"));
   }
-  function drawElasticity(svg, state) {
-    const xs = Array.from({ length: 6 }, (_, i) => 200 + (i - 2.5) * (44 + state.stretch * 9));
-    for (let i = 0; i < 5; i++) {
-      const step = (xs[i + 1] - xs[i]) / 6;
-      const points = [0, 1, 2, 3, 4, 5, 6].map(k => `${xs[i] + step * k},${110 + (k % 6 ? (k % 2 ? -9 : 9) : 0)}`).join(" ");
-      svg.append(createSvg("polyline", { points, fill: "none", stroke: "var(--muted)", "stroke-width": 1.5 }));
-    }
-    xs.forEach(x => svg.append(createSvg("circle", { cx: x, cy: 110, r: 9, fill: "var(--chart-0)" })));
-    text(svg, 200, 180, state.stretch < 0 ? "壓縮" : state.stretch > 0 ? "拉伸" : "平衡");
-  }
 
   function line(svg, x1, y1, x2, y2, stroke = "var(--muted)", extra = {}) {
     svg.append(createSvg("line", { x1, y1, x2, y2, stroke, "stroke-width": 1.5, ...extra }));
   }
-  function dot(svg, cx, cy, r = 5, fill = "var(--chart-0)") { svg.append(createSvg("circle", { cx, cy, r, fill })); }
-  function ring(svg, cx, cy, r, extra = {}) {
-    svg.append(createSvg("circle", { cx, cy, r, fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, ...extra }));
-  }
-  function box(svg, x, y, width, height) {
-    svg.append(createSvg("rect", { x, y, width, height, rx: 5, fill: "var(--wash)", stroke: "var(--muted)", "stroke-width": 1.5 }));
-  }
-  // 力的大小為零時不畫箭頭，否則只剩一個尖端
-  function forceArrow(svg, x1, y1, x2, y2, color) { if (Math.hypot(x2 - x1, y2 - y1) >= 1) arrow(svg, x1, y1, x2, y2, color); }
-  function trace(svg, points, stroke = "var(--chart-0)", extra = {}) {
-    svg.append(createSvg("polyline", { points: points.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" "),
-      fill: "none", stroke, "stroke-width": 2, ...extra }));
-  }
-  const samples = (end, fn) => Array.from({ length: 51 }, (_, index) => fn(index * end / 50));
-
-  function drawPathDisplacement(svg, state) {
-    const x = value => 170 + value * 15, turn = x(state.forward), end = x(state.displacement);
-    line(svg, 20, 75, 320, 75);
-    for (let value = -10; value <= 10; value += 5) { line(svg, x(value), 71, x(value), 79); text(svg, x(value), 93, String(value)); }
-    forceArrow(svg, x(0), 25, turn, 25, "var(--chart-0)");
-    forceArrow(svg, turn, 48, end, 48, "var(--chart-1)");
-    dot(svg, end, 75, 6, "var(--chart-1)");
-    line(svg, x(0), 113, end, 113, "var(--ink)", { "stroke-dasharray": "5 3" });
-    text(svg, 170, 15, "先向右，再向左");
-    text(svg, 170, 129, "淨位移");
-  }
-  function drawInstantVelocity(svg, state) {
-    const x = t => 39 + t * 54, y = value => 190 - value * 6.4;
-    for (let value = 0; value <= 25; value += 5) { line(svg, 39, y(value), 309, y(value), "var(--line)"); text(svg, 22, y(value) + 4, String(value)); }
-    line(svg, 39, 30, 39, 190);
-    trace(svg, samples(5, t => [x(t), y(t * t)]));
-    line(svg, 93, 190, 309, 87.6, "var(--muted)", { "stroke-dasharray": "5 4" });
-    line(svg, x(2), y(4), x(2 + state.window), y((2 + state.window) ** 2), "var(--chart-1)", { "stroke-width": 2.5 });
-    dot(svg, x(2), y(4));
-    dot(svg, x(2 + state.window), y((2 + state.window) ** 2), 5, "var(--chart-1)");
-    text(svg, 30, 18, "x (m)");
-    text(svg, x(2), 207, "t = 2");
-    text(svg, 309, 224, "t (s)");
-  }
-  function drawMotionGraphs(svg, state) {
-    const rows = [
-      ["位置－時間圖（m）", t => state.velocity * t + 0.5 * state.acceleration * t * t],
-      ["速度－時間圖（m/s）", t => state.velocity + state.acceleration * t],
-      ["加速度－時間圖（m/s²）", () => state.acceleration]
-    ];
-    rows.forEach(([label, fn], row) => {
-      const top = row * 153, max = Math.max(1, ...samples(5, t => Math.abs(fn(t))));
-      const x = t => 45 + t * 54, y = value => top + 72 - value / max * 48;
-      line(svg, x(0), y(0), x(5), y(0));
-      line(svg, x(0), top + 16, x(0), top + 120);
-      trace(svg, samples(5, t => [x(t), y(fn(t))]), `var(--chart-${row})`);
-      text(svg, 170, top + 15, label);
-      const peak = Number(max.toFixed(1));
-      text(svg, 24, y(max) + 4, String(peak));
-      text(svg, 24, y(0) + 4, "0");
-      text(svg, 24, y(-max) + 4, String(-peak));
-      text(svg, x(0), top + 137, "0 s");
-      text(svg, x(5), top + 137, "5 s");
-    });
-  }
-  function drawForcePair(svg, state) {
-    box(svg, 143, 15, 54, 54);
-    forceArrow(svg, 197, 42, 197 + state.right * 6, 42, "var(--chart-0)");
-    forceArrow(svg, 143, 42, 143 - state.left * 6, 42, "var(--chart-1)");
-    text(svg, 70, 88, `向左 ${state.left} N`);
-    text(svg, 270, 88, `向右 ${state.right} N`);
-    text(svg, 170, 112, "等效合力");
-    box(svg, 148, 122, 44, 38);
-    const start = state.net > 0 ? 192 : 148;
-    if (state.net) forceArrow(svg, start, 141, start + state.net * 9, 141, "var(--accent)");
-    else text(svg, 170, 145, "0 N");
-  }
-  function drawPlanetWeight(svg, state) {
-    [["地球", 85, 9.8], ["月球", 255, 1.62]].forEach(([name, x, gravity], index) => {
-      ring(svg, x, 94, 58, { fill: "var(--wash)" });
-      box(svg, x - 16, 9, 32, 26);
-      // 箭頭隨重量變長；加上底長，月球上的小重量也看得到
-      forceArrow(svg, x, 35, x, 43 + state.mass * gravity * 0.45, `var(--chart-${index})`);
-      text(svg, x, 172, name);
-      text(svg, x, 189, `${(state.mass * gravity).toFixed(index ? 2 : 1)} N`);
-    });
-  }
-  function drawNormalForce(svg, state) {
-    box(svg, 128, 100, 84, 45);
-    line(svg, 40, 146, 300, 146);
-    forceArrow(svg, 150, 100, 150, 100 - (20 + state.press) * 1.8, "var(--chart-0)");
-    forceArrow(svg, 170, 122, 170, 158, "var(--chart-1)");
-    forceArrow(svg, 196, 100 - state.press * 1.8, 196, 100, "var(--accent)");
-    text(svg, 100, 24, `正向力 ${20 + state.press} N`);
-    text(svg, 170, 178, "重力 20 N");
-    text(svg, 250, 66, `外力 ${state.press} N`);
-  }
-  function drawFriction(svg, state) {
-    box(svg, 135, 29, 70, 62);
-    line(svg, 20, 92, 320, 92);
-    forceArrow(svg, 205, 60, 205 + state.push * 4.4, 60, "var(--chart-0)");
-    forceArrow(svg, 135, 60, 135 - state.friction * 4.4, 60, "var(--chart-1)");
-    text(svg, 260, 20, `推力 ${state.push} N`);
-    text(svg, 80, 20, `摩擦力 ${state.friction} N`);
-    text(svg, 170, 110, "水平面");
-  }
-  function drawSpringForce(svg, state) {
-    const coil = (y, end) => trace(svg, [[45, y], ...Array.from({ length: 12 }, (_, index) =>
-      [45 + (index + 0.5) * (end - 45) / 12, y + (index % 2 ? 9 : -9)]), [end, y]], "var(--muted)", { "stroke-width": 1.5 });
-    const block = 165 + state.stretch * 7;
-    line(svg, 45, 18, 45, 122, "var(--ink)", { "stroke-width": 4 });
-    coil(37, 165);
-    box(svg, 165, 22, 30, 30);
-    coil(100, block);
-    box(svg, block, 85, 30, 30);
-    if (state.stretch) forceArrow(svg, block + 15, 72, block + 15 - Math.sign(state.stretch) * 50, 72, "var(--chart-1)");
-    text(svg, 270, 41, "自然長度");
-    text(svg, 100, 70, "彈力");
-    text(svg, 170, 140, `x = ${state.stretch} cm`);
-    const graph = createSvg("g", { transform: "translate(0 150)" });
-    line(graph, 45, 92, 305, 92);
-    line(graph, 175, 20, 175, 164);
-    line(graph, 45, 92 - state.stiffness * 0.215, 305, 92 + state.stiffness * 0.215, "var(--chart-0)", { "stroke-width": 2 });
-    dot(graph, 175 + state.stretch * 13, 92 + state.stiffness * state.stretch * 0.0215, 5, "var(--chart-1)");
-    // 線一定經過左上與右下，刻度數字放在另一側才不會壓到資料點
-    for (const value of [-10, -5, 5, 10]) { line(graph, 175 + value * 13, 88, 175 + value * 13, 96); text(graph, 175 + value * 13, value < 0 ? 110 : 82, String(value)); }
-    // 圖上 1 N 佔 2.15 單位
-    for (const value of [-30, -15, 15, 30]) { line(graph, 171, 92 - value * 2.15, 179, 92 - value * 2.15); text(graph, 158, 96 - value * 2.15, String(value)); }
-    text(graph, 202, 18, "Fₛ (N)");
-    text(graph, 318, 64, "x (cm)");
-    text(graph, 170, 190, "帶方向的彈力與形變量關係圖");
-    svg.append(graph);
-  }
-  function drawEllipse(svg, state) {
-    const { a, b, c, x, y } = state;
-    svg.append(createSvg("ellipse", { cx: 180, cy: 125, rx: a, ry: b, fill: "none", stroke: "var(--chart-0)", "stroke-width": 2 }));
-    line(svg, 180, 125, 180 + a, 125, "var(--muted)", { "stroke-dasharray": "4 3" });
-    for (const focus of [180 - c, 180 + c]) { line(svg, focus, 125, x, y, "var(--chart-1)"); dot(svg, focus, 125, 4, "var(--ink)"); }
-    dot(svg, 180, 125, 3, "var(--muted)");
-    dot(svg, x, y, 7, "var(--chart-1)");
-    text(svg, x + (x < 180 ? -13 : 13), y + (y > 125 ? 15 : -7), "P");
-    text(svg, 180 - c, 143, "F₁");
-    text(svg, 180 + c, 143, "F₂");
-    text(svg, 180, 118, "中心");
-    text(svg, 180 + a / 2, 158, "半長軸 a");
-  }
-  function drawOrbitPeriod(svg, state) {
-    const x = a => 38 + a * 32, y = period => 178 - period * 5.9;
-    line(svg, 38, 178, 330, 178);
-    line(svg, 38, 15, 38, 178);
-    trace(svg, samples(9, a => [x(a), y(a ** 1.5)]));
-    const px = x(state.axis), py = y(state.axis ** 1.5);
-    line(svg, px, 178, px, py, "var(--line)", { "stroke-dasharray": "4 3" });
-    line(svg, 38, py, px, py, "var(--line)", { "stroke-dasharray": "4 3" });
-    dot(svg, px, py, 6, "var(--chart-1)");
-    for (const a of [1, 3, 5, 7, 9]) text(svg, x(a), 193, String(a));
-    for (const period of [0, 10, 20]) text(svg, 22, y(period) + 4, String(period));
-    text(svg, 78, 14, "週期（年）");
-    text(svg, 285, 208, "半長軸（AU）");
-  }
-  function drawGravityRatio(svg, state) {
-    const left = 170 - state.distance * 25, right = 170 + state.distance * 25;
-    dot(svg, left, 58, 16 * Math.cbrt(state.massA), "var(--chart-0)");
-    dot(svg, right, 58, 16 * Math.cbrt(state.massB), "var(--chart-1)");
-    // 引力再小仍要看得出方向
-    const length = Math.max(10, Math.min(30, state.ratio * 40, state.distance * 18));
-    forceArrow(svg, left, 22, left + length, 22, "var(--chart-0)");
-    forceArrow(svg, right, 22, right - length, 22, "var(--chart-1)");
-    line(svg, left, 105, right, 105);
-    line(svg, left, 99, left, 111);
-    line(svg, right, 99, right, 111);
-    text(svg, 170, 130, `${state.distance} r₀`);
-    // 下方圖：質量固定在目前倍率時的 F/F₀；縱軸頂端是 r = r₀ 的值
-    const top = state.massA * state.massB;
-    const x = distance => 45 + (distance - 1) * 55, y = share => 290 - share * 120;
-    line(svg, 45, 290, 320, 290);
-    line(svg, 45, 160, 45, 290);
-    for (const share of [1, 0.5, 0.25]) { line(svg, 45, y(share), 320, y(share), "var(--line)"); text(svg, 24, y(share) + 4, String(share * top)); }
-    trace(svg, samples(5, step => [x(1 + step), y((1 + step) ** -2)]));
-    dot(svg, x(state.distance), y(state.distance ** -2), 5, "var(--chart-1)");
-    for (let distance = 1; distance <= 6; distance++) text(svg, x(distance), 306, String(distance));
-    text(svg, 90, 154, "引力倍率 F/F₀");
-    text(svg, 270, 325, "距離倍率 r/r₀");
-  }
-  function drawAltitudeGravity(svg, state) {
-    svg.style.overflow = "hidden";
-    ring(svg, 69, 103, 44, { fill: "var(--wash)" });
-    for (let radius = 2; radius <= 5; radius++) ring(svg, 69, 103, radius * 44, { stroke: "var(--line)", "stroke-dasharray": "4 4" });
-    const x = 69 + state.radius * 44;
-    dot(svg, x, 103, 7, "var(--chart-1)");
-    forceArrow(svg, x, 78, x - 28 / state.radius ** 2, 78, "var(--chart-0)");
-    text(svg, 69, 107, "地球");
-    text(svg, Math.min(310, x), 130, "物體");
-    text(svg, 113, 170, "地表");
-  }
-
   function text(svg, x, y, value) { svg.append(createSvg("text", { x, y, class: "visualization-label", "text-anchor": "middle" }, value)); }
   function drawRefraction(svg, state) {
     svg.append(createSvg("line", { x1: 35, x2: 365, y1: 112, y2: 112, stroke: "var(--muted)", "stroke-width": 3 }), createSvg("line", { x1: 200, x2: 200, y1: 24, y2: 204, class: "visualization-grid" }));

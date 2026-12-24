@@ -1667,6 +1667,19 @@ function revealedRow(block, key, note, leadIn) {
   return row;
 }
 
+// 教材改版後，註解原本所在的段落可能已經改寫或移除。內容集中列在文末，仍可閱讀、編輯和刪除。
+function appendStrayNotes(doc) {
+  const placed = new Set([...$("body").querySelectorAll("[data-anchor]")].map(node => node.dataset.anchor));
+  // 新舊兩則註解搶同一段時，畫面只顯示新的；舊的留在備份檔裡，不算找不到段落
+  const stray = [...doc.annotations].filter(([key]) => !placed.has(key) && !doc.annotationAliasConflicts.has(key));
+  if (!stray.length) return;
+  const section = element("section", undefined, "stray-notes");
+  section.append(element("h2", "原段落已改寫的註解"),
+    element("p", "教材更新後，這些註解原本所在的段落已經改寫或移除。內容沒有遺失，可以在這裡查看、修改或刪除。"));
+  for (const [key, note] of stray) section.append(revealedRow({ kind: "paragraph", text: "（原段落已不在這一版教材中）" }, key, note));
+  $("body").append(section);
+}
+
 // 題目裡的作答欄已壞成佔位字、整組又都被原頁元件涵蓋的題組，讓給元件。
 function quizGroupYields(blocks, [start, end], group, plan) {
   if (!group.questions.some(question => question.prompt?.includes("[輸入欄位提示文字"))) return false;
@@ -2101,6 +2114,7 @@ function render() {
       $("body").append(form);
     }
   }
+  appendStrayNotes(doc);
   for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
     for (const heading of entries) {
       const row = element("li", undefined, heading.level === 3 ? "subsection" : "");
@@ -2529,7 +2543,9 @@ $("annotation-form").addEventListener("submit", event => {
   const { view } = annotationBlock;
   const note = $("note").value.trim();
   const top = view.content.getBoundingClientRect().top;
-  const neighbor = view.content.parentElement?.previousElementSibling;
+  // 往前找最近一個有控制項的區塊；嵌入的元件在框裡，外面沒有按鈕可以接焦點
+  let neighbor = view.content.parentElement?.previousElementSibling;
+  while (neighbor && !neighbor.querySelector("button, input, select, summary")) neighbor = neighbor.previousElementSibling;
   updateAnnotation(doc, view.key, { note, guide: "", side: "right" });
   let persisted = true;
   if (doc.catalog) {
@@ -2539,7 +2555,7 @@ $("annotation-form").addEventListener("submit", event => {
   renderLibrary();
   // 段落收起來時，焦點交給前一個區塊的控制項
   annotationBlock.origin = view.content.isConnected ? view.trigger
-    : neighbor?.querySelector("button, input, select, summary") ?? view.trigger;
+    : neighbor?.querySelector("button, input, select, summary") ?? $("lesson");
   $("annotation").close();
   if (view.content.isConnected) window.scrollBy(0, view.content.getBoundingClientRect().top - top);
   $("status").textContent = !persisted ? "" : note ? "已儲存段落註解。" : "已移除段落註解。";

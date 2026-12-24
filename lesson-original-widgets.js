@@ -82,8 +82,8 @@
     const colors = { secondary: "#526078", default: "#15243a", success: "#166534", danger: "#b91c1c", warning: "#92400e", info: "#2449a5" };
     const surfaces = { surface: "#fff", "surface-secondary": "#f5f6f8", "surface-tertiary": "#eaeef4", "surface-elevated": "#fff" };
     const kebab = name => name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
-    const svgKeep = new Set(["viewBox", "preserveAspectRatio", "gradientUnits", "markerWidth", "markerHeight", "refX", "refY"]);
-    const svgTags = new Set(["path", "rect", "circle", "ellipse", "line", "g", "defs", "linearGradient", "radialGradient", "stop", "polygon", "polyline", "marker", "clipPath", "text"]);
+    const svgKeep = new Set(["viewBox", "preserveAspectRatio", "gradientUnits", "markerWidth", "markerHeight", "markerUnits", "refX", "refY", "patternUnits", "patternContentUnits", "patternTransform", "gradientTransform", "clipPathUnits", "textLength", "lengthAdjust"]);
+    const svgTags = new Set(["path", "rect", "circle", "ellipse", "line", "g", "defs", "linearGradient", "radialGradient", "stop", "polygon", "polyline", "marker", "clipPath", "mask", "pattern", "text"]);
 
     function style(props) {
       const css = {};
@@ -176,7 +176,12 @@
         case "link-ref": return inner();
         case "entity-ref": return kids.length ? inner() : [{ text: String(props.name || props.value || "") }];
         case "async-image": return [h("div", {}, [{ text: "原頁此處的圖片未收錄。" }], { class: "missing" })];
-        case "__chatgptClientDefinedWidget": return [h("div", {}, [{ text: "原頁此處的內容未收錄。" }], { class: "missing" })];
+        case "__chatgptClientDefinedWidget": {
+          const app = (window.__apps || {})[props.invocationId];
+          if (!app) return [h("div", {}, [{ text: "原頁此處的內容未收錄。" }], { class: "missing" })];
+          const bind = Object.fromEntries(Object.entries(props.bind || {}).filter(([, item]) => item.__appBlockBindEntry !== "callback").map(([name, item]) => [name, item.value]));
+          return [h("iframe", { title: app.title, srcdoc: appHtml(app.html) }, [], { class: "app", bind })];
+        }
         // 可按的區塊：用按鈕本身，鍵盤才操作得到
         case "pressable":
           return [h("button", { type: "button", ...(props.label ? { "aria-label": props.label } : {}) }, inner(), { class: "press", style: style(props), on: { click: () => props.onClick && props.onClick() } })];
@@ -279,6 +284,36 @@
       ];
     }
 
+    // 原頁的小程式另放一層框：變數名稱才不會互撞。目前數值用訊息傳進去，框不必重新載入
+    const appStart = (() => {
+      const effects = [];
+      globalThis.__bindings = {};
+      globalThis.__effect = run => { effects.push(run); run(); };
+      addEventListener("message", event => {
+        if (event.source !== parent || event.data?.app !== "bind") return;
+        Object.assign(globalThis.__bindings, event.data.values);
+        effects.forEach(run => run());
+      });
+      addEventListener("error", event => parent.postMessage({ app: "error", message: event.message }, "*"));
+      addEventListener("load", () => {
+        const send = () => parent.postMessage({ app: "height", height: document.getElementById("root").getBoundingClientRect().height }, "*");
+        new ResizeObserver(send).observe(document.getElementById("root"));
+        send();
+      });
+    }).toString();
+    const appHtml = html => `<!doctype html><meta charset="utf-8"><style>:root{--viz-text:#15243a;--viz-muted:#526078;--viz-card:#fff;--viz-series-1:#2449a5;--viz-series-2:#b45309;--viz-series-3:#166534;--viz-series-4:#7e22ce}` +
+      `body{margin:0;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:#15243a}button{min-height:44px;min-width:44px;font:inherit;cursor:pointer}</style><script>(${appStart})()</` + `script><div id="root">${html}</div>`;
+    const bindApp = dom => dom.contentWindow && dom.contentWindow.postMessage({ app: "bind", values: dom.__bind }, "*");
+    addEventListener("message", event => {
+      const app = event.data?.app && [...document.querySelectorAll("iframe.app")].find(item => item.contentWindow === event.source);
+      if (!app) return;
+      if (event.data.app === "error") note(event.data.message);
+      if (event.data.app === "height" && Number.isFinite(event.data.height)) {
+        app.style.height = `${Math.min(Math.ceil(event.data.height), 2000)}px`;
+        bindApp(app);
+      }
+    });
+
     const signature = node => node.text !== undefined ? "#text" : `${node.ns || ""}:${node.tag}:${node.class ? node.class.split(" ")[0] : ""}:${node.attrs.type || ""}`;
 
     function drawMath(dom, math) {
@@ -324,6 +359,7 @@
           dom.__on = node.on;
         }
         if (node.math) return drawMath(dom, node.math);
+        if (node.bind) { dom.__bind = node.bind; bindApp(dom); }
         patch(dom, node.children);
         for (const [name, value] of Object.entries(node.dom || {})) if (dom[name] !== value) dom[name] = value;
       });
@@ -345,12 +381,13 @@
       const walk = node => {
         if (node.text !== undefined) strings.push(node.text);
         else if (node.math) strings.push(node.math.tex);
+        else if (node.tag === "iframe") strings.push(node.attrs.title);
         // 選單先寫目前選到的項目，才對得上教材裡「欄位名稱＋目前值」的靜態文字
         else [...node.children].sort((a, b) => node.tag === "select" ? (b.attrs.value === node.dom.value) - (a.attrs.value === node.dom.value) : 0).forEach(walk);
       };
       nodes.forEach(walk);
       const kinds = [["slider", "input[type=range]"], ["button", "button"], ["checkbox", "input[type=checkbox]"], ["radio", "input[type=radio]"],
-        ["input", "input[type=text]"], ["textarea", "textarea"], ["select", "select"], ["figure", "svg"], ["missing", ".missing"], ["table", "table"]]
+        ["input", "input[type=text]"], ["textarea", "textarea"], ["select", "select"], ["figure", "svg"], ["missing", ".missing"], ["table", "table"], ["app", "iframe"]]
         .filter(([, selector]) => holder.querySelector(selector)).map(([kind]) => kind);
       const shapes = holder.querySelectorAll("svg path, svg rect, svg circle, svg ellipse, svg line, svg polygon, svg polyline").length;
       return { at: entry.at, kinds, shapes, text: strings.join(" ") };
@@ -379,7 +416,7 @@ h2,h3,h4{margin:4px 0 0;line-height:1.4}ul,ol{margin:0}hr{border:0;border-top:1p
 input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{display:flex;justify-content:space-between;gap:8px;font-size:.85em;color:#526078}input[type=text],textarea,select{font:inherit;padding:8px;border:1px solid #d9e0ea;border-radius:8px;box-sizing:border-box;max-width:100%}
 .choice{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:8px 0;min-height:44px;box-sizing:border-box}.choice input{width:18px;height:18px;margin-top:5px;flex:none}
 .press{font:inherit;color:inherit;background:none;border:0;padding:4px;min-width:24px;min-height:24px;cursor:pointer;text-align:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
-.missing{border:1px dashed #d9e0ea;color:#526078;border-radius:8px;padding:8px;font-size:.9em}.math{overflow-x:auto;overflow-y:hidden}`;
+.missing{border:1px dashed #d9e0ea;color:#526078;border-radius:8px;padding:8px;font-size:.9em}.math{overflow-x:auto;overflow-y:hidden}iframe.app{width:100%;border:0;display:block}`;
 
   const inline = text => text.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
   const ownSafe = /^function __dilSafe\(evaluate,failureValue\)\{try\{return evaluate\(\)\}catch\{return failureValue\}\}/;
@@ -388,7 +425,7 @@ input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{displ
     return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="app"></div>
-<script>(${inline(frameRuntime.toString())})(${inline(JSON.stringify(pick))});window.__constants=${inline(JSON.stringify(record.constants))};</script>
+<script>(${inline(frameRuntime.toString())})(${inline(JSON.stringify(pick))});window.__constants=${inline(JSON.stringify(record.constants))};window.__apps=${inline(JSON.stringify(record.apps ?? {}))};</script>
 <script>${inline(record.code.replace(ownSafe, ""))}</script></body></html>`;
   }
 
