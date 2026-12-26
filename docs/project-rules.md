@@ -74,7 +74,8 @@
 
 ## 發布
 
-- README 說明 GitHub Pages 可由 `main` 分支根目錄發布；因此推送 `main` 可能公開更新網站，必須遵守通用規則取得明確授權。
+- GitHub Pages 設定：在儲存庫的 Settings → Pages，選擇 Deploy from a branch，來源設為 `main` 的 `/(root)`，再儲存。`index.html` 內含公開教材資料。
+- 因此推送 `main` 可能公開更新網站，必須遵守通用規則取得明確授權。
 - push main 已獲使用者長期同意，未推送commit不需詢問直接推
 
 ## 外部工具與委派
