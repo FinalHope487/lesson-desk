@@ -27,6 +27,7 @@ test('驗收用的字先出現過、沒考到，或題目太多，都會被擋',
   assert.equal(check(first), '');
   assert.match(check(first.replace('## 看我想一次', 'He was reluctant.\n\n## 看我想一次')), /前面已經出現過：reluctant/);
   assert.match(check(first.replace('- 記住\n', '- velvet\n')), /前面已經出現過：velvet/);
+  assert.match(checkLesson(1, plan, first, levels, ['A **spacious** hall.']).join('\n'), /在第 1 篇出現過：spacious/);
   assert.match(check(first.replace('遷移：', '遷移：fragile、')), /沒考到：fragile/);
   const extra = Array.from({ length: 20 }, () => '? 說出步驟。\n> 放回原句。').join('\n\n');
   assert.match(check(`${first}\n\`\`\`quiz 多的\n${extra}\n\`\`\`\n`), /超過 20 題/);

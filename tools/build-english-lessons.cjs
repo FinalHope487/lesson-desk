@@ -125,7 +125,7 @@ function checkWording(text) {
     .map(match => `用詞「${match[0]}」改成${rule.use}：${line.trim().slice(0, 40)}`)));
 }
 
-function checkLesson(number, plan, source, levels) {
+function checkLesson(number, plan, source, levels, earlier = []) {
   const issues = [];
   if (!plan.has(number)) return [`plan.md 沒有第 ${number} 篇`];
   let lesson;
@@ -143,6 +143,8 @@ function checkLesson(number, plan, source, levels) {
   const seen = formsOf(before);
   for (const word of lesson.transfer) {
     if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
+    const taught = earlier.findIndex(text => formsOf(parseLesson(text, 0).body).has(word));
+    if (taught >= 0) issues.push(`驗收用的字在第 ${taught + 1} 篇出現過：${word}`);
     if (!tested.has(word)) issues.push(`沒考到：${word}`);
   }
   for (const word of lesson.samples) if (!used.has(word)) issues.push(`例字沒有用到：${word}`);
@@ -183,6 +185,7 @@ function checkLesson(number, plan, source, levels) {
 const read = name => fs.readFileSync(path.join(root, 'english-lessons', name), 'utf8');
 const numbers = () => fs.readdirSync(path.join(root, 'english-lessons')).map(name => /^lesson-(\d{2})\.md$/.exec(name)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
 const lessonFile = number => `lesson-${String(number).padStart(2, '0')}.md`;
+const earlierThan = number => numbers().filter(item => item < number).map(item => read(lessonFile(item)));
 
 function buildRecord(number, plan) {
   const { text, quizGroups } = parseLesson(read(lessonFile(number)), number);
@@ -195,7 +198,7 @@ function checkAuthored(id, record) {
   const number = numbers().find(item => lessonId(item) === id);
   if (!number) return ['english-lessons 沒有這篇的原稿'];
   const plan = readPlan(read('plan.md'));
-  const issues = checkLesson(number, plan, read(lessonFile(number)), JSON.parse(read('wordlist.json')).words);
+  const issues = checkLesson(number, plan, read(lessonFile(number)), JSON.parse(read('wordlist.json')).words, earlierThan(number));
   if (!issues.length && JSON.stringify(buildRecord(number, plan)) !== JSON.stringify(record)) issues.push('網站上的教材和原稿不同，重跑 tools/build-english-lessons.cjs');
   return issues;
 }
@@ -227,7 +230,7 @@ function main(args) {
   const levels = JSON.parse(read('wordlist.json')).words;
   let failed = 0;
   for (const number of numbers()) {
-    const issues = checkLesson(number, plan, read(lessonFile(number)), levels);
+    const issues = checkLesson(number, plan, read(lessonFile(number)), levels, earlierThan(number));
     failed += issues.length;
     console.log(`第 ${number} 篇 ${lessonId(number).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
     for (const issue of issues) console.log(`  ${issue}`);

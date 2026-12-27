@@ -143,6 +143,8 @@ th, td { text-align: left; padding: .55rem .65rem; border-bottom: 1px solid var(
 th { background: var(--wash) }
 /* 英文單字和音標不能從中間斷開；放不下就讓表格橫向捲動 */
 #body[data-subject="英文"] :is(th, td) { overflow-wrap: break-word }
+/* 示範思考的列點一條是一步，隔開才好逐步讀 */
+#body[data-subject="英文"] ul > li + li { margin-top: 1rem }
 pre, .formula.block { padding: .75rem; background: var(--page); border-radius: .5rem }
 code { font-family: var(--mono); font-size: .94em }
 .formula { font-family: var(--mono); font-size: 1.06em; font-weight: 650 }
