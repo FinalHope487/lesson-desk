@@ -89,6 +89,8 @@ function parseQuestion(text, title) {
   }
   if (!question.prompt) throw new Error(`題組「${title}」有題目沒有題幹`);
   const { prompt, reference, explanation, guidance } = question;
+  // 用 > 寫的引文在這裡會被當成參考答案，選擇題和填空題不顯示它，引文就不見了
+  if (reference !== undefined && (question.options.length || question.blanks.length)) throw new Error(`題組「${title}」的選擇題和填空題不能有 > 開頭的行，引文放在題組外面：${prompt}`);
   const notes = { ...(explanation && { explanation }), ...(guidance && { guidance }) };
   if (question.options.length) {
     const options = question.options.map((option, index) => ({ value: 'ABCD'[index], label: `${'ABCD'[index]}. ${option.label}` }));

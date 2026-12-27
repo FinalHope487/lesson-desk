@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { checkAuthored, checkLesson, checkPage, checkWording, pageId, pages, readPlan } = require('./build-english-lessons.cjs');
+const { checkAuthored, checkLesson, checkPage, checkWording, pageId, pages, parseLesson, readPlan } = require('./build-english-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 const { checkRelease } = require('./course-quality.cjs');
 
@@ -54,6 +54,12 @@ test('大題篇用沒看過的短文驗收；選項代號不算洩漏答案；�
   assert.match(check(method.replace('## 沒看過的短文', '## 其他')), /沒有「## 沒看過的短文」/);
   assert.match(check(method.replace(/(## 沒看過的短文\n[\s\S]*?)```quiz[\s\S]*?\n```\n/, '$1')), /「## 沒看過的短文」沒有題目/);
   assert.equal(check(`${first}\nI don't, didn’t and won't go.\n\n\`\`\`quiz 填代號\n? He ______ it.\n= B\n~ 看 before 後面的句子\n\`\`\`\n`), '');
+});
+
+test('選擇題裡的引文不會顯示，直接擋下', () => {
+  const quiz = '```quiz 公告\n? 誰寫的？\n> Dear Tom\n- A\n+ B\n- C\n- D\n```\n';
+  assert.throws(() => parseLesson(quiz, 1), /引文放在題組外面/);
+  assert.equal(parseLesson(quiz.replace('> Dear Tom\n', ''), 1).quizGroups[0].questions.length, 1);
 });
 
 test('練習的題數、每組長度和句子重複，都會被擋', () => {
