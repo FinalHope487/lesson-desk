@@ -27,7 +27,7 @@
 
 - **講義完成的定義**：`node tools/finish-lesson.cjs` 全過（`passed` 等於 `lessons`）。它拿原頁擷取和實際畫面逐項比對文字、題目、答案、表格、圖、互動模型與前導題；批次的 `verify` 只認這份通過紀錄。沒過就修到過，不先宣稱完成。改過任何教材、元件或 Reader 後都要重跑。
 - 2026-12-24 全部 146 篇通過（首次比對時只有 22 篇通過）。這次重建了多數教材正文並嵌回元件，之前的逐篇驗收版本全部失效，等 user 驗收公開版。
-- 學測英文方法課：大綱 13 篇，要在 2027 年 1 月學測前讀完；第 1 篇已上線；其餘 12 篇 user 已同意，由 Sonnet session 撰寫、主對話逐篇審過才合併。
+- 學測英文方法課：改成 15 篇，加入學測各大題與有效練習，等 user 確認 `english-lessons/plan.md`；第 1 篇已上線。確認後由 Sonnet session 撰寫，主對話逐篇審過才合併。英文考 2027 年 1 月 23 日。
 - 高三選修數學甲 I 與學測自然科（化學 10、生物 8、地球科學 10、物理 9 篇）的批次：由 `status` 查待登記的逐篇驗證，依批次流程核對證據後交付 user 驗收。數學歸納法手冊目標待後續單元核對。化學、生物與地球科學的原版批次紀錄封存在 `.course-batch/worktree-archive/`，不含之後的修正；物理的沒有封存。
 
 ## 停損訊號
@@ -54,7 +54,7 @@
 | `QUESTIONS.md` | 人、agent | 有待決問題時 |
 | `docs/spec.md`、`docs/plans/` | 人、agent | 動到公開契約或接手跨輪計畫時 |
 | `docs/procedures/` | agent | `AGENTS.md`〈程序〉的觸發條件成立時 |
-| `english-lessons/` | agent | 寫或改學測英文教材時：先讀 `writing-guide.md`，順序看 `plan.md`，原稿是 `lesson-*.md`，用 `tools/build-english-lessons.cjs` 產生網站教材 |
+| `english-lessons/` | agent | 寫或改學測英文教材時：先讀 `writing-guide.md`，順序看 `plan.md`，考試規則與研究依據看 `sources.md`，原稿是 `lesson-*.md`，用 `tools/build-english-lessons.cjs` 產生網站教材 |
 | `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」，重測用 `tools/repo-cleanup.test.ps1` |
 | `docs/project-rules.md`、`docs/testing.md`、`docs/cold-review.md` | agent | 要跑驗證、審查或委派時 |
 
