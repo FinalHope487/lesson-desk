@@ -4,6 +4,7 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-27 | 學測英文每篇教材後面接一頁獨立的練習，混合這篇、前面幾篇和沒教過的情境；除了第 15 篇的一份歷屆試題，不要求另外做題 | user：「最好給多點練習 我很可能不會花太多時間做其他的題目 練習題你可以獨立一章」 | 練習頁要併回或刪除，已保存的作答會對不上 | `tools/build-english-lessons.test.cjs`、`tools/reader-answers.test.cjs` |
 | 2026-12-27 | 學測英文教材由 Claude 自寫（不經 GPT）；課程按方法排，單字只是練習材料，驗收用沒教過的字；教學做法是選項，不逐項做滿 | user：「不交給gpt寫」「我提供的是教材可以有什麼 你有考慮過一個新手讀了會不會感覺負擔很重嗎」「不是學校課本那種教多少學多少 我要學的是方法」；一篇 20 題的上限是 agent 的估計，待試讀校正 | 低：改 `english-lessons/` 原稿重新產生 | tools/build-english-lessons.test.cjs |
 | 2026-12-27 | 學測英文問字義改用短答：不計分，只提醒看得準的寫法，再給參考答案；怪用詞由 `english-lessons/wording.json` 擋下 | user：「不要評分 要每個字都打對很不直覺 但可以用一些固有的檢查去看內容 例如形容詞後面有沒有加「的」」；原稿用詞選「擋下來」 | 低：題目改回選擇題，刪規則檔的該條 | tools/build-english-lessons.test.cjs、tools/reader-answers.test.cjs |
 | 2026-12-27 | 自寫教材沒有 ChatGPT 原頁，完成判定改驗原稿檢查與實際畫面，仍登記在 `reports/source-parity.json` | agent 判斷：原判定要拿原頁比對，自寫教材必定不過 | 低：`git revert` | tools/build-english-lessons.test.cjs |

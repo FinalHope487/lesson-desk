@@ -102,6 +102,18 @@ test('目錄教材旁沒有關閉鈕', async t => {
   assert.equal(await page.locator('#library .close').count(), 0);
 });
 
+test('英文教材讀完可以直接走到練習，其他科目沒有這個按鈕', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const open = english => page.evaluate(async english => openLesson([...library.values()].find(item => (item.subject === '英文') === english && item.project)), english);
+  await open(true);
+  await page.locator('#next-lesson').click();
+  await page.waitForFunction(() => document.querySelector('#title').textContent === '1. 練習');
+  await open(false);
+  assert.equal(await page.locator('#next-lesson').isVisible(), false);
+});
+
 test('重新開啟網站回到上次的教材與位置', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
