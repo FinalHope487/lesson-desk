@@ -1,6 +1,5 @@
 ---
 例字：happy、arrive、owner、joke
-人名：https、www、ceec、edu、files、file、pool、pdf
 ---
 ## 先翻一句
 
@@ -12,12 +11,12 @@
 > 
 > 「最……」加 the；看過用 have ever。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 文意選填考什麼
 
-一篇短文十格，十個選項選一次，共 10 分。要看詞性、常一起出現的字、前後句的意思（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。
+一篇短文十格，十個選項各用一次，共 10 分。要看詞性、常一起出現的字、前後句的意思（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。
 
 1. 先把十個選項分成名詞、動詞、形容詞、副詞。
 2. 看空格前後，判斷要哪一種。
@@ -58,7 +57,7 @@
 ! will 後面接動作。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會選錯
 
 ```quiz 換你看看
 ? 「His ______ made us laugh.」很像要填名詞。下面哪一個放得進去？
@@ -71,7 +70,7 @@
 
 ## 沒看過的短文
 
-> Last Sunday, I found a small white dog near the station. It seemed (1) and hungry. The (2) was cold and windy, so I took it home (3) I did not want it to get sick. My mother was (4) to see it, but she gave it some food. The dog ate very (5). Then we looked (6) at its neck and found a name card. We called the number, and the (7) came at once. She told us the dog had run out of her yard and could not find its way (8). She was so (9) that she cried. When she (10), she thanked us many times.
+> Last Sunday, I found a small white dog near the station. It seemed (1) and hungry. The (2) was cold and windy, so I took it home (3) I did not want it to get sick. My mother was (4) to see it, but she gave it some food. The dog ate very (5). Then we looked (6) at its neck and found a name card. We called the number, and the (7) came at once. She told us the dog had run out of her yard and could not find its way (8). She was so (9) that she cried. When they (10) back at her house, she sent us a photo of the dog.
 >
 > (A) lost　(B) quickly　(C) weather　(D) surprised　(E) arrived　(F) home　(G) because　(H) carefully　(I) owner　(J) happy
 
@@ -125,8 +124,8 @@
 
 ? 第 (10) 格：______
 = E｜(E)
-~ 她一到就道謝。
-! When she 後面接動詞過去式：arrived。
+~ 看後面的 back at her house。
+! When they 後面要動詞。回到家：arrived back。
 ```
 
 ## 想記住的話

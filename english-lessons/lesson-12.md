@@ -1,6 +1,6 @@
 ---
-例字：chen、fare、cracker、accident、hive、honeybee、restaurant
-人名：Chen、Wu、Kevin、https、www、ceec、edu、files、file、pool、pdf
+例字：fare、cracker、accident、hive、honeybee、restaurant
+人名：Chen、Wu、Kevin
 ---
 ## 先翻一句
 
@@ -12,7 +12,7 @@
 > 
 > 「又……又……」可以直接用 and，或 both … and …。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 閱讀測驗考什麼
@@ -38,7 +38,7 @@
 
 > In a small mountain town, a bus driver named Old Chen is known to everyone. For twenty years he has driven the same road, up in the morning and down in the evening. The road is narrow and full of turns, but he has never had an accident.
 >
-> What people remember most is not his driving. It is the box under his seat. In it, he keeps umbrellas, extra coins, and a few packs of crackers. When a child has no money for the fare, he pays it for them. When it rains, he lends out his umbrellas and does not ask for them back. Most people return them anyway, sometimes with a bag of fruit.
+> What people remember most is not his driving. It is the box under his seat. In it, he keeps umbrellas, extra coins, and a few packs of crackers（餅乾）. When a child has no money, he pays the fare（車資） for them. When it rains, he lends out his umbrellas and does not ask for them back. Most people return them anyway, sometimes with a bag of fruit.
 >
 > Last year the company offered him a better job in the city, with shorter hours. He thought about it for a week and said no. "Up here," he told them, "I know who is waiting at every stop."
 
@@ -72,7 +72,7 @@
 ! 公司給他更好的工作，他拒絕，理由是這句。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會看錯
 
 ```quiz 換你看看
 ? Kevin 看到選項裡有 accident，文章裡也有 accident，就選「他曾經出過車禍」。哪裡錯了？
@@ -85,7 +85,7 @@
 
 ## 沒看過的短文
 
-> Honeybees do a dance to tell each other where food is. A bee comes back to the hive after finding flowers. Then it moves in a shape like a figure eight. The direction of the middle line shows where to fly, and the time it takes shows how far. Other bees watch closely and then leave to look for the food.
+> Honeybees do a dance to tell each other where food is. A bee comes back to the hive（蜂巢） after finding flowers. Then it moves in a shape like a figure eight. The direction of the middle line shows where to fly, and the time it takes shows how far. Other bees watch closely and then leave to look for the food.
 >
 > Scientists were surprised when they first understood the dance, because such a small animal could share such exact information.
 
@@ -97,7 +97,7 @@
 - 讓自己暖和
 ! 第一句。
 
-? 舞蹈中「花的時間」表示什麼？
+? 蜜蜂跳得多久，表示什麼？
 - 花有多大
 - 有幾隻蜜蜂
 + 距離有多遠

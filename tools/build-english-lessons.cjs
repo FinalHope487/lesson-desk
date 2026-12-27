@@ -20,7 +20,7 @@ const lessonId = number => pageId({ kind: 'lesson', number });
 
 const irregular = { arose: 'arise', arisen: 'arise', hypotheses: 'hypothesis', phenomena: 'phenomenon', criteria: 'criterion', bore: 'bear',
   borne: 'bear', bred: 'breed', fled: 'flee', sank: 'sink', sunk: 'sink', shrank: 'shrink', shrunk: 'shrink', wove: 'weave', woven: 'weave',
-  overcame: 'overcome', struck: 'strike', drew: 'draw', drawn: 'draw', ran: 'run', spun: 'spin', dealt: 'deal', led: 'lead', held: 'hold',
+  overcame: 'overcome', struck: 'strike', drew: 'draw', drawn: 'draw', ran: 'run', spun: 'spin', dealt: 'deal', led: 'lead', misled: 'mislead', held: 'hold',
   kept: 'keep', left: 'leave', felt: 'feel', found: 'find', grew: 'grow', grown: 'grow', knew: 'know', known: 'know', made: 'make', said: 'say',
   saw: 'see', seen: 'see', took: 'take', taken: 'take', thought: 'think', told: 'tell', went: 'go', gone: 'go', wrote: 'write', written: 'write',
   began: 'begin', begun: 'begin', gave: 'give', given: 'give', got: 'get', came: 'come', did: 'do', done: 'do', had: 'have', has: 'have',
@@ -62,7 +62,7 @@ function lemmas(form, again = true) {
   }
   return again ? [...new Set(found.flatMap(word => [word, ...lemmas(word, false)]))] : found;
 }
-const english = text => text.replace(/\*\*/g, '').replace(/`[^`]*`/g, ' ').replace(/\/[^/\n]*[ˈəɪɛʌɔɑʊæɝɚ][^/\n]*\//g, ' ').match(/[A-Za-z]+(?:-[A-Za-z]+)*/g) ?? [];
+const english = text => text.replace(/\]\([^)]*\)/g, ']').replace(/\*\*/g, '').replace(/`[^`]*`/g, ' ').replace(/\/[^/\n]*[ˈəɪɛʌɔɑʊæɝɚ][^/\n]*\//g, ' ').match(/[A-Za-z]+(?:-[A-Za-z]+)*/g) ?? [];
 
 // 大綱表格的一列：| 階段 | 1. 標題 | 天數 | 目標 |
 function readPlan(text) {
@@ -106,14 +106,14 @@ function parseQuestion(text, title) {
   }
   if (!reference) throw new Error(`題組「${title}」有題目沒有答案：${prompt}`);
   if (question.short) {
-    if (!['形容詞', '動詞', '句子'].includes(question.short)) throw new Error(`題組「${title}」的短答要標形容詞、動詞或句子：${prompt}`);
+    if (!['形容詞', '動詞', '其他', '句子'].includes(question.short)) throw new Error(`題組「${title}」的短答要標形容詞、動詞、其他或句子：${prompt}`);
     return { type: 'essay', short: question.short, prompt, reference, ...notes, placeholder: question.short === '句子' ? '用中文寫大意' : '寫下中文意思' };
   }
   return question.write ? { type: 'essay', prompt, reference } : { type: 'reveal', prompt, reference };
 }
 
 function parseLesson(source, number) {
-  const [, head = '', body] = /^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n'));
+  const [, head = '', body] = /^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n').replace(/\(([A-J])\) (?=\S)/g, '($1)\u00a0'));
   const list = name => new RegExp(`^${name}：(.+)$`, 'm').exec(head)?.[1].split('、').map(word => word.trim().toLowerCase()) ?? [];
   // 一字多義：`address（演說）` 指這個字的這個意思，沒標意思就是整個字
   const entries = name => list(name).map(item => { const [, word, sense = ''] = /^([^（]*)(?:（(.*)）)?$/.exec(item) ?? [, item]; return { word: word.trim(), sense: sense.trim() }; });
@@ -181,7 +181,7 @@ function checkPage({ kind, number }, plan, source, levels, earlier = []) {
     for (const group of lesson.quizGroups) if (group.questions.length > 6) issues.push(`一組超過 6 題：${group.start}`);
   }
   // 教的是方法：驗收要用前面沒出現過的字，學生才不能靠記憶答對。教大題做法的篇沒有遷移的字，改用沒看過的短文
-  const heading = lesson.transfer.length ? '沒教過的字' : '沒看過的短文';
+  const heading = lesson.transfer.length ? '沒教過的字' : /^## 沒看過的題目$/m.test(lesson.body) ? '沒看過的題目' : '沒看過的短文';
   const [before, after] = kind === 'lesson' ? lesson.body.split(new RegExp(`^## ${heading}$`, 'm')) : [lesson.body, ''];
   if (after === undefined) issues.push(`沒有「## ${heading}」這一段`);
   else if (kind === 'lesson' && !lesson.text.split(`## ${heading}`)[1].includes('［題組 ')) issues.push(`「## ${heading}」沒有題目`);

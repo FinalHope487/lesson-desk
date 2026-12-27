@@ -1,5 +1,5 @@
 ---
-例字：narrow、decision、discount、simple、along、cost、nevertheless、museum、patient、invent
+例字：narrow、decision、discount、simple、along、cost、nevertheless、patient、invent
 人名：Tina
 ---
 ## 第一天
@@ -11,12 +11,12 @@
 ! 兩台車過不去的路。
 
 ? **decision** 是什麼意思？
-@ 句子
+@ 其他
 > 決定
 ! make a decision。
 
 ? **discount** 是什麼意思？
-@ 句子
+@ 其他
 > 折扣、打折
 ! 學生可以少付錢。
 
@@ -36,7 +36,7 @@
 > 
 > 「幫我做」可以說 for me，或 help me 接原形動詞。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 > Tina (1) up early every day. She likes to run (2) the river before school. Yesterday, she saw a duck with five babies (3) the water.
@@ -65,12 +65,12 @@
 ```
 
 ```quiz 詞彙
-? The museum is closed on Monday, so we have to go another ______.
-- price
-+ time
-- size
-- place
-! 週一關閉，要換一個「時間」。go another time 是改天去。
+? The bus was ______ because of the heavy rain, so I got to school late.
+- invited
+- protected
++ delayed（延誤）
+- repaired
+! 所以到學校晚了：車誤點。
 
 ? He felt ______ because he had lost his favorite pen.
 - proud
@@ -114,21 +114,62 @@
 ! There is no cost。
 ```
 
+> Night markets are an important part of life in Taiwan. People go there not only to eat (1) to spend time with friends. Most stands open around six, and the streets soon become crowded (2) people.
+>
+> Some stands sell only one dish. Their owners have made it for so many years (3) they can do it with their eyes closed. Many visitors choose a stand by looking at the line. (4), the longest line does not always mean the best food. Some people wait for an hour just (5) they saw a photo of it on the Internet.
+
+```quiz 夜市
+? 第 (1) 格要填哪一個？
+- as well
++ but also
+- or else
+- and so
+! not only … but also … 是「不只……還……」。
+
+? 第 (2) 格要填哪一個？
+- of
+- for
+- by
++ with
+! crowded with 是「擠滿……」。
+
+? 第 (3) 格要填哪一個？
++ that
+- than
+- when
+- which
+! 前面有 so many years：so … that 是「太……所以……」。
+
+? 第 (4) 格要填哪一個？
+- For example
+- As a result
++ However
+- In addition
+! 前面說看排隊來選，後面說隊伍最長不一定最好吃：方向相反。
+
+? 第 (5) 格要填哪一個？
+- unless
++ because
+- before
+- although
+! 後面是排一小時的原因：在網路上看到照片。
+```
+
 ## 第二天
 
 ```quiz 第一天的字
 ? **along** 是什麼意思？
-@ 句子
+@ 其他
 > 沿著
 ! 沿河邊跑。
 
 ? **cost** 是什麼意思？
-@ 句子
+@ 其他
 > 費用
 ! 社團公告。
 
 ? **nevertheless** 是什麼意思？
-@ 句子
+@ 其他
 > 儘管如此
 ! 天氣差，比賽照常。
 ```
@@ -141,7 +182,7 @@
 > 
 > 兩樣東西比較，interesting 前面加 more，後面接 than。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 > Many people like to drink tea (1) the morning. Some add milk, and others add sugar. It is a nice drink, (2) you should not have too much at night, (3) it may keep you awake.
@@ -219,4 +260,45 @@
 - 明天
 + 半小時
 ! in half an hour。
+```
+
+> Have you ever wondered why we yawn（打呵欠）? Many people believe that we yawn because we are tired or bored, (1) scientists are still not sure of the reason. One idea is that it helps cool the brain. When we open our mouths wide and take a deep breath, cool air (2) in, and this may help the brain work better.
+>
+> A yawn can also be passed (3) one person to another. You may start to yawn when you see someone else (4) it, or even when you read about it. (5) it is so easy to catch, do not be surprised if you are doing it right now.
+
+```quiz 打呵欠
+? 第 (1) 格要填哪一個？
+- so
++ but
+- or
+- if
+! 很多人這樣相信，可是科學家還不確定：方向相反。
+
+? 第 (2) 格要填哪一個？
+- coming
+- to come
++ comes
+- come
+! 主詞 cool air 不可數，這句又缺動詞，用現在式加 s。
+
+? 第 (3) 格要填哪一個？
++ from
+- by
+- with
+- for
+! from … to … 是「從……到……」。
+
+? 第 (4) 格要填哪一個？
+- does
+- did
+- done
++ doing
+! see 某人 doing：看到某人正在做。
+
+? 第 (5) 格要填哪一個？
+- Although
++ Since
+- Unless
+- Until
+! 後面說「別驚訝」，前面是原因。since 除了「自從」，也有「因為」的意思。
 ```

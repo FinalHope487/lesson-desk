@@ -1,22 +1,22 @@
 ---
-例字：experience、patience、shelter、improve、destroy、talent、insect、practise、darkness
+例字：experience、patience、shelter、improve、destroy、talent、darkness、reluctant、postpone、fragile
 人名：Ray
 ---
 ## 第一天
 
 ```quiz 只看字
 ? **experience** 是什麼意思？
-@ 句子
+@ 其他
 > 經驗、經歷
 ! a great experience。
 
 ? **patience** 是什麼意思？
-@ 句子
+@ 其他
 > 耐心
 ! 從和狗相處學到的。
 
 ? **shelter** 是什麼意思？
-@ 句子
+@ 其他
 > 收容所、躲雨的地方
 ! 作文裡要去幫忙的地方。
 ```
@@ -31,7 +31,7 @@
 > 
 > too … to 後面接原形。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ```quiz 選一選
@@ -84,7 +84,7 @@
 ! 橋被暴風雨弄壞。
 
 ? **talent** 是什麼意思？
-@ 句子
+@ 其他
 > 天分、才能
 ! 學歌學得快。
 
@@ -100,11 +100,30 @@
 ? 把這句翻成英文：你越練習，就進步越多。
 *
 > The more you practice, the better you get.
-> The more you practise, the more you improve.
+> The more you practice, the more you improve.
 > 
 > 「越……越……」用 the 加比較級，兩邊都要。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+```
+
+## 第三天
+
+```quiz 更早的字
+? **reluctant** 是什麼意思？
+@ 形容詞
+> 不情願的、不太想的
+! 男孩一開始不想下水。
+
+? **postpone** 是什麼意思？
+@ 動詞
+> 延後
+! 球場積水，比賽改到下星期天。
+
+? **fragile** 是什麼意思？
+@ 形容詞
+> 容易破的、脆弱的
+! 要用好幾層紙包的玻璃瓶。
 ```
 
 > For a long time, many people thought that plants did nothing at night. (1) In fact, some flowers open only after dark. (2) Their smell brings insects that help them make seeds.
@@ -113,7 +132,7 @@
 >
 > (B) They often have a strong smell.
 >
-> (C) The sun is very big.
+> (C) Some plants do not need much water.
 
 ```quiz 篇章
 ? 第 (1) 格要放哪一句：______
@@ -137,25 +156,6 @@
 = make seeds｜help them make seeds
 ~ 看最後一句。
 ! make seeds。
-```
-
-## 第三天
-
-```quiz 只看字
-? **destroy** 是什麼意思？
-@ 動詞
-> 破壞、毀壞
-! 橋。
-
-? **talent** 是什麼意思？
-@ 句子
-> 天分、才能
-! 音樂。
-
-? **insect** 是什麼意思？
-@ 句子
-> 昆蟲
-! 幫花傳播的小動物。
 ```
 
 ```quiz 挑出錯的
@@ -189,5 +189,5 @@
 > 
 > worth 後面接 `-ing`。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```

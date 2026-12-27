@@ -1,5 +1,5 @@
 ---
-例字：bland、thrifty、magnificent、thirsty、stare、strict、lunch、cousin
+例字：bland、thrifty、magnificent、thirsty、stare、strict、lunch、cousin、fragile、portable、postpone、mislead、import、reluctant、scarce、cautiously、incorrect、harmless、strengthen
 人名：Ray
 ---
 ```quiz 只看字
@@ -29,7 +29,7 @@
 > 
 > if 後面用現在式，即使在說明天。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 選一個
@@ -114,4 +114,41 @@
 + 試幾次之後，他做好了
 - 他只煮過一次
 ! 最後一句：剛好，全家都這麼說。
+```
+
+```quiz 句子長一點
+? These old glass bottles are very ______, so they must be wrapped in several layers of paper before they are sent.
+- remote
++ fragile
+- generous
+- portable
+! 要用好幾層紙包起來，是怕破。portable（可以帶著走的）和包幾層紙無關。
+
+? The baseball game was ______ until next Sunday because the field was still covered with water.
+- strengthened
+- imported
++ postponed
+- misled
+! until next Sunday：改到下星期天。
+
+? The boy was ______ to get into the pool at first, but his father held his hand, and he finally jumped in.
++ reluctant
+- visible
+- crowded
+- incorrect
+! at first 和 but、finally 對比：最後跳進去，所以一開始是不想下水。
+
+? Fresh water is ______ on the island, so every family collects rain in large boxes.
+- harmless
+- dangerous
+- friendly
++ scarce
+! 要收集雨水，是因為水不夠。句子沒說水有危險。
+
+? It was so dark that the driver moved ______ along the narrow mountain road.
+- happily
++ cautiously
+- loudly
+- kindly
+! 又暗、路又窄，要小心開。
 ```

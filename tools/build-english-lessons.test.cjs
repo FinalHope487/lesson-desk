@@ -62,6 +62,17 @@ test('選擇題裡的引文不會顯示，直接擋下', () => {
   assert.equal(parseLesson(quiz.replace('> Dear Tom\n', ''), 1).quizGroups[0].questions.length, 1);
 });
 
+test('短答可以問名詞；連結的網址不算字表外的字；大題篇可以用題目驗收', () => {
+  const quiz = '```quiz 字\n? **decision** 是什麼意思？\n@ 其他\n> 決定\n```\n';
+  assert.equal(parseLesson(quiz, 1).quizGroups[0].questions[0].placeholder, '寫下中文意思');
+  assert.throws(() => parseLesson(quiz.replace('其他', '名詞兒'), 1), /短答要標/);
+  assert.doesNotMatch(check(`${first}\n[試題](https://www.zzqx.example/xmfile)\n`), /zzqx|xmfile/);
+  assert.match(check(`${first}\n[zzqx](https://example.com)\n`), /字表外的字：zzqx/);
+  const eighth = read('lesson-08.md');
+  assert.doesNotMatch(checkLesson(8, plan, eighth, levels).join('\n'), /沒有「##/);
+  assert.match(checkLesson(8, plan, eighth.replace('## 沒看過的題目', '## 題目'), levels).join('\n'), /沒有「## 沒看過的短文」/);
+});
+
 test('練習的題數、每組長度和句子重複，都會被擋', () => {
   const make = (counts, line = index => `She found the small key number ${index}.`) => counts.map((count, group) =>
     `\`\`\`quiz 第 ${group + 1} 組\n${Array.from({ length: count }, (_, index) => `? ${line(group * 10 + index)}\n> 她找到鑰匙。`).join('\n\n')}\n\`\`\``).join('\n\n');

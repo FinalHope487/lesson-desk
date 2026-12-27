@@ -3,7 +3,7 @@
 ---
 ```quiz 只看字
 ? **owner** 是什麼意思？
-@ 句子
+@ 其他
 > 主人、擁有者
 ! 名牌上的電話找到的人。
 
@@ -13,7 +13,7 @@
 ! 主人一到就道謝。
 
 ? **joke** 是什麼意思？
-@ 句子
+@ 其他
 > 笑話、玩笑
 ! His ______ made us laugh。
 ```
@@ -28,7 +28,7 @@
 > 
 > 「雖然」用 although 或 even though，後面不要再加 but。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 > Coffee is popular all over the world. (1) People say the first coffee plants grew in Africa. (2) Today, many countries grow them.
@@ -110,4 +110,40 @@
 + 星期四
 - 星期三
 ! 星期一到三不停，之後恢復。
+```
+
+> Many cities now have shared bicycles. (1) You rent one with a card, ride it to where you want to go, and leave it at another station. (2) For short trips, they are often faster than a bus, and riders get some exercise at the same time.
+>
+> However, shared bicycles also bring problems. (3) Others leave the bicycles in the middle of the sidewalk, where they block people who are walking. (4) For example, some ask riders to take a photo after they park, and those who park badly have to pay more.
+>
+> (A) To deal with this, cities have made new rules.
+>
+> (B) Some riders do not follow traffic lights.
+>
+> (C) They are easy to use.
+>
+> (D) Another good point is that they save time.
+>
+> (E) The bus company sold its oldest buses last year.
+
+```quiz 共享腳踏車
+? 第 (1) 格要放哪一句：______
+= C｜(C)
+~ 後面在說怎麼租、怎麼還。
+! 先說容易用，再說明怎麼用。(D) 有 Another，前面要先有一個優點，不能放第一格。
+
+? 第 (2) 格要放哪一句：______
+= D｜(D)
+~ 看後面的 faster。
+! 比公車快，就是省時間。
+
+? 第 (3) 格要放哪一句：______
+= B｜(B)
+~ 看後面的 Others。
+! Some … Others … 是「有些人……有些人……」，兩句都在說問題。
+
+? 第 (4) 格要放哪一句：______
+= A｜(A)
+~ 後面 For example 舉的例子是規定。
+! 先說訂了新規定，再舉例。this 指的是前面的問題。
 ```

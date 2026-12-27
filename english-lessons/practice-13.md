@@ -1,20 +1,20 @@
 ---
-例字：fare、accident、honeybee、plastic、transport、notebook
+例字：fare、accident、honeybee、plastic、notebook
 人名：Ann、Bob
 ---
 ```quiz 只看字
 ? **fare** 是什麼意思？
-@ 句子
+@ 其他
 > 車資
 ! 沒錢付車資的孩子。
 
 ? **accident** 是什麼意思？
-@ 句子
+@ 其他
 > 意外、車禍
 ! 二十年都沒出過。
 
 ? **honeybee** 是什麼意思？
-@ 句子
+@ 其他
 > 蜜蜂
 ! 會跳舞告訴同伴食物在哪。
 ```
@@ -29,7 +29,7 @@
 > 
 > 可數名詞變少用 fewer。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 > **Ann**: I started running last year. At first I could not run for ten minutes. Now I run every morning, and I sleep better.
@@ -39,23 +39,25 @@
 ```quiz 混合
 ? Ann can sleep ______ now. (good)
 = better｜well
-~ now 前面是動詞 sleep，要比較級。
-! good 的比較級是 better。
+~ 說明睡得怎麼樣。看 Ann 的最後一句。
+! 文章寫 I sleep better。填 well 也通：說明動作不能用 good。
 
 ? Bob goes to school by ______ a bike. (ride)
 = riding
 ~ by 後面接 `-ing`。
 ! by riding 是「用騎的」。
 
-? 誰提到現在的運動習慣和以前不一樣？只寫代號。______ (A) Ann　(B) Bob
-= A｜(A)
-~ 找 At first … Now。
-! Ann 以前跑不了十分鐘，現在每天跑。Bob 只說自己不喜歡跑步。
+? 哪些說法和他們說的一樣？可以多選，只寫代號。______
 
-? From Bob's part, write the phrase that shows he does not use one kind of transport. ______
-= do not need the bus｜not need the bus｜I do not need the bus
-~ 看 so 後面。
-! 不需要搭公車：do not need the bus。
+(A) Ann 一開始就能跑很久　(B) Ann 現在睡得比以前好　(C) Bob 喜歡跑步　(D) Bob 騎腳踏車上學　(E) Bob 每天搭公車
+= BD｜B、D｜B D｜DB｜D、B
+~ 五個選項一個一個回文章對。
+! (B) 看 I sleep better；(D) 看 I ride my bike to school。(A) 一開始跑不了十分鐘，(C) Bob 討厭跑步，(E) 他說不需要公車。
+
+? From Ann's part, write the phrase that means "in the beginning". ______
+= at first
+~ 找說以前怎樣的那一句。
+! At first I could not run for ten minutes。問片語只寫片語。
 ```
 
 ```quiz 詞彙

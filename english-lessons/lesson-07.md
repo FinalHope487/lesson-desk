@@ -1,6 +1,6 @@
 ---
 例字：bland、thrifty、magnificent
-人名：Japan、https、www、ceec、edu、files、file、pool、pdf
+人名：Japan
 ---
 ## 先猜三個字
 
@@ -42,22 +42,20 @@
 ## 先找主詞和動詞
 
 1. 找出誰（主詞）、做什麼或是怎樣（動詞）。
-2. 看時間，決定動詞的樣子。「已經」「一直」「到現在」常用 have 或 has 加過去分詞。
+2. 看時間，決定動詞的樣子。從以前持續到現在的事，用 have 或 has 加過去分詞。
 3. 把其他部分補上。時間和地點放句子後面。
-4. 照清單檢查一遍。
+4. 檢查五件事：句首大寫、句尾標點、動詞的時間、要不要加 s、拼字。
 
 ## 看我想一次
 
-中文：我弟弟學游泳兩年了。
+中文：我叔叔在這家醫院工作五年了。
 
-- 誰：我弟弟。做什麼：學游泳。
-- 「兩年了」表示從以前到現在，用 has 加過去分詞。
-- 先寫 My brother has learned swimming，再想 learn 後面接 to swim 比較自然。
-- 補上時間。
+- 誰：我叔叔。做什麼：工作。
+- 「五年了」表示從以前到現在還在做，用 has 加過去分詞：My uncle has worked。
+- 補上在哪裡、多久：at this hospital、for five years。
+- 檢查：uncle 是一個人，用 has 沒錯。句首大寫，句尾有句點。
 
-> My brother **has learned** to swim for two years.
-
-也可以寫 My brother has been taking swimming lessons for two years.
+> My uncle **has worked** at this hospital for five years.
 
 ## 一起做
 
@@ -83,7 +81,7 @@
 > 
 > 「每天」是習慣，用現在式；she 後面的動詞要加 s。
 > 
-> 自己檢查：句首大寫、句尾有標點；每個動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
 ? 把這句翻成英文：他們已經住在這裡十年了。
 *
@@ -92,10 +90,10 @@
 > 
 > 「已經……了」從過去到現在：have 加過去分詞；一段時間用 for。
 > 
-> 自己檢查：句首大寫、句尾有標點；每個動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會翻錯
 
 > 中文：這裡有很多人。
 
@@ -104,22 +102,20 @@
 ```quiz 換你看看
 ? 「房間裡有兩張椅子。」哪一句對？
 + There are two chairs in the room.
-- The room has there two chairs.
-- Here has two chairs in room.
+- There have two chairs in the room.
+- Here has two chairs in the room.
 - In the room has two chairs.
 ! 「有」東西在某處，用 There is／are 開頭。
 
 ? 「下雨了。」哪一句對？
 - Is raining.
-- Rain is falling down rain.
+- The sky is rain.
 + It is raining.
-- There is rain it.
+- There is raining.
 ! 天氣沒有誰在做，英文用 It 當主詞。
 ```
 
-## 沒看過的短文
-
-翻譯下面兩句。
+## 沒看過的題目
 
 ```quiz 自己來
 ? 把這句翻成英文：我姊姊從來沒有去過日本。
@@ -129,7 +125,7 @@
 > 
 > 「從來沒有……過」是到現在的經驗：has never 加過去分詞。
 > 
-> 自己檢查：句首大寫、句尾有標點；每個動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
 ? 把這句翻成英文：因為下雨，我們沒有去公園。
 *
@@ -138,7 +134,7 @@
 > 
 > because 後面接完整句子；because of 後面接名詞。
 > 
-> 自己檢查：句首大寫、句尾有標點；每個動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 想記住的話

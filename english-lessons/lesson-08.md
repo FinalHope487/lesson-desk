@@ -1,6 +1,5 @@
 ---
 例字：narrow、dish、decision、low
-人名：https、www、ceec、edu、files、file、pool、pdf
 ---
 ## 先翻一句
 
@@ -12,12 +11,12 @@
 > 
 > 「已經……了」用 have 或 has 加過去分詞。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 詞彙題考什麼
 
-10 題 10 分，考常用字的意思、拆法和常一起出現的字（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。選錯不倒扣，不會也要選一個（[考試簡章](https://www.ceec.edu.tw/files/file_pool/1/0q215601929252011195/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%B0%A1%E7%AB%A0.pdf)）。
+10 題 10 分，考常用字的意思、字的組成和常一起出現的字（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。選錯不倒扣，不會也要選一個（[考試簡章](https://www.ceec.edu.tw/files/file_pool/1/0q215601929252011195/116%E5%AD%B8%E5%B9%B4%E5%BA%A6%E7%B0%A1%E7%AB%A0.pdf)）。
 
 1. 看空格前後，先知道要填哪一種字。
 2. 找句子裡跟它呼應的字。
@@ -63,7 +62,7 @@
 ! so 後面是為了不吵醒寶寶：小聲。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會選錯
 
 > The doctor said my grandmother should ______ smoking.
 
@@ -80,7 +79,7 @@
 ! 醫生勸的是戒掉。這裡要用常識和上下文，不能只看意思通不通。
 ```
 
-## 沒看過的短文
+## 沒看過的題目
 
 ```quiz 自己來
 ? The children were ______ when they heard that school was closed. They jumped up and shouted.

@@ -1,7 +1,7 @@
 ---
 例字：unhappy、refill、misplace、run、break、hold、raise、face、light、bank
 遷移：draw（吸引）、fine（罰款）、branch（分店）
-人名：Lin
+人名：Chen
 ---
 ## 先猜三個字
 
@@ -95,7 +95,7 @@
 ! face 原本是「臉」。把臉朝向問題，就是不躲開。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會猜錯
 
 ```quiz 換你看看
 ? The bag is very **light**, so my little brother can carry it.
@@ -112,8 +112,8 @@
 **bank** 是什麼意思？
 + 河岸
 - 銀行
-- 銀行的門口
-- 銀行櫃台
+- 船上
+- 橋上
 ! 「銀行」和「河邊」看不出關係。後面接 of the river，分開記。
 ```
 
@@ -121,10 +121,10 @@
 
 ## 沒教過的字
 
-> Mr. Lin opened his first **branch** in the south last year. He wanted to **draw** more young people, so he put comfortable chairs by the window. One day, a car was parked in front of the door for hours. The police gave the driver a **fine**.
+> Mr. Chen opened his first **branch** in the south last year. He wanted to **draw** more young people, so he put comfortable chairs by the window. One day, a car was parked in front of the door for hours. The police gave the driver a **fine**.
 
 ```quiz 自己來
-? 這段短文裡的句子：He wanted to **draw** more young people.
+? He wanted to **draw** more young people.
 
 **draw** 是什麼意思？
 - 畫圖
@@ -133,7 +133,7 @@
 + 吸引
 ! 後面接 more young people。放舒服的椅子是為了讓他們進來：吸引。
 
-? Mr. Lin opened his first **branch** in the south.
+? Mr. Chen opened his first **branch** in the south.
 
 **branch** 是什麼意思？
 - 樹枝

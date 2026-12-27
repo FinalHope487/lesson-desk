@@ -1,22 +1,22 @@
 ---
-例字：surprise、patience、shelter、action、explanation、protect、experience、encourage、forbid、refuse
+例字：surprise、patience、shelter、action、explanation、protect、experience、encourage、forbid、refuse、classroom
 人名：Amy、Ben
 ---
 ## 第一天
 
 ```quiz 只看字
 ? **surprise** 是什麼意思？
-@ 句子
+@ 其他
 > 驚訝、驚喜
 ! 塑膠很多，Amy 嚇一跳。
 
 ? **patience** 是什麼意思？
-@ 句子
+@ 其他
 > 耐心
 ! 教長輩用手機要有的。
 
 ? **shelter** 是什麼意思？
-@ 句子
+@ 其他
 > 收容所、躲雨的地方
 ! Ben 幫忙的地方。
 ```
@@ -31,7 +31,7 @@
 > 
 > 「雖然」和「但」只用一個。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 提示：你想介紹一個你喜歡的地方給外國朋友。請寫兩段，第一段介紹它在哪裡、有什麼；第二段說為什麼喜歡。
@@ -84,12 +84,12 @@
 ! 保護樹木。
 
 ? **explanation** 是什麼意思？
-@ 句子
+@ 其他
 > 說明、解釋
 ! 怎麼用機器的。
 
 ? **action** 是什麼意思？
-@ 句子
+@ 其他
 > 行動
 ! take action。
 ```
@@ -102,7 +102,7 @@
 > 
 > more 後面可數名詞用複數。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 提示：你的好朋友最近很晚睡。寫一段給他的建議。
@@ -112,7 +112,7 @@
 *
 > 可以用 You had better ...、If you ..., you will ...、Why not ...? 這些句型。
 > 
-> 自己檢查：分成兩段了嗎；有沒有至少 120 個單詞；每段都在回答提示要的事嗎；每句有主詞和動詞嗎；拼字和時間對不對。
+> 檢查：有沒有說清楚要他做什麼、為什麼；動詞的時間；拼字。
 ```
 
 ```quiz 閱讀
@@ -160,8 +160,29 @@
 ? 把這段改好再寫一次：My family like to travel. Last summer we go to the mountain. It was very fun. We takes many photos.
 *
 > 範例：My family likes to travel. Last summer, we went to the mountains. It was a lot of fun, and we took many photos.
+```
+
+提示：下面是一個班級放學後最常做的事。請寫兩段，第一段說明你從表格看到什麼；第二段說你自己放學後怎麼過，和為什麼。
+
+| 放學後最常做的事 | 人數比例 |
+|---|---|
+| 滑手機 | 45% |
+| 補習 | 30% |
+| 運動 | 15% |
+| 看書 | 10% |
+
+```quiz 看表格寫作文
+? 先列每段的重點，再寫兩段，至少 120 個單詞。
+*
+> 第一段先說最多和最少的，不必每個數字都寫；第二段說自己怎麼過，給一個原因。
 > 
-> 自己檢查：分成兩段了嗎；有沒有至少 120 個單詞；每段都在回答提示要的事嗎；每句有主詞和動詞嗎；拼字和時間對不對。
+> 寫完再看這篇參考：
+> 
+> The table shows what the students in one class do after school. Almost half of them use their phones, and about one third go to extra classes. Only a few of them exercise, and even fewer read books. It seems that most students either look at a screen or keep studying, so few of them have time to move their bodies.
+> 
+> I am one of the students who exercise after school. Three days a week, I play basketball with my classmates for an hour before I go home. After sitting in the classroom all day, I need to run and shout a little. When I get home, I feel fresh and can finish my homework faster. On the other days, I also use my phone, but I try to stop before dinner.
+> 
+> 檢查：分兩段、至少 120 個單詞、有回答提示問的事、動詞的時間、拼字。
 ```
 
 ```quiz 翻翻看
@@ -172,7 +193,7 @@
 > 
 > for 後面接 `-ing` 或名詞。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
 ? 把這句翻成英文：這是一個很好的經驗。
 *
@@ -181,7 +202,7 @@
 > 
 > experience 當「一次經驗」時可數，前面加 a。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ```quiz 再想一想

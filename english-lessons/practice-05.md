@@ -131,7 +131,7 @@
 ? **run** a shop 的 run 是什麼意思？
 @ 動詞
 > 經營
-! runs a small shop
+! 想車站旁那間小店。
 
 ? **break** a promise 的 break 是什麼意思？
 @ 動詞
@@ -189,7 +189,7 @@
 ? It was **light** outside at five in summer.
 
 **light** 是什麼意思？
-+ 天亮的
++ 亮的
 - 很輕的
 - 淺色的
 - 燈壞了

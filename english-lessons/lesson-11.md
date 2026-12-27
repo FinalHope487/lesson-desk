@@ -1,6 +1,6 @@
 ---
 例字：bee、camp、tent、breathe
-人名：Mia、https、www、ceec、edu、files、file、pool、pdf
+人名：Mia
 ---
 ## 先翻一句
 
@@ -12,7 +12,7 @@
 > 
 > 「一……就」用 as soon as 加完整句子。
 > 
-> 自己檢查：句首大寫、句尾有標點；動詞的時間對不對；主詞是一個人或一樣東西時，現在式動詞有沒有加 s；每個字拼對。
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
 ## 篇章結構考什麼
@@ -58,7 +58,7 @@
 ! 前面是教搭帳篷，所以「帳篷很快就搭好了」。後面才去煮晚餐。
 ```
 
-## 什麼時候會失靈
+## 什麼時候會選錯
 
 > Mia has a dog. (1) It likes to run in the park.
 >
@@ -87,7 +87,7 @@
 >
 > (D) You can come back to it later.
 >
-> (E) Some schools are very far from home.
+> (E) Teachers often write the test a few weeks before.
 
 ```quiz 自己來
 ? 第 (1) 格要放哪一句：______
