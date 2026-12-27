@@ -285,7 +285,7 @@ function checkRelease(root, options = {}) {
   const tags = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(catalogTag)];
   if (tags.length !== 1) return { lessons:0, issues:[...issues, { code:'catalog-schema', path:'index.html' }] };
   const { conversations } = JSON.parse(tags[0][1]);
-  const manifestIds = manifest.projects.filter(project => project.kind === 'subject').flatMap(project => project.conversationIds), expected = new Set(manifestIds);
+  const manifestIds = manifest.projects.filter(project => ['subject', 'authored'].includes(project.kind)).flatMap(project => project.conversationIds), expected = new Set(manifestIds);
   const actual = new Set();
   const selection = options.ids ? new Set(options.ids) : expected;
   const dir = path.join(root, 'course-content');

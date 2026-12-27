@@ -300,6 +300,15 @@
         "6b12efad-6370-83ec-8d0c-ed6d348e70e1",
         "6b12f1b2-71e0-83ee-85af-b0f04fb50eae"
       ]
+    },
+    {
+      "name": "學測英文詞彙",
+      "projectId": "g-p-0774b37547e94497741ca8415f6b5bfd",
+      "kind": "authored",
+      "subject": "英文",
+      "conversationIds": [
+        "e77ff7cf-2468-e3db-4367-6ea135b7ce5f"
+      ]
     }
   ]
 }

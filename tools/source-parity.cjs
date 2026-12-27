@@ -13,6 +13,7 @@ const { pathToFileURL } = require('node:url');
 const { releaseEvidence } = require('./course-release.cjs');
 const { prepare } = require('./convert-genui-capture.cjs');
 const { inspectLesson } = require('./render-text-audit.cjs');
+const { readLesson } = require('./apply-original-cards.cjs');
 
 const root = path.resolve(__dirname, '..');
 const REVIEWED = path.join(__dirname, 'source-parity-reviewed.json');
@@ -542,6 +543,22 @@ async function audit({ lessons, captures = path.join(root, '.course-batch', 'ori
         const { conversationId: id, title, project, version } = queue[next++];
         const result = { id, title, project, version, findings: [] };
         results.push(result);
+        const { record } = readLesson(path.join(directory, 'course-content', `${id}.js`));
+        if (record.source === 'authored') {
+          // 本站自寫的教材沒有原頁：改驗原稿的選字與題目，再看畫面上題組齊不齊、有沒有露出記號
+          try {
+            result.findings = require('./build-english-lessons.cjs').checkAuthored(id, record).map(text => ({ rule: 'authored', text }));
+            await page.evaluate(async lesson => { await openLesson(library.get(lesson)); }, id);
+            const missing = await page.evaluate(lesson => {
+              const shown = [...document.querySelectorAll('#body .quiz-item')].length;
+              return library.get(lesson).quizGroups.reduce((sum, group) => sum + group.questions.length, 0) - shown;
+            }, id);
+            if (missing) result.findings.push({ rule: 'lost-group', text: `畫面上少 ${missing} 題` });
+            const { found } = await inspectLesson(page, directory, id);
+            for (const item of found) if (item.level === 'confirmed') result.findings.push({ rule: 'raw-markup', text: `${item.rule} ${item.match}｜${item.context}`.slice(0, 160) });
+          } catch (error) { result.error = error.message.split('\n')[0]; }
+          continue;
+        }
         const file = path.join(captures, `${id}.json`);
         if (!fs.existsSync(file)) { result.error = '沒有原頁擷取，無法判定完成'; continue; }
         try {

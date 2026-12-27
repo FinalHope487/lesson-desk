@@ -1,0 +1,229 @@
+// 把 english-lessons/lesson-*.md 做成網站教材，並檢查驗收用的字、題目與用字範圍。
+// 用法：node tools/build-english-lessons.cjs [--check]
+//   不帶參數：檢查全過才寫 course-content/、清單與 index.html 的目錄。
+//   --check：只檢查，不寫檔。
+// 這些教材沒有 ChatGPT 原頁可比對，完成判定（tools/source-parity.cjs）改用這裡的 checkLesson。
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { wrap } = require('./apply-original-cards.cjs');
+
+const root = path.resolve(__dirname, '..');
+const project = '學測英文詞彙';
+const subject = '英文';
+const sha256 = text => createHash('sha256').update(text).digest('hex');
+const projectId = `g-p-${sha256('lesson-desk/english').slice(0, 32)}`;
+// 篇目 ID 只由篇次決定：改內容不會換 ID，學生存在瀏覽器的作答與註解才接得上
+const uuid = name => sha256(name).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
+const lessonId = number => uuid(`lesson-desk/english/lesson-${number}`);
+
+const irregular = { arose: 'arise', arisen: 'arise', hypotheses: 'hypothesis', phenomena: 'phenomenon', criteria: 'criterion', bore: 'bear',
+  borne: 'bear', bred: 'breed', fled: 'flee', sank: 'sink', sunk: 'sink', shrank: 'shrink', shrunk: 'shrink', wove: 'weave', woven: 'weave',
+  overcame: 'overcome', struck: 'strike', drew: 'draw', drawn: 'draw', ran: 'run', spun: 'spin', dealt: 'deal', led: 'lead', held: 'hold',
+  kept: 'keep', left: 'leave', felt: 'feel', found: 'find', grew: 'grow', grown: 'grow', knew: 'know', known: 'know', made: 'make', said: 'say',
+  saw: 'see', seen: 'see', took: 'take', taken: 'take', thought: 'think', told: 'tell', went: 'go', gone: 'go', wrote: 'write', written: 'write',
+  began: 'begin', begun: 'begin', gave: 'give', given: 'give', got: 'get', came: 'come', did: 'do', done: 'do', had: 'have', has: 'have',
+  was: 'be', were: 'be', been: 'be', is: 'be', are: 'be', bought: 'buy', brought: 'bring', built: 'build', caught: 'catch', chose: 'choose',
+  chosen: 'choose', lost: 'lose', meant: 'mean', met: 'meet', paid: 'pay', sent: 'send', sold: 'sell', slept: 'sleep', spent: 'spend',
+  stood: 'stand', taught: 'teach', won: 'win', worn: 'wear', wore: 'wear', fell: 'fall', fallen: 'fall', broken: 'break', spoke: 'speak',
+  spoken: 'speak', ate: 'eat', eaten: 'eat', drove: 'drive', driven: 'drive', rose: 'rise', risen: 'rise', shown: 'show', heard: 'hear', hid: 'hide', hidden: 'hide', broke: 'break',
+  became: 'become', children: 'child', people: 'person', men: 'man', women: 'woman', better: 'good', best: 'good', worse: 'bad', worst: 'bad',
+  less: 'little', least: 'little', more: 'much', most: 'much' };
+
+// 字表把代名詞的變化、數字、國名放在附錄或括號裡，這裡補上；詞性縮寫不是單字
+const basics = new Set(`our ours your yours my mine his her hers him their theirs them its cannot could would should might
+  two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
+  twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion one first second third
+  adj adv prep conj pron v-ing english chinese french german japanese korean spanish american british european asian african
+  monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december
+  taiwan japan china korea france germany spain italy england britain america africa asia europe australia canada india`.split(/\s+/));
+
+// 一個字形可能對到的原形；字表或選字裡有哪個就是哪個
+function lemmas(form, again = true) {
+  const word = form.toLowerCase();
+  const found = [word, ...(irregular[word] ? [irregular[word]] : [])];
+  for (const [end, replace] of [['ies', 'y'], ['ied', 'y'], ['ier', 'y'], ['iest', 'y'], ['ily', 'y'], ['es', ''], ['es', 'e'], ['s', ''], ['ed', ''],
+    ['ed', 'e'], ['ing', ''], ['ing', 'e'], ['er', ''], ['er', 'e'], ['est', ''], ['est', 'e'], ['ly', ''], ['ly', 'le'], ['ally', '']]) {
+    if (!word.endsWith(end) || word.length - end.length < 2) continue;
+    const stem = word.slice(0, -end.length);
+    found.push(stem + replace);
+    if (!replace && /^(?:ed|ing|er|est)$/.test(end) && /([a-z])\1$/.test(stem)) found.push(stem.slice(0, -1));
+  }
+  return again ? [...new Set(found.flatMap(word => [word, ...lemmas(word, false)]))] : found;
+}
+const english = text => text.replace(/\*\*/g, '').replace(/`[^`]*`/g, ' ').replace(/\/[^/\n]*[ˈəɪɛʌɔɑʊæɝɚ][^/\n]*\//g, ' ').match(/[A-Za-z]+(?:-[A-Za-z]+)*/g) ?? [];
+
+// 大綱表格的一列：| 階段 | 1. 標題 | 天數 | 目標 |
+function readPlan(text) {
+  return new Map([...text.matchAll(/^\|[^|\n]*\| (\d+)\. ([^|\n]+?) \| \d+ \|/gm)].map(([, number, title]) => [Number(number), { title: `${number}. ${title}` }]));
+}
+
+function parseQuestion(text, title) {
+  const question = { options: [], blanks: [] };
+  let field;
+  const add = (name, value) => { question[name] = question[name] === undefined ? value : `${question[name]}\n${value}`; field = name; };
+  for (const line of text.split('\n')) {
+    const [, mark, rest] = /^([?+\-=>*!~])(?: (.*))?$/.exec(line) ?? [];
+    const value = rest ?? '';
+    if (mark === '?') add('prompt', value);
+    else if (mark === '>') add('reference', value);
+    else if (mark === '!') add('explanation', value);
+    else if (mark === '~') add('guidance', value);
+    else if (mark === '*') question.write = true;
+    else if (mark === '=') question.blanks.push(value.split('｜').map(item => item.trim()));
+    else if (mark) question.options.push({ right: mark === '+', label: value });
+    else if (field) question[field] += `\n${line}`;
+    else throw new Error(`題組「${title}」看不懂這一行：${line}`);
+  }
+  if (!question.prompt) throw new Error(`題組「${title}」有題目沒有題幹`);
+  const { prompt, reference, explanation, guidance } = question;
+  const notes = { ...(explanation && { explanation }), ...(guidance && { guidance }) };
+  if (question.options.length) {
+    const options = question.options.map((option, index) => ({ value: 'ABCD'[index], label: `${'ABCD'[index]}. ${option.label}` }));
+    const answers = question.options.flatMap((option, index) => option.right ? ['ABCD'[index]] : []);
+    if (options.length !== 4 || answers.length !== 1) throw new Error(`題組「${title}」的選擇題要四個選項、一個正解：${prompt}`);
+    return { type: 'choice', prompt, options, multiple: false, answers, ...notes };
+  }
+  if (question.blanks.length) {
+    if (prompt.split('______').length !== question.blanks.length + 1) throw new Error(`題組「${title}」的空格數和答案數不同：${prompt}`);
+    // 句子整句顯示，作答格放在下面：格子插進句中會把句子拆成好幾行，讀不順
+    const parts = [{ text: prompt }, ...question.blanks.map((_, index) => ({ blank: { hint: question.blanks.length > 1 ? `第 ${index + 1} 格` : '', unit: '' } }))];
+    return { type: 'fill', prompt: '', parts, answers: question.blanks, ...notes };
+  }
+  if (!reference) throw new Error(`題組「${title}」有題目沒有答案：${prompt}`);
+  return question.write ? { type: 'essay', prompt, reference } : { type: 'reveal', prompt, reference };
+}
+
+function parseLesson(source, number) {
+  const [, head = '', body] = /^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n'));
+  const list = name => new RegExp(`^${name}：(.+)$`, 'm').exec(head)?.[1].split('、').map(word => word.trim().toLowerCase()) ?? [];
+  const quizGroups = [];
+  const text = body.replace(/^```quiz (.+)\n([\s\S]*?)\n```$/gm, (whole, title, content) => {
+    const start = `［題組 ${number}-${quizGroups.length + 1}｜${title}］`;
+    const questions = content.trim().split(/\n[ \t]*\n(?=\? )/).map(item => parseQuestion(item, title));
+    questions.forEach((question, index) => { question.title = questions.length > 1 ? `${title} ${index + 1}` : title; });
+    // 整組都是「看答案」的題目沒有分數可算
+    const scored = questions.some(item => ['choice', 'fill'].includes(item.type));
+    quizGroups.push({ start, count: 1, ...(scored && { scoreFillPerBlank: true }), questions });
+    return start;
+  // 音標裡的重音記號前面會被瀏覽器斷行，用不可見的連字符號黏住
+  }).replace(/\/[^/\s]*[ˈˌəɪɛʌɔɑʊæɝɚ][^/\s]*\//g, sound => sound.replace(/(?=[ˈˌ])/g, '\u2060')).trim();
+  return { samples: list('例字'), transfer: list('遷移'), extra: list('外加'), names: list('人名'),
+    // 題組的圍欄先拿掉，不然整段題目會被當成反引號裡的片段略過
+    body: body.replace(/^```.*$/gm, ''), text, quizGroups };
+}
+
+function checkLesson(number, plan, source, levels) {
+  const issues = [];
+  if (!plan.has(number)) return [`plan.md 沒有第 ${number} 篇`];
+  let lesson;
+  try { lesson = parseLesson(source, number); } catch (error) { return [error.message]; }
+  const questions = lesson.quizGroups.flatMap(group => group.questions);
+  const asked = questions.map(item => [item.prompt, ...(item.parts ?? []).map(part => part.text ?? ''), ...(item.answers ?? []).flat(),
+    ...(item.options ?? []).map(option => option.label.slice(3)), item.reference ?? ''].join('\n')).join('\n');
+  const notes = questions.map(item => [item.explanation, item.guidance].join('\n')).join('\n');
+  const formsOf = text => new Set(english(text).flatMap(lemmas));
+  const tested = formsOf(asked), used = formsOf(lesson.body);
+  // 教的是方法：驗收要用前面沒出現過的字，學生才不能靠記憶答對
+  const [before, after] = lesson.body.split(/^## 沒教過的字$/m);
+  if (after === undefined) issues.push('沒有「## 沒教過的字」這一段');
+  if (!lesson.transfer.length) issues.push('檔頭沒有列出遷移用的字');
+  const seen = formsOf(before);
+  for (const word of lesson.transfer) {
+    if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
+    if (!tested.has(word)) issues.push(`沒考到：${word}`);
+  }
+  for (const word of lesson.samples) if (!used.has(word)) issues.push(`例字沒有用到：${word}`);
+  // 新手讀得完的量；要放寬先改 writing-guide.md 的負擔上限
+  if (questions.length > 20) issues.push(`題目 ${questions.length} 題，超過 20 題`);
+  const allowed = new Set([...lesson.samples, ...lesson.transfer, ...lesson.extra, ...lesson.names, ...basics]);
+  // 字首字尾片段寫在反引號裡，不算單字；縮寫斷開的尾巴也不算
+  const outside = new Set(english([lesson.text, asked, notes].join('\n').replace(/['’](?:s|t|re|ve|ll|d|m)\b/g, ' '))
+    .filter(word => word.length > 2 && !/^[A-Z]{2,}$/.test(word))
+    .filter(word => !lemmas(word).some(item => levels[item] || allowed.has(item))
+      && !word.split('-').every(piece => lemmas(piece).some(item => levels[item]))).map(word => word.toLowerCase()));
+  for (const word of outside) issues.push(`字表外的字：${word}`);
+  const glossed = new Set([...lesson.text.matchAll(/([A-Za-z-]+)\**（/g)].flatMap(match => lemmas(match[1])));
+  const hard = new Set(english([lesson.text, asked].join('\n')).filter(word => {
+    const known = lemmas(word).filter(item => levels[item] || allowed.has(item));
+    return known.length && !known.some(item => levels[item] < 4 || allowed.has(item) || glossed.has(item));
+  }).map(word => word.toLowerCase()));
+  for (const word of hard) issues.push(`第 4 級以上的字沒有註明中文：${word}`);
+  for (const word of lesson.extra) if (!new RegExp(`${word}\\**（`).test(lesson.text)) issues.push(`外加的字沒有在內文註明中文：${word}`);
+  const choices = questions.filter(item => item.type === 'choice');
+  for (const letter of 'ABCD') {
+    const count = choices.filter(item => item.answers[0] === letter).length;
+    if (choices.length >= 8 && count > choices.length * 0.4) issues.push(`選擇題正解集中在 ${letter}：${count}／${choices.length}`);
+  }
+  for (const item of choices) {
+    if (new Set(item.options.map(option => option.label.slice(3))).size < 4) issues.push(`選項重複：${item.prompt.slice(0, 40)}`);
+    if (!item.explanation) issues.push(`選擇題沒有詳解：${item.prompt.slice(0, 40)}`);
+  }
+  for (const item of questions) if (item.type === 'fill') {
+    if (!item.guidance) issues.push(`填空沒有提示：${item.parts[0].text?.slice(0, 40)}`);
+    for (const answer of item.answers.flat()) if (item.guidance?.toLowerCase().includes(answer.toLowerCase())) issues.push(`提示直接說出答案：${answer}`);
+  }
+  if (/\p{Extended_Pictographic}/u.test(source)) issues.push('有 emoji');
+  return issues;
+}
+
+const read = name => fs.readFileSync(path.join(root, 'english-lessons', name), 'utf8');
+const numbers = () => fs.readdirSync(path.join(root, 'english-lessons')).map(name => /^lesson-(\d{2})\.md$/.exec(name)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+const lessonFile = number => `lesson-${String(number).padStart(2, '0')}.md`;
+
+function buildRecord(number, plan) {
+  const { text, quizGroups } = parseLesson(read(lessonFile(number)), number);
+  return { conversationId: lessonId(number), project, title: plan.get(number).title, messages: [{ id: uuid(`lesson-desk/english/lesson-${number}/text`), role: 'assistant', text }],
+    subject, projectId, source: 'authored', quizGroups };
+}
+
+// 完成判定用：原稿通過檢查，而且網站上的就是這份原稿
+function checkAuthored(id, record) {
+  const number = numbers().find(item => lessonId(item) === id);
+  if (!number) return ['english-lessons 沒有這篇的原稿'];
+  const plan = readPlan(read('plan.md'));
+  const issues = checkLesson(number, plan, read(lessonFile(number)), JSON.parse(read('wordlist.json')).words);
+  if (!issues.length && JSON.stringify(buildRecord(number, plan)) !== JSON.stringify(record)) issues.push('網站上的教材和原稿不同，重跑 tools/build-english-lessons.cjs');
+  return issues;
+}
+
+function publish(plan) {
+  const records = numbers().map(number => buildRecord(number, plan));
+  for (const record of records) fs.writeFileSync(path.join(root, 'course-content', `${record.conversationId}.js`), wrap(record, '\n'));
+  const manifestFile = path.join(root, 'chatgpt-course-export-manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const entry = { name: project, projectId, kind: 'authored', subject, conversationIds: records.map(record => record.conversationId) };
+  const at = manifest.projects.findIndex(item => item.projectId === projectId);
+  if (at < 0) manifest.projects.push(entry); else manifest.projects[at] = entry;
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+  const page = path.join(root, 'index.html');
+  const html = fs.readFileSync(page, 'utf8');
+  fs.writeFileSync(page, html.replace(/(<script id="course-catalog" type="application\/json">)([\s\S]*?)(<\/script>)/, (whole, open, json, close) => {
+    const catalog = JSON.parse(json);
+    catalog.projects = [...catalog.projects.filter(item => item.projectId !== projectId), { project, projectId, subject }];
+    catalog.conversations = [...catalog.conversations.filter(item => item.projectId !== projectId), ...records.map(record => ({
+      conversationId: record.conversationId, title: record.title, project, projectId, subject, version: sha256(JSON.stringify(record)).slice(0, 12) }))];
+    catalog.expected = catalog.conversations.length;
+    return open + JSON.stringify(catalog).replace(/</g, '\\u003c') + close;
+  }));
+  return records;
+}
+
+function main(args) {
+  const plan = readPlan(read('plan.md'));
+  const levels = JSON.parse(read('wordlist.json')).words;
+  let failed = 0;
+  for (const number of numbers()) {
+    const issues = checkLesson(number, plan, read(lessonFile(number)), levels);
+    failed += issues.length;
+    console.log(`第 ${number} 篇 ${lessonId(number).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
+    for (const issue of issues) console.log(`  ${issue}`);
+  }
+  if (failed) { process.exitCode = 1; return; }
+  if (!args.includes('--check')) console.log(`已寫入 ${publish(plan).length} 篇`);
+}
+
+module.exports = { checkAuthored, checkLesson, lemmas, lessonId, parseLesson, readPlan };
+if (require.main === module) {
+  try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
+}

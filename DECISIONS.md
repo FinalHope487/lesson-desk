@@ -4,6 +4,8 @@
 
 | 日期 | 決定 | 決策者與 user 原話 | 反悔代價 | 釘住它的測試 |
 |---|---|---|---|---|
+| 2026-12-27 | 學測英文教材由 Claude 自寫（不經 GPT）；課程按方法排，單字只是練習材料，驗收用沒教過的字；教學做法是選項，不逐項做滿 | user：「不交給gpt寫」「我提供的是教材可以有什麼 你有考慮過一個新手讀了會不會感覺負擔很重嗎」「不是學校課本那種教多少學多少 我要學的是方法」；一篇 20 題的上限是 agent 的估計，待試讀校正 | 低：改 `english-lessons/` 原稿重新產生 | tools/build-english-lessons.test.cjs |
+| 2026-12-27 | 自寫教材沒有 ChatGPT 原頁，完成判定改驗原稿檢查與實際畫面，仍登記在 `reports/source-parity.json` | agent 判斷：原判定要拿原頁比對，自寫教材必定不過 | 低：`git revert` | tools/build-english-lessons.test.cjs |
 | 2026-12-24 | 原頁是 ChatGPT 內建、拿不到程式的 6 種元件（函數圖形、羅盤、莫耳質量、細胞呼吸、水循環、細胞構造）以站內手寫重做版公開；之後遇到新的一種仍要先問 | user 對「這 6 種可以放上公開站嗎？」選「可以公開」 | 低：從 `lesson-legacy-widgets.js` 移除該元件，該處改回文字說明 | tools/render-fixes.test.cjs |
 | 2026-12-24 | 講義「完成」改由工具判定：原頁擷取和實際畫面逐項比對全過才算（`tools/finish-lesson.cjs`），批次 `verify` 只認這份紀錄；刻意和原頁不同的地方要登記理由 | user：「你做到每次加入講義至模型宣稱完成後都不用再回頭更改」「反正出來的結果要是對的」 | 低：移除 `verify` 的一行檢查即可退回人工判斷 | tools/source-parity.test.cjs |
 | 2026-12-24 | 必修物理第 1–5 章等 18 個手寫模型改用原頁程式；濃縮過的題目還原成原頁題幹與選項 | agent 判斷：`docs/project-rules.md` 規定能用通用程式重現就不手寫 | `git revert`；掛在被合併或移除的重複題組上的舊作答不會顯示，仍在瀏覽器儲存與備份檔裡 | tools/source-parity.test.cjs |

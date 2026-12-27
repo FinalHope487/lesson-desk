@@ -71,7 +71,9 @@ function main(args) {
     if (hits.length !== 1) throw new Error(`${short} 對到 ${hits.length} 篇教材`);
     return hits[0];
   });
-  for (const id of ids) adoptCapture(root, id);
+  const authored = id => readLesson(path.join(root, 'course-content', `${id}.js`)).record.source === 'authored';
+  if (args.includes('--fresh') && ids.some(authored)) throw new Error('自寫教材沒有原頁可重建，改原稿後跑 tools/build-english-lessons.cjs');
+  for (const id of ids) if (!authored(id)) adoptCapture(root, id);
   if (args.includes('--fresh')) {
     if (!ids.length) throw new Error('--fresh 要指名篇目：它會重寫教材');
     must('tools/rebuild-lesson.cjs', ...shorts, '--write');
