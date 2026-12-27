@@ -102,6 +102,9 @@ function parseQuestion(text, title) {
 function parseLesson(source, number) {
   const [, head = '', body] = /^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n'));
   const list = name => new RegExp(`^${name}：(.+)$`, 'm').exec(head)?.[1].split('、').map(word => word.trim().toLowerCase()) ?? [];
+  // 一字多義：`address（演說）` 指這個字的這個意思，沒標意思就是整個字
+  const entries = name => list(name).map(item => { const [, word, sense = ''] = /^([^（]*)(?:（(.*)）)?$/.exec(item) ?? [, item]; return { word: word.trim(), sense: sense.trim() }; });
+  const samples = entries('例字'), transfer = entries('遷移');
   const quizGroups = [];
   const text = body.replace(/^```quiz (.+)\n([\s\S]*?)\n```$/gm, (whole, title, content) => {
     const start = `［題組 ${number}-${quizGroups.length + 1}｜${title}］`;
@@ -113,7 +116,7 @@ function parseLesson(source, number) {
     return start;
   // 音標裡的重音記號前面會被瀏覽器斷行，用不可見的連字符號黏住
   }).replace(/\/[^/\s]*[ˈˌəɪɛʌɔɑʊæɝɚ][^/\s]*\//g, sound => sound.replace(/(?=[ˈˌ])/g, '\u2060')).trim();
-  return { samples: list('例字'), transfer: list('遷移'), extra: list('外加'), names: list('人名'),
+  return { samples: samples.map(item => item.word), transfer: transfer.map(item => item.word), entries: { samples, transfer }, extra: list('外加'), names: list('人名'),
     // 題組的圍欄先拿掉，不然整段題目會被當成反引號裡的片段略過
     body: body.replace(/^```.*$/gm, ''), text, quizGroups };
 }
@@ -123,6 +126,24 @@ const wording = JSON.parse(fs.readFileSync(path.join(root, 'english-lessons', 'w
 function checkWording(text) {
   return text.split('\n').flatMap(line => wording.flatMap(rule => [...line.matchAll(rule.pattern)]
     .map(match => `用詞「${match[0]}」改成${rule.use}：${line.trim().slice(0, 40)}`)));
+}
+
+// 驗收同一個字的另一個意思：字可以出現過，這個意思不行。
+// 程式只比對寫出來的中文，「處理」和「應付」會當成兩個意思，近義的重複要靠審稿。
+function checkSense(word, sense, lesson, before, past, questions) {
+  const issues = [];
+  const glossed = text => new RegExp(`\\b${word}\\**（[^）]*${sense.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(text);
+  const check = (entries, text, where) => {
+    const same = entries.filter(item => item.word === word);
+    if (same.some(item => item.sense === sense) || glossed(text)) issues.push(`驗收用的意思${where}出現過：${word}（${sense}）`);
+    else if (same.some(item => !item.sense)) issues.push(`${word} ${where}也用過，檔頭要標出那次的意思`);
+  };
+  check(lesson.entries.samples, before, '前面已經');
+  past.forEach((item, index) => check([...item.entries.samples, ...item.entries.transfer], item.body, `在第 ${index + 1} 篇`));
+  const asks = questions.some(item => new RegExp(`\\b${word}`, 'i').test([item.prompt, ...(item.parts ?? []).map(part => part.text ?? '')].join(' '))
+    && [item.reference, item.explanation, ...(item.options ?? []).map(option => option.label)].join('\n').includes(sense));
+  if (!asks) issues.push(`沒考到這個意思：${word}（${sense}）`);
+  return issues;
 }
 
 function checkLesson(number, plan, source, levels, earlier = []) {
@@ -141,11 +162,13 @@ function checkLesson(number, plan, source, levels, earlier = []) {
   if (after === undefined) issues.push('沒有「## 沒教過的字」這一段');
   if (!lesson.transfer.length) issues.push('檔頭沒有列出遷移用的字');
   const seen = formsOf(before);
-  for (const word of lesson.transfer) {
-    if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
-    const taught = earlier.findIndex(text => formsOf(parseLesson(text, 0).body).has(word));
-    if (taught >= 0) issues.push(`驗收用的字在第 ${taught + 1} 篇出現過：${word}`);
+  const past = earlier.map(text => parseLesson(text, 0));
+  for (const { word, sense } of lesson.entries.transfer) {
     if (!tested.has(word)) issues.push(`沒考到：${word}`);
+    if (sense) { issues.push(...checkSense(word, sense, lesson, before, past, questions)); continue; }
+    if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
+    const taught = past.findIndex(item => formsOf(item.body).has(word));
+    if (taught >= 0) issues.push(`驗收用的字在第 ${taught + 1} 篇出現過：${word}`);
   }
   for (const word of lesson.samples) if (!used.has(word)) issues.push(`例字沒有用到：${word}`);
   // 新手讀得完的量；要放寬先改 writing-guide.md 的負擔上限

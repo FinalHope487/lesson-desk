@@ -33,6 +33,17 @@ test('驗收用的字先出現過、沒考到，或題目太多，都會被擋',
   assert.match(check(`${first}\n\`\`\`quiz 多的\n${extra}\n\`\`\`\n`), /超過 20 題/);
 });
 
+test('同一個字考另一個意思可以，考過的意思不行', () => {
+  const quiz = `${first.replace('遷移：', '遷移：address（演說）、')}\n\`\`\`quiz 多義\n? Her opening address was short. address 是什麼意思？\n@ 形容詞\n> 演說\n\`\`\`\n`;
+  const past = head => [`---\n例字：${head}\n---\nWe must address it.`];
+  const run = (source, earlier = []) => checkLesson(1, plan, source, levels, earlier).join('\n');
+  assert.equal(run(quiz, past('address（處理）')), '');
+  assert.match(run(quiz, past('address（演說）')), /在第 1 篇出現過：address（演說）/);
+  assert.match(run(quiz, past('address')), /檔頭要標出那次的意思/);
+  assert.match(run(quiz, ['He gave an **address**（公開演說）.']), /在第 1 篇出現過：address（演說）/);
+  assert.match(run(quiz.replace('> 演說', '> 地址')), /沒考到這個意思：address（演說）/);
+});
+
 test('難字沒註明中文、填空提示洩漏答案，都會被擋', () => {
   assert.match(check(`${first}\nIt was apparent.\n`), /沒有註明中文：apparent/);
   assert.match(check(`${first}\n\`\`\`quiz 填空\n? We must ______ it.\n= confirm\n~ 就是 confirm\n\`\`\`\n`), /提示直接說出答案：confirm/);

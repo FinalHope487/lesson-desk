@@ -1,6 +1,6 @@
 ---
-例字：discourage、address、scarce、changeable、bear、timid、invaluable、harmless、walnut、book、punctual
-遷移：velvet、spacious、reluctant、charge、replaceable
+例字：discourage、address（處理）、scarce、changeable、bear（忍受）、timid、invaluable、harmless、walnut、book（預訂）、punctual
+遷移：velvet、spacious、reluctant、charge（收錢）、replaceable
 人名：Tom、Ben
 ---
 ## 先問三個問題
