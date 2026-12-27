@@ -116,7 +116,7 @@ fair 是「公平的」。**unfair** 是什麼意思？
 
 ? visit（拜訪，去看人）和 television（電視）都有 `vis`。
 ?
-? > The stars are **visible** only on clear nights.
+? The stars are **visible** only on clear nights.
 
 **visible** 是什麼意思？
 - 很亮的

@@ -1,44 +1,66 @@
 ---
-例字：unlock、disappear、replay、preschool、incorrect、honesty、useful、forgetful、gentle、harmless、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
+例字：decision、dangerous、strengthen、friendly、unlock、disappear、replay、preschool、incorrect、honesty、useful、gentle、harmless、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
 人名：Lisa、Kate、Tony
 ---
 ## 第一天
+
+```quiz 上一篇的字
+? **decision** 是什麼意思？
+@ 句子
+> 決定
+! decide 是「決定」，`-sion` 是名詞。
+
+? **dangerous** 是什麼意思？
+@ 形容詞
+> 危險的
+! danger 加 `-ous`。
+
+? **strengthen** 是什麼意思？
+@ 動詞
+> 加強、使變強
+! 裡面有 strength，`-en` 是「使變得」。
+
+? **friendly** 是什麼意思？
+@ 形容詞
+> 友善的、親切的
+! friend 加 `-ly`，是形容詞。
+```
 
 ```quiz 新的字
 ? She **unlocked** the door with a small key.
 
 **unlocked** 是什麼意思？
 - 鎖上
-- 敲了敲
+- 推壞
 + 打開鎖
-- 漆了漆
+- 關上
 ! `un-` 是相反，lock 是「鎖」。用鑰匙做的是把鎖打開。
 
 ? The sun **disappeared** behind the clouds, and it suddenly got dark.
 
 **disappeared** 是什麼意思？
 + 不見了
-- 出來了
+- 出現了
+- 變亮了
 - 變大了
-- 變熱了
 ! `dis-` 是相反，appear 是「出現」。後面說天變暗。
 
 ? I did not see the goal. Please **replay** that part of the video.
 
 **replay** 是什麼意思？
-- 先放
-- 放錯
-- 不要放
+- 暫停一下
+- 慢慢放
+- 刪掉
 + 再放一次
 ! `re-` 是「再」。沒看到，所以要求重看。
 
 ? My little sister goes to **preschool** now. She will start school next year.
 
 **preschool** 是什麼意思？
-- 晚上上課的學校
+- 放學後上的班
 + 上小學前讀的學校
-- 很遠的學校
-- 很大的學校
+- 小學
+- 很早上課的學校
 ! `pre-` 是「之前」。明年才上學，現在讀的是上學之前的。
 
 ? Your phone number is **incorrect**, so we cannot call you.
@@ -68,28 +90,21 @@
 - 副詞
 ! `-ful`，在 is very 後面說地圖怎麼樣。
 
-? I wrote her name on my hand because I am **forgetful**.
-
-**forgetful** 是什麼意思？
-@ 形容詞
-> 健忘的、容易忘記的
-! 寫在手上是怕忘記。
-
 ? Our dog looks big, but it is **gentle** with babies.
 
 **gentle** 是什麼意思？
 - 很兇的
 + 溫和的
-- 很吵的
-- 很懶的
-! but 說牠雖然大，可是對寶寶不一樣，不兇。
+- 很害怕的
+- 很好奇的
+! but 把「看起來很大」和後面對比：雖然大，對寶寶很溫和。
 
 ? "Do not worry. These small snakes are **harmless**," said the guide.
 
 **harmless** 是什麼意思？
 - 很危險的
 - 很少見的
-- 很漂亮的
+- 很膽小的
 + 不會傷人的
 ! harm＋`-less`。前面叫大家別擔心。
 ```
@@ -100,61 +115,81 @@
 
 ```quiz 游泳池告示
 ? 星期一可以去游泳嗎？
-- 可以，六點開門
-- 只有大人可以
+- 可以，但要大人陪
+- 可以，六點以後
 + 不行，那天清理
-- 只有小孩可以
+- 只有大人可以
 ! 第一句說星期一關閉。
 
-? 八歲的小孩星期二想去，要注意什麼？
-+ 要有大人陪
-- 只能早上去
-- 不用沖澡
-- 要先打電話
-! 十歲以下要有 adult 陪同。
+? 八歲的小孩要去游泳，一定要和誰一起？
++ 大人
+- 同年紀的朋友
+- 學校老師
+- 可以自己去
+! 十歲以下要有 adult 陪同，不一定要是老師。
 
 ? 下水以前要做什麼？
-- 先吃飯
-- 先付錢
-- 先暖身
-+ 先沖澡
+- 暖身
+- 戴泳帽
+- 登記名字
++ 沖澡
 ! 最後一句：take a shower before you get into the water。
 ```
 
+> Lisa: Why are you still up?
+>
+> Kate: I have a test tomorrow, and I have not studied yet.
+>
+> Lisa: Would you like some more tea?
+>
+> Kate: No, thanks. I have had enough. Any more and I will not sleep at all.
+
 ```quiz 對話
-? > A: Why are you still up?
-? >
-? > B: I have a test tomorrow and I have not studied yet.
+? Kate 為什麼還沒睡？
+- 喝太多茶睡不著
++ 明天要考的試還沒讀
+- 在等 Lisa 回家
+- 考完試太興奮
+! 她說明天有考試但還沒念。茶是後來才提到的。
 
-B 為什麼還沒睡？
-- 睡不著
-+ 還沒讀明天要考的試
-- 在看電影
-- 在等朋友
-! B 說明天考試但還沒念。
+? **still up** 是什麼意思？
++ 還沒睡
+- 心情很好
+- 一直站著
+- 還在樓上
+! Kate 回答的是為什麼這麼晚還在念書。
 
-? > A: Would you like some more cake?
-? >
-? > B: No, thanks. I have had enough.
-
-B 的意思是什麼？
-+ 吃飽了，不要了
-- 還想再吃一塊
-- 不喜歡蛋糕
-- 要帶回家
-! had enough 是「夠了」。
-
-? > Lisa, I am sorry I missed your call. I was in a meeting. Can I call you back after six? Kate
-
-Kate 為什麼沒接電話？
-- 她在睡覺
-- 她手機壞了
-+ 她在開會
-- 她在開車
-! 第二句說 I was in a meeting。
+? **I have had enough.** 在這裡是什麼意思？
+- 還想再喝一點
+- 不喜歡這種茶
++ 喝夠了，不要了
+- 等一下再喝
+! 前面先說 No, thanks。
 ```
 
 ## 第二天
+
+```quiz 第一天的字
+? **unlock** 是什麼意思？
+@ 動詞
+> 打開鎖、開鎖
+! lock 是「鎖」，`un-` 是相反。
+
+? **disappear** 是什麼意思？
+@ 動詞
+> 消失、不見
+! appear 是「出現」，`dis-` 是相反。
+
+? **preschool** 是什麼意思？
+@ 句子
+> 上小學前讀的學校、幼兒園
+! `pre-` 是「之前」。
+
+? **incorrect** 是什麼意思？
+@ 形容詞
+> 不正確的、錯的
+! `in-` 是「不」。
+```
 
 ```quiz 換一批字
 ? Japan **imports** most of its oil from other countries.
@@ -163,15 +198,15 @@ Kate 為什麼沒接電話？
 - 賣到國外
 + 從國外買進
 - 自己生產
-- 全部丟掉
-! `port` 是「運」，im- 在這裡是「進來」：油從別國運進來。
+- 運到海上存放
+! `port` 是「運」，`im-` 在這裡是「進來」：油從別國運進來。
 
 ? The old man has poor **vision**, so he cannot read small letters.
 
 **vision** 是什麼意思？
 - 聽力
 - 記性
-- 力氣
+- 眼鏡
 + 視力
 ! `vis` 和「看」有關。看不了小字，是眼睛看得不好。
 
@@ -185,19 +220,19 @@ Kate 為什麼沒接電話？
 ? The **visitors** looked at the pictures and asked many questions.
 
 **visitors** 是什麼意思？
-- 畫圖的人
-- 賣票的人
+- 畫這些畫的人
+- 在這裡工作的人
 + 來參觀的人
-- 打掃的人
-! `vis` 和「看」有關。他們在看畫、問問題。
+- 賣畫的人
+! `vis` 和「看」有關。他們在看畫、問問題，是來看的人。
 
 ? The weather **report** says it will rain tonight.
 
 **report** 是什麼意思？
 + 報告、報導
 - 再運一次
-- 運回家
-- 很重的東西
+- 帶回來的東西
+- 預約
 ! 看起來是 `re-`＋`port`，可是「天氣再運一次」不通。整句在講天氣，是氣象報告。
 ```
 
@@ -205,20 +240,20 @@ Kate 為什麼沒接電話？
 ? The **timid** girl spoke so softly that no one could hear her.
 
 **timid** 是什麼意思？
-- 很大聲的
-- 很高興的
-- 很生氣的
+- 很累的
+- 生病的
+- 很有禮貌的
 + 害羞膽小的
-! 講話小聲到沒人聽見，是膽子小。
+! 講話小聲到沒人聽見，是膽子小。句子沒提到累或生病。
 
 ? Clean water is **scarce** in some villages, so people walk far to get it.
 
 **scarce** 是什麼意思？
-- 很便宜的
-+ 很少的
+- 很貴的
++ 很少的、不夠的
 - 很髒的
-- 很冰的
-! 要走很遠才拿得到，因為少。
+- 很遠的
+! 要走很遠才拿得到，因為附近不夠。「遠」是後面走路的結果。
 
 ? The sick boy got better **gradually**.
 
@@ -243,48 +278,48 @@ Kate 為什麼沒接電話？
 
 ```quiz 二手車廣告
 ? Tony 為什麼急著賣腳踏車？
-- 腳踏車壞了
-- 他需要買新座位
+- 腳踏車快壞了
+- 想換一台新車
 + 下週要搬到別的城市
-- 他不喜歡騎車
+- 座位不好坐
 ! 第三句：I am moving to another city next week。
 
 ? 怎樣可能便宜一點？
-- 下週再來
+- 先打電話預約
 + 今天就來看
-- 帶朋友來
-- 買兩台
+- 下週再來
+- 帶朋友一起來
 ! the price can be lower if you come today。
 
 ? 哪一項是廣告裡沒有說的？
 - 車齡
 - 座位是新的
-- 聯絡誰
+- 要聯絡誰
 + 腳踏車的顏色
-! 顏色沒有提到，其他三項都有。
+! 車齡、座位和聯絡人都寫了。
 ```
 
 > Dear editor, I walk to school every day, and the light at the corner of Park Road is broken. Cars come fast, and it is hard to cross. Last week, a boy was almost hit. Please ask the city to fix it soon. A student
 
 ```quiz 讀者投書
 ? 寫信的人最想要什麼？
-- 請學校改上課時間
-- 請大家走路上學
+- 請市政府不讓車子經過
+- 請學校晚一點上課
 + 請市政府修好紅綠燈
-- 請車子不要經過
+- 請開車的人開慢一點
 ! 最後請 the city to fix it，it 是壞掉的燈。
 
 ? 為什麼過馬路很難？
 + 燈壞了，車子又開得快
-- 路上人太多
-- 下雨路滑
-- 路太窄
+- 路太寬，走不完
+- 天太暗，看不到車
+- 上學的人太多
 ! 第一、二句說燈壞了、車很快。
 
-? 接下來最可能發生什麼？
-- 學生不用上學了
-- 那個男孩搬家了
-- 車子全部消失
-+ 有人會注意到這個問題去修燈
-! 投書是為了讓人知道、去處理。
+? 這封信刊出後，最可能發生什麼？
+- 寫信的學生改搭公車上學
+- 那條路不再讓車子走
+- 那個男孩回信道謝
++ 市政府派人去看那盞燈
+! 投書的目的就是讓該處理的人知道。
 ```
