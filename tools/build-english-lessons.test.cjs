@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { checkAuthored, checkLesson, checkWording, lessonId, readPlan } = require('./build-english-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
+const { checkRelease } = require('./course-quality.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, 'english-lessons', name), 'utf8');
@@ -18,6 +19,7 @@ test('網站上的英文教材和原稿一致，而且通過檢查', () => {
   for (const name of files) {
     const id = lessonId(Number(name.slice(7, 9)));
     assert.deepEqual(checkAuthored(id, readLesson(path.join(root, 'course-content', `${id}.js`)).record), []);
+    assert.deepEqual(checkRelease(root, { ids: [id] }).issues, []);
   }
 });
 

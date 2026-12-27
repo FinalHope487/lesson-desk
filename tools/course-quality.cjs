@@ -35,7 +35,7 @@ const publicFields = {
   message: 'id role text',
   group: 'count lead questions scoreFillPerBlank start until',
   legacy: 'answers correctOptions feedback options prompt source title tolerance type visibleCorrectOption visibleFeedback',
-  question: 'answers explanation guidance hint multiple options parts placeholder prompt reference source title tolerance trackCompletion type',
+  question: 'answers explanation guidance hint multiple options parts placeholder prompt reference short source title tolerance trackCompletion type',
   option: 'label value',
   part: 'area blank text',
   area: 'hint', blank: 'hint unit',
