@@ -66,10 +66,10 @@
 ```quiz 換你看看
 ? 「His ______ made us laugh.」很像要填名詞。下面哪一個放得進去？
 - funny
-- laughing loudly
+- laughed
 + joke
 - tell
-! his 後面放名詞。funny 是形容詞，雖然意思對，詞性不對。
+! his 後面放名詞。funny 是形容詞，雖然意思對，詞性不對。laughed、tell 是動詞。
 ```
 
 ## 沒看過的短文
@@ -82,56 +82,58 @@
 >
 > (A) instead　(B) lively　(C) friends　(D) broken　(E) how　(F) lonely　(G) showed　(H) prize　(I) used　(J) thankful
 
+填代號，例如 A。
+
 ```quiz 前半
 ? 第 (1) 格：______
-= F｜(F)
+= F｜(F)｜lonely
 ~ felt 後面接形容詞。他整天沒事做，一個人看電視。
 ! 孤單：lonely。
 
 ? 第 (2) 格：______
-= I｜(I)
+= I｜(I)｜used
 ~ had not 後面要過去分詞，後面接 tools。
 ! 好幾年沒用工具了：used。
 
 ? 第 (3) 格：______
-= C｜(C)
+= C｜(C)｜friends
 ~ told all her 後面要名詞，是她會告訴的人。
 ! 告訴所有朋友，所以很多孩子都來了：friends。
 
 ? 第 (4) 格：______
-= D｜(D)
+= D｜(D)｜broken
 ~ 看後面的 repaired。
 ! 需要修的腳踏車是壞的：broken。
 
 ? 第 (5) 格：______
-= A｜(A)
+= A｜(A)｜instead
 ~ 前一句說不要錢，這一句說他要的是別的。
 ! 不收錢，改請孩子幫小忙：instead（改成、反而）。
 ```
 
 ```quiz 後半
 ? 第 (6) 格：______
-= E｜(E)
+= E｜(E)｜how
 ~ 看後面的 to take care of。
 ! how to 是「怎麼做」。
 
 ? 第 (7) 格：______
-= B｜(B)
+= B｜(B)｜lively
 ~ 要形容詞，和前面的 quiet 相反。
 ! 從安靜變得熱鬧：lively。
 
 ? 第 (8) 格：______
-= H｜(H)
+= H｜(H)｜prize
 ~ a 後面要名詞，是市政府給他的東西。
 ! 市政府頒獎給他：prize。
 
 ? 第 (9) 格：______
-= J｜(J)
+= J｜(J)｜thankful
 ~ should be 後面要形容詞。看他接下來說的話。
 ! 他說孩子讓他知道自己還被需要，所以該道謝的是他：thankful。
 
 ? 第 (10) 格：______
-= G｜(G)
+= G｜(G)｜showed
 ~ 主詞是 the children，這句還缺動詞。
 ! 讓他看到、知道：showed。
 ```

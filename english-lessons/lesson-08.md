@@ -118,10 +118,10 @@
 
 ? The store offers a ______ to students: they can pay less money.
 - delivery
-+ discount（折扣）
++ discount
 - document
 - decade
-! 冒號後面就是解釋：可以少付錢。delivery 是送貨，document（文件），decade 是十年。
+! 冒號後面就是解釋：可以少付錢，discount（折扣）。delivery 是送貨，document（文件），decade 是十年。
 
 ? Water began to ______ from a crack in the old pipe, and soon the kitchen floor was wet.
 - lean

@@ -132,7 +132,7 @@
 
 ? What can be inferred from the last sentence of the passage?
 - The vault is too expensive to keep open.
-+ If no one needs the vault, seeds in other places are safe.
++ If no one needs the vault, the seeds elsewhere have not been lost.
 - Most people do not know that the vault exists.
 - The packets will be thrown away if no one uses them.
 ! 種子庫是備用的。沒人來拿，表示各地原本的種子都還在。其他三個，文章沒有句子撐得住。

@@ -65,7 +65,7 @@
 ## 多選和簡答
 
 ```quiz 多選
-? 哪些人提到自己的想法或態度改變了？可以多選，只寫代號。______ (A) Amy　(B) Ben　(C) Cara
+? 哪些人提到自己的想法或做法改變了？可以多選，只寫代號。______ (A) Amy　(B) Ben　(C) Cara
 = AC｜A、C｜A C｜CA｜C、A
 ~ 找 decide、used to … now。
 ! Amy 決定帶水壺（made me decide）；Cara 以前沒耐心，現在慢慢說（used to … now）。Ben 只說覺得有用，沒說改變。
@@ -89,7 +89,7 @@
 
 ## 沒看過的短文
 
-這次和考試一樣，不給你原來的字。
+這次和考試一樣，不給你原來的字。前兩題要從留言裡找字，改成放得進去的樣子。
 
 > Our city is thinking about making all buses free from next year. What do you think?
 >
@@ -105,9 +105,9 @@
 
 ```quiz 自己來
 ? Oscar would prefer ______ the money on hospitals.
-= spending
+= spending｜to spend
 ~ 從 Oscar 那段找和 money 有關的動詞。prefer 後面接什麼形式？
-! 文章是 spent，prefer 後面接 `-ing`：spending。
+! 文章是 spent。prefer 後面接 `-ing` 或 to＋原形，所以 spending、to spend 都對。
 
 ? In the city that Sandy visited, there was a ______ change in street noise after buses became free.
 = noticeable
