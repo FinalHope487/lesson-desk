@@ -1,6 +1,6 @@
 ---
-例字：decision、dangerous、strengthen、friendly、unlock、disappear、replay、preschool、incorrect、honesty、useful、gentle、harmless、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
-人名：Lisa、Kate、Tony
+例字：decision、dangerous、strengthen、friendly、generous、thicken、cautiously、unlock、disappear、replay、preschool、incorrect、honesty、useful、gentle、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
+人名：Lisa、Kate、Tony、Amy
 ---
 ## 第一天
 
@@ -24,6 +24,16 @@
 @ 形容詞
 > 友善的、親切的
 ! friend 加 `-ly`，是形容詞。
+
+? **generous** 是什麼意思？
+@ 形容詞
+> 大方的、慷慨的
+! 想那個說蛋免費帶來的 Amy。
+
+? **thicken** 是什麼意思？
+@ 動詞
+> 變濃、變稠
+! thick 加 `-en`。
 ```
 
 ```quiz 新的字
@@ -99,14 +109,14 @@
 - 很好奇的
 ! but 把「看起來很大」和後面對比：雖然大，對寶寶很溫和。
 
-? "Do not worry. These small snakes are **harmless**," said the guide.
+? The floor was wet, so the waiter walked **cautiously** with the hot soup.
 
-**harmless** 是什麼意思？
-- 很危險的
-- 很少見的
-- 很膽小的
-+ 不會傷人的
-! harm＋`-less`。前面叫大家別擔心。
+**cautiously** 是什麼意思？
+- 很快地
+- 開心地
+- 大聲地
++ 小心地
+! 地板濕、端著熱湯，走路要小心。
 ```
 
 > **Swimming Pool**
@@ -299,7 +309,7 @@
 ! 車齡、座位和聯絡人都寫了。
 ```
 
-> Dear editor, I walk to school every day, and the light at the corner of Park Road is broken. Cars come fast, and it is hard to cross. Last week, a boy was almost hit. Please ask the city to fix it soon. A student
+> Dear editor, I walk to school every day, and the traffic light at the corner of Park Road is broken. Cars come fast, and it is hard to cross. Last week, a boy was almost hit. Please ask the city to fix it soon. A student
 
 ```quiz 讀者投書
 ? 寫信的人最想要什麼？
@@ -316,10 +326,10 @@
 - 上學的人太多
 ! 第一、二句說燈壞了、車很快。
 
-? 這封信刊出後，最可能發生什麼？
-- 寫信的學生改搭公車上學
-- 那條路不再讓車子走
-- 那個男孩回信道謝
-+ 市政府派人去看那盞燈
-! 投書的目的就是讓該處理的人知道。
+? 寫信的人為什麼提到上週那個男孩？
+- 想請大家去探望他
+- 要大家記住他的名字
+- 說明男孩走路不小心
++ 說明那個路口真的很危險
+! 前面說車快、難過馬路，男孩差點被撞是實際發生過的例子。
 ```

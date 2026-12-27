@@ -1,24 +1,19 @@
 ---
-例字：forgetful、remote、fragile、gentle、sharpen、kindness、arrival、happily、chase、lovely、seldom
+例字：remote、fragile、gentle、sharpen、kindness、arrival、happily、chase、lovely、seldom、sweetness、crowded
 人名：Jack、Coco、Ben、Kevin
 ---
 ## 只看字，還記得嗎
 
 ```quiz 只看字
-? **forgetful** 是什麼意思？
-@ 形容詞
-> 健忘的、容易忘記的
-! 裡面有 forget。
-
-? **remote** 是什麼意思？
-@ 形容詞
-> 偏遠的、遙遠的
-! 想不起來的話，回想那個一天只有一班車的村子。
-
 ? **fragile** 是什麼意思？
 @ 形容詞
 > 容易破的、脆弱的
 ! 想那些要用紙包起來的杯子。
+
+? **remote** 是什麼意思？
+@ 形容詞
+> 偏遠的、遙遠的
+! 想那個一天只有一班車的村子。
 
 ? **water** the flowers 的 water 是什麼意思？
 @ 動詞
@@ -71,6 +66,15 @@ gentle 放在 push 前面。知道它是形容詞，再看後半句，**gentle**
 + 到達
 - 班次
 ! arrive 是「到」，所以是「到達」。「誤點」是後面的 late 說的。
+
+? The **sweetness** of the ripe mango surprised us.
+
+知道 **sweetness** 是名詞，裡面又有 sweet。它是什麼意思？
+- 甜的
+- 變甜
+- 甜甜地
++ 甜味
+! `-ness` 是名詞，所以是一樣東西的性質：甜味。「甜的」是形容詞，「變甜」是動詞。
 ```
 
 ## 再用一次
@@ -78,32 +82,32 @@ gentle 放在 push 前面。知道它是形容詞，再看後半句，**gentle**
 ```quiz 再用一次
 ? Kevin 讀到 She is a **lovely** girl，看到字尾 `-ly` 就說 lovely 是副詞。他漏了什麼？
 - 沒有查 girl 的意思
++ 沒有看它在句子裡的位置
 - 沒有把字尾多背幾個
 - 沒有看第一個字母
-+ 沒有看它在句子裡的位置
 ! 它放在 a 和 girl 中間，是在說女孩怎麼樣，所以是形容詞。
 
 ? The shop was **seldom** open on Sundays, so we went on Saturday.
 
 **seldom** 是什麼意思？
 - 一直
-+ 很少
 - 剛剛
++ 很少
 - 從來不
 ! 我們改星期六去，表示星期天通常沒開。seldom 是偶爾還會開，和「從來不」不一樣。
 
-? This is a very **quiet** park. Few people come here, so you can read a book in peace.
+? The night market is **crowded** on weekends. You can hardly move, and you have to wait long for food.
 
-**quiet** 是什麼意思？
-- 很漂亮的
-- 很大的
-+ 安靜的
-- 免費的
-! 很少人來，可以安心看書。句子沒提到大小、好不好看和收不收錢。
+**crowded** 是什麼意思？
++ 擠滿人的
+- 很便宜的
+- 很晚才開的
+- 很乾淨的
+! 走不太動、要排很久，是人很多。
 
 ? **The doctor told him to rest.** 哪一句意思最接近？
-+ He needed to stop working for a while.
 - He needed to stay in the hospital.
++ He needed to stop working for a while.
 - He had to see the doctor again.
 - He could not work any more.
 ! rest 是休息，是暫時停下來，不是住院，也不是從此不能工作。
@@ -118,22 +122,22 @@ gentle 放在 push 前面。知道它是形容詞，再看後半句，**gentle**
 ```quiz 走失啟事
 ? 寫這張啟事的人，最想要看到貓的人怎麼做？
 - 把貓抱回來給他們
-+ 打電話給他們
 - 追上去抓住牠
 - 在附近放食物等牠
++ 打電話給他們
 ! 最後兩句說不要追，打電話，他們會馬上來。
 
 ? 要找這隻貓，最該看哪裡？
++ 停著的車子下面
 - 公園的樹上
 - 主人家門口
 - 熱鬧的馬路中間
-+ 停著的車子下面
 ! 啟事說牠很怕生，可能躲在車子下面。
 
 ? **went missing** 在這裡是什麼意思？
-+ 不見了
 - 受傷了
 - 生病了
++ 不見了
 - 跑出去散步
 ! 下面在找貓，請看到的人通知，所以是不見了。
 ```
@@ -150,21 +154,21 @@ gentle 放在 push 前面。知道它是形容詞，再看後半句，**gentle**
 ? Jack 最後打算怎麼回家？
 - 搭公車
 - 請媽媽去接他
-+ 請叔叔開車載他
 - 自己走路
++ 請叔叔開車載他
 ! 公車是原本的打算，媽媽提醒之後，他改請 Uncle Ben。
 
 ? Jack 為什麼改變計畫？
 - 電影提早結束了
++ 最後一班公車在電影結束前就開走了
 - 媽媽不讓他看完
 - 叔叔也在看電影
-+ 最後一班公車在電影結束前就開走了
 ! 電影九點結束，末班車八點半。
 
 ? **wait up** 在這裡是什麼意思？
 - 到車站等他
-+ 不睡覺等他回家
 - 打電話叫他
++ 熬夜等他回家
 - 在電影院外面等
-! 他說自己回家，請媽媽不用撐著不睡。
+! 他說自己回家，請媽媽不用熬夜等。
 ```
