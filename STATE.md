@@ -18,7 +18,7 @@
 
 | 契約 | 內容 |
 |---|---|
-| 教材與註記 | 本機整合版目錄有 147 篇教材（含 1 篇學測英文）（規格不固定篇數與科目）；Reader 依實際載入教材數量顯示篇數。學生介面不提供匯入。可對段落加入註記並作答；註記與作答自動存在瀏覽器（保存失敗時教材底部提醒），重開網站回到上次的教材與位置；可下載含兩者的 JSON 備份。 |
+| 教材與註記 | 本機整合版目錄有 148 篇教材（含學測英文 1 篇和它的練習 1 頁）（規格不固定篇數與科目）；Reader 依實際載入教材數量顯示篇數。學生介面不提供匯入。可對段落加入註記並作答；註記與作答自動存在瀏覽器（保存失敗時教材底部提醒），重開網站回到上次的教材與位置；可下載含兩者的 JSON 備份。 |
 | 發布 | `docs/project-rules.md`〈發布〉說明 GitHub Pages 使用 `main` 分支根目錄。這是發布設定說明，不代表已授權推送 `main`。 |
 
 公開契約與驗收條件在 `docs/spec.md`。
@@ -27,7 +27,7 @@
 
 - **講義完成的定義**：`node tools/finish-lesson.cjs` 全過（`passed` 等於 `lessons`）。它拿原頁擷取和實際畫面逐項比對文字、題目、答案、表格、圖、互動模型與前導題；批次的 `verify` 只認這份通過紀錄。沒過就修到過，不先宣稱完成。改過任何教材、元件或 Reader 後都要重跑。
 - 2026-12-24 全部 146 篇通過（首次比對時只有 22 篇通過）。這次重建了多數教材正文並嵌回元件，之前的逐篇驗收版本全部失效，等 user 驗收公開版。
-- 學測英文方法課：大綱 13 篇，要在 2027 年 1 月學測前讀完；第 1 篇已上線；其餘 12 篇 user 已同意，由 Sonnet session 撰寫、主對話逐篇審過才合併。
+- 學測英文方法課：大綱 15 篇，每篇後面接一頁練習，user 已同意；第 1 篇和練習已完成。其餘由 Sonnet session 撰寫，主對話逐篇審過才合併。英文考 2027 年 1 月 23 日。
 - 高三選修數學甲 I 與學測自然科（化學 10、生物 8、地球科學 10、物理 9 篇）的批次：由 `status` 查待登記的逐篇驗證，依批次流程核對證據後交付 user 驗收。數學歸納法手冊目標待後續單元核對。化學、生物與地球科學的原版批次紀錄封存在 `.course-batch/worktree-archive/`，不含之後的修正；物理的沒有封存。
 
 ## 停損訊號
@@ -54,7 +54,7 @@
 | `QUESTIONS.md` | 人、agent | 有待決問題時 |
 | `docs/spec.md`、`docs/plans/` | 人、agent | 動到公開契約或接手跨輪計畫時 |
 | `docs/procedures/` | agent | `AGENTS.md`〈程序〉的觸發條件成立時 |
-| `english-lessons/` | agent | 寫或改學測英文教材時：先讀 `writing-guide.md`，順序看 `plan.md`，原稿是 `lesson-*.md`，用 `tools/build-english-lessons.cjs` 產生網站教材 |
+| `english-lessons/` | agent | 寫或改學測英文教材時：先讀 `writing-guide.md`，順序看 `plan.md`，考試規則與研究依據看 `sources.md`，原稿是 `lesson-*.md`，用 `tools/build-english-lessons.cjs` 產生網站教材 |
 | `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」，重測用 `tools/repo-cleanup.test.ps1` |
 | `docs/project-rules.md`、`docs/testing.md`、`docs/cold-review.md` | agent | 要跑驗證、審查或委派時 |
 

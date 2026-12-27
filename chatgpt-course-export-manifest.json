@@ -302,15 +302,13 @@
       ]
     },
     {
-      "name": "學測英文詞彙",
+      "name": "學測英文",
       "projectId": "g-p-0774b37547e94497741ca8415f6b5bfd",
       "kind": "authored",
       "subject": "英文",
       "conversationIds": [
         "e77ff7cf-2468-e3db-4367-6ea135b7ce5f",
-        "4a093269-0147-98cf-b3d0-704d10952e75",
-        "eb535684-de76-c9e0-f27a-5f34d7c61753",
-        "127e9720-ea22-80a9-393e-be8e9c6e890d"
+        "2ce31c2e-19c3-d60a-0432-a1cfe75975e6"
       ]
     }
   ]

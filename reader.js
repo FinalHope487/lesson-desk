@@ -2098,6 +2098,12 @@ function render() {
   subtitle.hidden = true;
   $("welcome").hidden = Boolean(doc);
   document.title = doc ? `${doc.title}｜講義桌` : "講義桌";
+  // 英文教材和練習是照順序交錯排的，讀完要能直接走到練習
+  const course = doc?.subject === "英文" ? [...library.values()].filter(item => item.projectId === doc.projectId) : [];
+  const next = course[course.indexOf(doc) + 1];
+  $("next-lesson").hidden = !next;
+  $("next-lesson").textContent = next ? `下一頁：${next.title}` : "";
+  $("next-lesson").onclick = next ? () => openLesson(next) : null;
   if (!doc) return;
   doc.answerable = new Set();
   const headings = [];

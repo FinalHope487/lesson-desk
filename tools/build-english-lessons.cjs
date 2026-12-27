@@ -1,4 +1,4 @@
-// 把 english-lessons/lesson-*.md 做成網站教材，並檢查驗收用的字、題目與用字範圍。
+// 把 english-lessons/ 的 lesson-*.md（教材）和 practice-*.md（練習）做成網站教材，並檢查驗收用的字、題目與用字範圍。
 // 用法：node tools/build-english-lessons.cjs [--check]
 //   不帶參數：檢查全過才寫 course-content/、清單與 index.html 的目錄。
 //   --check：只檢查，不寫檔。
@@ -9,13 +9,14 @@ const { createHash } = require('node:crypto');
 const { wrap } = require('./apply-original-cards.cjs');
 
 const root = path.resolve(__dirname, '..');
-const project = '學測英文詞彙';
+const project = '學測英文';
 const subject = '英文';
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const projectId = `g-p-${sha256('lesson-desk/english').slice(0, 32)}`;
 // 篇目 ID 只由篇次決定：改內容不會換 ID，學生存在瀏覽器的作答與註解才接得上
 const uuid = name => sha256(name).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
-const lessonId = number => uuid(`lesson-desk/english/lesson-${number}`);
+const pageId = ({ kind, number }) => uuid(`lesson-desk/english/${kind}-${number}`);
+const lessonId = number => pageId({ kind: 'lesson', number });
 
 const irregular = { arose: 'arise', arisen: 'arise', hypotheses: 'hypothesis', phenomena: 'phenomenon', criteria: 'criterion', bore: 'bear',
   borne: 'bear', bred: 'breed', fled: 'flee', sank: 'sink', sunk: 'sink', shrank: 'shrink', shrunk: 'shrink', wove: 'weave', woven: 'weave',
@@ -28,12 +29,22 @@ const irregular = { arose: 'arise', arisen: 'arise', hypotheses: 'hypothesis', p
   stood: 'stand', taught: 'teach', won: 'win', worn: 'wear', wore: 'wear', fell: 'fall', fallen: 'fall', broken: 'break', spoke: 'speak',
   spoken: 'speak', ate: 'eat', eaten: 'eat', drove: 'drive', driven: 'drive', rose: 'rise', risen: 'rise', shown: 'show', heard: 'hear', hid: 'hide', hidden: 'hide', broke: 'break',
   became: 'become', children: 'child', people: 'person', men: 'man', women: 'woman', better: 'good', best: 'good', worse: 'bad', worst: 'bad',
-  less: 'little', least: 'little', more: 'much', most: 'much' };
+  less: 'little', least: 'little', more: 'much', most: 'much',
+  threw: 'throw', thrown: 'throw', flew: 'fly', flown: 'fly', drank: 'drink', drunk: 'drink', sang: 'sing', sung: 'sing', swam: 'swim',
+  swum: 'swim', woke: 'wake', woken: 'wake', froze: 'freeze', frozen: 'freeze', stole: 'steal', stolen: 'steal', fought: 'fight',
+  sought: 'seek', shot: 'shoot', shook: 'shake', shaken: 'shake', sat: 'sit', lay: 'lie', lain: 'lie', laid: 'lay', lit: 'light',
+  bit: 'bite', bitten: 'bite', tore: 'tear', torn: 'tear', blew: 'blow', blown: 'blow', forgot: 'forget', forgotten: 'forget',
+  forgave: 'forgive', forgiven: 'forgive', understood: 'understand', misunderstood: 'misunderstand', mistook: 'mistake', mistaken: 'mistake',
+  rode: 'ride', ridden: 'ride', rang: 'ring', rung: 'ring', stuck: 'stick', hung: 'hang', dug: 'dig', swept: 'sweep', wept: 'weep',
+  bent: 'bend', lent: 'lend', fed: 'feed', slid: 'slide', shone: 'shine', sprang: 'spring', swung: 'swing', withdrew: 'withdraw',
+  feet: 'foot', teeth: 'tooth', mice: 'mouse', lives: 'life', wives: 'wife', leaves: 'leaf', knives: 'knife', shelves: 'shelf',
+  thieves: 'thief' };
 
 // 字表把代名詞的變化、數字、國名放在附錄或括號裡，這裡補上；詞性縮寫不是單字
 const basics = new Set(`our ours your yours my mine his her hers him their theirs them its cannot could would should might
   two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
   twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion one first second third
+  everywhere anywhere nowhere
   adj adv prep conj pron v-ing english chinese french german japanese korean spanish american british european asian african
   monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december
   taiwan japan china korea france germany spain italy england britain america africa asia europe australia canada india`.split(/\s+/));
@@ -55,7 +66,7 @@ const english = text => text.replace(/\*\*/g, '').replace(/`[^`]*`/g, ' ').repla
 
 // 大綱表格的一列：| 階段 | 1. 標題 | 天數 | 目標 |
 function readPlan(text) {
-  return new Map([...text.matchAll(/^\|[^|\n]*\| (\d+)\. ([^|\n]+?) \| \d+ \|/gm)].map(([, number, title]) => [Number(number), { title: `${number}. ${title}` }]));
+  return new Map([...text.matchAll(/^\|[^|\n]*\| (\d+)\. ([^|\n]+?) \| (\d+) \|/gm)].map(([, number, title, days]) => [Number(number), { title: `${number}. ${title}`, days: Number(days) }]));
 }
 
 function parseQuestion(text, title) {
@@ -102,6 +113,9 @@ function parseQuestion(text, title) {
 function parseLesson(source, number) {
   const [, head = '', body] = /^(?:---\n([\s\S]*?)\n---\n)?([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n'));
   const list = name => new RegExp(`^${name}：(.+)$`, 'm').exec(head)?.[1].split('、').map(word => word.trim().toLowerCase()) ?? [];
+  // 一字多義：`address（演說）` 指這個字的這個意思，沒標意思就是整個字
+  const entries = name => list(name).map(item => { const [, word, sense = ''] = /^([^（]*)(?:（(.*)）)?$/.exec(item) ?? [, item]; return { word: word.trim(), sense: sense.trim() }; });
+  const samples = entries('例字'), transfer = entries('遷移');
   const quizGroups = [];
   const text = body.replace(/^```quiz (.+)\n([\s\S]*?)\n```$/gm, (whole, title, content) => {
     const start = `［題組 ${number}-${quizGroups.length + 1}｜${title}］`;
@@ -113,7 +127,7 @@ function parseLesson(source, number) {
     return start;
   // 音標裡的重音記號前面會被瀏覽器斷行，用不可見的連字符號黏住
   }).replace(/\/[^/\s]*[ˈˌəɪɛʌɔɑʊæɝɚ][^/\s]*\//g, sound => sound.replace(/(?=[ˈˌ])/g, '\u2060')).trim();
-  return { samples: list('例字'), transfer: list('遷移'), extra: list('外加'), names: list('人名'),
+  return { samples: samples.map(item => item.word), transfer: transfer.map(item => item.word), entries: { samples, transfer }, extra: list('外加'), names: list('人名'),
     // 題組的圍欄先拿掉，不然整段題目會被當成反引號裡的片段略過
     body: body.replace(/^```.*$/gm, ''), text, quizGroups };
 }
@@ -125,34 +139,71 @@ function checkWording(text) {
     .map(match => `用詞「${match[0]}」改成${rule.use}：${line.trim().slice(0, 40)}`)));
 }
 
-function checkLesson(number, plan, source, levels, earlier = []) {
+// 驗收同一個字的另一個意思：字可以出現過，這個意思不行。
+// 程式只比對寫出來的中文，「處理」和「應付」會當成兩個意思，近義的重複要靠審稿。
+function checkSense(word, sense, lesson, before, past, questions) {
+  const issues = [];
+  const glossed = text => new RegExp(`\\b${word}\\**（[^）]*${sense.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(text);
+  const check = (entries, text, where) => {
+    const same = entries.filter(item => item.word === word);
+    if (same.some(item => item.sense === sense) || glossed(text)) issues.push(`驗收用的意思${where}出現過：${word}（${sense}）`);
+    else if (same.some(item => !item.sense)) issues.push(`${word} ${where}也用過，檔頭要標出那次的意思`);
+  };
+  check(lesson.entries.samples, before, '前面已經');
+  for (const item of past) check([...item.entries.samples, ...item.entries.transfer], item.body, `在${item.where}`);
+  const asks = questions.some(item => new RegExp(`\\b${word}`, 'i').test([item.prompt, ...(item.parts ?? []).map(part => part.text ?? '')].join(' '))
+    && [item.reference, item.explanation, ...(item.options ?? []).map(option => option.label)].join('\n').includes(sense));
+  if (!asks) issues.push(`沒考到這個意思：${word}（${sense}）`);
+  return issues;
+}
+
+// earlier：網站上排在這一頁前面的頁，依序是 { where: '第 1 篇', source }
+function checkLesson(number, plan, source, levels, earlier = []) { return checkPage({ kind: 'lesson', number }, plan, source, levels, earlier); }
+
+function checkPage({ kind, number }, plan, source, levels, earlier = []) {
   const issues = [];
   if (!plan.has(number)) return [`plan.md 沒有第 ${number} 篇`];
   let lesson;
   try { lesson = parseLesson(source, number); } catch (error) { return [error.message]; }
+  const past = earlier.map(item => ({ ...parseLesson(item.source, 0), where: item.where }));
   const questions = lesson.quizGroups.flatMap(group => group.questions);
   const asked = questions.map(item => [item.prompt, ...(item.parts ?? []).map(part => part.text ?? ''), ...(item.answers ?? []).flat(),
     ...(item.options ?? []).map(option => option.label.slice(3)), item.reference ?? ''].join('\n')).join('\n');
   const notes = questions.map(item => [item.explanation, item.guidance].join('\n')).join('\n');
   const formsOf = text => new Set(english(text).flatMap(lemmas));
   const tested = formsOf(asked), used = formsOf(lesson.body);
-  // 教的是方法：驗收要用前面沒出現過的字，學生才不能靠記憶答對
-  const [before, after] = lesson.body.split(/^## 沒教過的字$/m);
-  if (after === undefined) issues.push('沒有「## 沒教過的字」這一段');
-  if (!lesson.transfer.length) issues.push('檔頭沒有列出遷移用的字');
+  // 練習是分組做的，一組太長就沒有可以停下來的地方；量不夠則 user 得自己另外找題目
+  if (kind === 'practice') {
+    const days = Math.min(plan.get(number).days, 2);
+    if (questions.length < 12 * days || questions.length > 20 * days) issues.push(`練習 ${questions.length} 題，這篇要 ${12 * days}～${20 * days} 題`);
+    for (const group of lesson.quizGroups) if (group.questions.length > 6) issues.push(`一組超過 6 題：${group.start}`);
+  }
+  // 教的是方法：驗收要用前面沒出現過的字，學生才不能靠記憶答對。教大題做法的篇沒有遷移的字，改用沒看過的短文
+  const heading = lesson.transfer.length ? '沒教過的字' : '沒看過的短文';
+  const [before, after] = kind === 'lesson' ? lesson.body.split(new RegExp(`^## ${heading}$`, 'm')) : [lesson.body, ''];
+  if (after === undefined) issues.push(`沒有「## ${heading}」這一段`);
+  else if (kind === 'lesson' && !lesson.text.split(`## ${heading}`)[1].includes('［題組 ')) issues.push(`「## ${heading}」沒有題目`);
   const seen = formsOf(before);
-  for (const word of lesson.transfer) {
-    if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
-    const taught = earlier.findIndex(text => formsOf(parseLesson(text, 0).body).has(word));
-    if (taught >= 0) issues.push(`驗收用的字在第 ${taught + 1} 篇出現過：${word}`);
+  for (const { word, sense } of lesson.entries.transfer) {
     if (!tested.has(word)) issues.push(`沒考到：${word}`);
+    if (sense) { issues.push(...checkSense(word, sense, lesson, before, past, questions)); continue; }
+    if (seen.has(word)) issues.push(`驗收用的字前面已經出現過：${word}`);
+    const taught = past.find(item => formsOf(item.body).has(word));
+    if (taught) issues.push(`驗收用的字在${taught.where}出現過：${word}`);
   }
   for (const word of lesson.samples) if (!used.has(word)) issues.push(`例字沒有用到：${word}`);
   // 新手讀得完的量；要放寬先改 writing-guide.md 的負擔上限
-  if (questions.length > 20) issues.push(`題目 ${questions.length} 題，超過 20 題`);
+  if (kind === 'lesson' && questions.length > 20) issues.push(`題目 ${questions.length} 題，超過 20 題`);
+  // 同一句再考一次只測得出記不記得答案，要換新句子
+  const sentences = page => page.quizGroups.flatMap(group => group.questions).map(item => [item.prompt, ...(item.parts ?? []).map(part => part.text ?? '')].join('\n').split('\n')
+    .find(line => english(line).length >= 5)?.replace(/\*\*/g, '').trim()).filter(Boolean);
+  for (const page of past) {
+    const used = new Set(sentences(page));
+    for (const line of sentences(lesson)) if (used.has(line)) issues.push(`句子和${page.where}重複：${line.slice(0, 40)}`);
+  }
   const allowed = new Set([...lesson.samples, ...lesson.transfer, ...lesson.extra, ...lesson.names, ...basics]);
   // 字首字尾片段寫在反引號裡，不算單字；縮寫斷開的尾巴也不算
-  const outside = new Set(english([lesson.text, asked, notes].join('\n').replace(/['’](?:s|t|re|ve|ll|d|m)\b/g, ' '))
+  const outside = new Set(english([lesson.text, asked, notes].join('\n').replace(/n['’]t\b/g, ' ').replace(/['’](?:s|re|ve|ll|d|m)\b/g, ' '))
     .filter(word => word.length > 2 && !/^[A-Z]{2,}$/.test(word))
     .filter(word => !lemmas(word).some(item => levels[item] || allowed.has(item))
       && !word.split('-').every(piece => lemmas(piece).some(item => levels[item]))).map(word => word.toLowerCase()));
@@ -175,7 +226,8 @@ function checkLesson(number, plan, source, levels, earlier = []) {
   }
   for (const item of questions) if (item.type === 'fill') {
     if (!item.guidance) issues.push(`填空沒有提示：${item.parts[0].text?.slice(0, 40)}`);
-    for (const answer of item.answers.flat()) if (item.guidance?.toLowerCase().includes(answer.toLowerCase())) issues.push(`提示直接說出答案：${answer}`);
+    // 答案是選項代號時，提示裡出現同一個字母不算洩漏
+    for (const answer of item.answers.flat()) if (answer.length > 1 && item.guidance?.toLowerCase().includes(answer.toLowerCase())) issues.push(`提示直接說出答案：${answer}`);
   }
   if (/\p{Extended_Pictographic}/u.test(source)) issues.push('有 emoji');
   issues.push(...checkWording(`${plan.get(number).title}\n${lesson.body}`));
@@ -183,28 +235,32 @@ function checkLesson(number, plan, source, levels, earlier = []) {
 }
 
 const read = name => fs.readFileSync(path.join(root, 'english-lessons', name), 'utf8');
-const numbers = () => fs.readdirSync(path.join(root, 'english-lessons')).map(name => /^lesson-(\d{2})\.md$/.exec(name)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
-const lessonFile = number => `lesson-${String(number).padStart(2, '0')}.md`;
-const earlierThan = number => numbers().filter(item => item < number).map(item => read(lessonFile(item)));
+// 網站上的順序：每篇教材後面接它的練習
+const pages = () => fs.readdirSync(path.join(root, 'english-lessons')).flatMap(name => {
+  const [, kind, digits] = /^(lesson|practice)-(\d{2})\.md$/.exec(name) ?? [];
+  return kind ? [{ name, kind, number: Number(digits), where: `第 ${Number(digits)} 篇${kind === 'practice' ? '的練習' : ''}` }] : [];
+}).sort((a, b) => a.number - b.number || a.kind.localeCompare(b.kind));
+const earlierThan = page => pages().filter(item => item.number < page.number || (item.number === page.number && item.kind < page.kind))
+  .map(item => ({ where: item.where, source: read(item.name) }));
 
-function buildRecord(number, plan) {
-  const { text, quizGroups } = parseLesson(read(lessonFile(number)), number);
-  return { conversationId: lessonId(number), project, title: plan.get(number).title, messages: [{ id: uuid(`lesson-desk/english/lesson-${number}/text`), role: 'assistant', text }],
-    subject, projectId, source: 'authored', quizGroups };
+function buildRecord(page, plan) {
+  const { text, quizGroups } = parseLesson(read(page.name), page.number);
+  return { conversationId: pageId(page), project, title: page.kind === 'practice' ? `${page.number}. 練習` : plan.get(page.number).title,
+    messages: [{ id: uuid(`lesson-desk/english/${page.kind}-${page.number}/text`), role: 'assistant', text }], subject, projectId, source: 'authored', quizGroups };
 }
 
 // 完成判定用：原稿通過檢查，而且網站上的就是這份原稿
 function checkAuthored(id, record) {
-  const number = numbers().find(item => lessonId(item) === id);
-  if (!number) return ['english-lessons 沒有這篇的原稿'];
+  const page = pages().find(item => pageId(item) === id);
+  if (!page) return ['english-lessons 沒有這篇的原稿'];
   const plan = readPlan(read('plan.md'));
-  const issues = checkLesson(number, plan, read(lessonFile(number)), JSON.parse(read('wordlist.json')).words, earlierThan(number));
-  if (!issues.length && JSON.stringify(buildRecord(number, plan)) !== JSON.stringify(record)) issues.push('網站上的教材和原稿不同，重跑 tools/build-english-lessons.cjs');
+  const issues = checkPage(page, plan, read(page.name), JSON.parse(read('wordlist.json')).words, earlierThan(page));
+  if (!issues.length && JSON.stringify(buildRecord(page, plan)) !== JSON.stringify(record)) issues.push('網站上的教材和原稿不同，重跑 tools/build-english-lessons.cjs');
   return issues;
 }
 
 function publish(plan) {
-  const records = numbers().map(number => buildRecord(number, plan));
+  const records = pages().map(page => buildRecord(page, plan));
   for (const record of records) fs.writeFileSync(path.join(root, 'course-content', `${record.conversationId}.js`), wrap(record, '\n'));
   const manifestFile = path.join(root, 'chatgpt-course-export-manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
@@ -229,17 +285,17 @@ function main(args) {
   const plan = readPlan(read('plan.md'));
   const levels = JSON.parse(read('wordlist.json')).words;
   let failed = 0;
-  for (const number of numbers()) {
-    const issues = checkLesson(number, plan, read(lessonFile(number)), levels, earlierThan(number));
+  for (const page of pages()) {
+    const issues = checkPage(page, plan, read(page.name), levels, earlierThan(page));
     failed += issues.length;
-    console.log(`第 ${number} 篇 ${lessonId(number).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
+    console.log(`${page.where} ${pageId(page).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
     for (const issue of issues) console.log(`  ${issue}`);
   }
   if (failed) { process.exitCode = 1; return; }
   if (!args.includes('--check')) console.log(`已寫入 ${publish(plan).length} 篇`);
 }
 
-module.exports = { checkAuthored, checkLesson, checkWording, lemmas, lessonId, parseLesson, readPlan };
+module.exports = { checkAuthored, checkLesson, checkPage, checkWording, lemmas, lessonId, pages, pageId, parseLesson, readPlan };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

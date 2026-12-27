@@ -114,6 +114,8 @@ main { min-width: 0; border: 1px solid var(--line); border-radius: 14px; backgro
 .save-warning p { margin: 0 }
 .save-warning-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem }
 #save-warning-dismiss { min-inline-size: 42px; font-size: 1.1rem }
+.next-lesson { display: block; min-block-size: 44px; margin: 0 auto 2rem; max-inline-size: calc(100% - 2rem) }
+.next-lesson[hidden] { display: none }
 main:has(#body[hidden]) { border: 0; background: transparent; overflow: visible }
 main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 14px }
 #body { padding: .45rem clamp(1rem, 3.6vw, 2.6rem) 2.4rem; overflow-wrap: anywhere }
