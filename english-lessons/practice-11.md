@@ -1,21 +1,21 @@
 ---
-例字：borrow、promise、towel、coffee、garage、closet、trouble、africa
+例字：owner、arrive、joke、coffee、garage、closet、trouble、africa
 ---
 ```quiz 只看字
-? **borrow** 是什麼意思？
+? **owner** 是什麼意思？
+@ 句子
+> 主人、擁有者
+! 名牌上的電話找到的人。
+
+? **arrive** 是什麼意思？
 @ 動詞
-> 借（入）
-! 從圖書館借書。
+> 到達、抵達
+! 主人一到就道謝。
 
-? **promise** 是什麼意思？
+? **joke** 是什麼意思？
 @ 句子
-> 承諾、答應
-! make a promise。
-
-? **towel** 是什麼意思？
-@ 句子
-> 毛巾
-! 游泳課要帶的。
+> 笑話、玩笑
+! His ______ made us laugh。
 ```
 
 ## 翻一句
@@ -34,7 +34,9 @@
 > Coffee is popular all over the world. (1) People say the first coffee plants grew in Africa. (2) Today, many countries grow them.
 >
 > (A) Later, the seeds were carried to other places.
+>
 > (B) But few people know where it first came from.
+>
 > (C) Tea is also a nice drink.
 
 ```quiz 篇章

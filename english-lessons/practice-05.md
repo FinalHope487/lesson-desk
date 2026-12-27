@@ -63,12 +63,12 @@
 - 提高
 ! 後面是 children，是把孩子養大。
 
-? The shop has to **face** the sea, so guests can enjoy the view.
+? The windows of our room **face** the sea, so we can enjoy the view.
 
 **face** 是什麼意思？
 @ 動詞
 > 面向、朝向
-! 店的「臉」朝向海。
+! 窗戶的「臉」朝向海。
 ```
 
 ```quiz 再看一次

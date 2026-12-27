@@ -29,6 +29,7 @@
 > My grandfather keeps bees. (1) He wears a thick coat and gloves.
 >
 > (A) Before he opens the boxes, he gets ready with care.
+>
 > (B) Honey is sold in many shops.
 
 - 空格後面是 He wears…，在說他穿什麼。
@@ -40,7 +41,9 @@
 > Last summer, my family went camping. (1) We had to set up the tent before dark. My father showed us how to do it. (2) Then we cooked dinner over a small fire.
 >
 > (A) When we arrived, the sun was already going down.
+>
 > (B) Soon the tent was standing.
+>
 > (C) Camping shops are open every day.
 
 ```quiz 一起做
@@ -60,6 +63,7 @@
 > Mia has a dog. (1) It likes to run in the park.
 >
 > (A) It is small and brown.
+>
 > (B) It was built last year.
 
 ```quiz 換你看看
@@ -76,9 +80,13 @@
 > Many students feel nervous before a test. (1) One easy way to calm down is to breathe slowly. (2) After that, read the whole paper quickly. (3) If one question is too hard, leave it and go on. (4) In this way, you will not waste time.
 >
 > (A) Count to four as you breathe in, and count to four again as you breathe out.
+>
 > (B) There are several things you can do about it.
+>
 > (C) This shows you which parts will take longer.
+>
 > (D) You can come back to it later.
+>
 > (E) Some schools are very far from home.
 
 ```quiz 自己來

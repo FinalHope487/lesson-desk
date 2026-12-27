@@ -74,10 +74,10 @@
 
 ? He felt ______ because he had lost his favorite pen.
 - proud
-+ sorry
++ sad
 - full
 - quick
-! 弄丟喜歡的筆，覺得可惜。sorry 也可以是「難過、可惜」。
+! 弄丟喜歡的筆，覺得難過。
 
 ? Please ______ the lights before you leave the room.
 - turn up

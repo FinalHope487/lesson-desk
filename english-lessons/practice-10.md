@@ -1,21 +1,21 @@
 ---
-例字：owner、arrive、nevertheless、borrow、return、promise、spill、towel、july
+例字：nevertheless、therefore、borrow、return、promise、spill、towel、july
 ---
 ```quiz 只看字
-? **owner** 是什麼意思？
-@ 句子
-> 主人、擁有者
-! 名牌上的電話找到的人。
-
-? **arrive** 是什麼意思？
-@ 動詞
-> 到達、抵達
-! 主人一到就道謝。
-
 ? **nevertheless** 是什麼意思？
 @ 句子
 > 儘管如此
 ! 天氣差，比賽照常。
+
+? **therefore** 是什麼意思？
+@ 句子
+> 所以、因此
+! 和 so 的意思相近。
+
+? **since** 是什麼意思？
+@ 句子
+> 從……到現在、自從
+! She has been practicing since she was five。
 ```
 
 ## 翻一句

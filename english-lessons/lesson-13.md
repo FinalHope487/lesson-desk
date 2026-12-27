@@ -98,7 +98,7 @@
 ! 公告 A 寫 one hour later，late 要改成 later。
 
 ? The pool needs ______ on Mondays. (clean)
-= cleaning
+= cleaning｜to be cleaned
 ~ needs 後面接名詞的樣子。
 ! need cleaning 是需要清理。
 

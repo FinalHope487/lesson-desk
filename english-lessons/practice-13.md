@@ -38,7 +38,7 @@
 
 ```quiz 混合
 ? Ann can sleep ______ now. (good)
-= better
+= better｜well
 ~ now 前面是動詞 sleep，要比較級。
 ! good 的比較級是 better。
 
@@ -53,7 +53,7 @@
 ! Ann 以前跑不了十分鐘，現在每天跑。Bob 只說自己不喜歡跑步。
 
 ? From Bob's part, write the phrase that shows he does not use one kind of transport. ______
-= do not need the bus｜not need the bus
+= do not need the bus｜not need the bus｜I do not need the bus
 ~ 看 so 後面。
 ! 不需要搭公車：do not need the bus。
 ```

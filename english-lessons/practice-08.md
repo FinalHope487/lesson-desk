@@ -1,22 +1,22 @@
 ---
-例字：delicious、already、behind、thirsty、stare、strict、lunch、cousin
+例字：bland、thrifty、magnificent、thirsty、stare、strict、lunch、cousin
 人名：Ray
 ---
 ```quiz 只看字
-? **delicious** 是什麼意思？
+? **bland** 是什麼意思？
 @ 形容詞
-> 好吃的、美味的
-! 蛋糕那一句。
+> 沒什麼味道的、清淡的
+! 要加鹽的湯。
 
-? **already** 是什麼意思？
-@ 句子
-> 已經
-! I have ______ had lunch。
+? **thrifty** 是什麼意思？
+@ 形容詞
+> 節省的、節儉的
+! 紙兩面都用。
 
-? **behind** 是什麼意思？
-@ 句子
-> 在……後面
-! 體育館公告。
+? **magnificent** 是什麼意思？
+@ 形容詞
+> 壯觀的、很美的
+! 窄路上看到的風景。
 ```
 
 ## 翻一句
@@ -42,12 +42,12 @@
 - shy
 ! 喝兩瓶水，是口渴。
 
-? Before you cross the street, ______ to both sides carefully.
+? Before you cross the street, ______ both ways carefully.
 + look
 - see
 - watch
 - stare
-! 「往兩邊看」是 look to。see 是看到，watch 是盯著看會動的東西。
+! 「看看兩邊」是 look both ways。see 是看到，watch 是盯著看會動的東西。
 
 ? The test was very ______, so most of us finished it in ten minutes.
 - hard
@@ -90,12 +90,12 @@
 - 寫信給老師
 ! 最後一句。
 
-? 書包裡沒有提到哪樣東西？
-+ 雨傘
-- 兩本書
-- 便當盒
-- 一個藍色書包本身
-! 裡面是兩本書和便當盒。
+? 下面哪一樣在書包裡？
++ 兩本書
+- 學生證
+- 雨傘
+- 公車票
+! 裡面是兩本書和便當盒。學生證是領回時要帶的。
 ```
 
 > My cousin Ray wanted to learn how to cook. He tried to make rice on Monday, but it was too hard. On Tuesday, he added more water, and it was too soft. On Friday, it was just right, and the whole family said so.

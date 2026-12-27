@@ -77,7 +77,9 @@
 > (1) People carry it in their pockets everywhere. (2) Some even sleep with it beside their pillows. Doctors warn that the light from the screen may make it harder to fall asleep.
 >
 > (A) The cell phone has become part of daily life.
+>
 > (B) Many use it from morning until night.
+>
 > (C) Pillows can be soft or hard.
 
 ```quiz 篇章
