@@ -1,115 +1,37 @@
 ---
-例字：owner、arrive、joke、coffee、garage、closet、trouble、africa
+例字：arrive、branch（分店）、export、handful
 ---
 ```quiz 只看字
-? **owner** 是什麼意思？
+? **branch** 除了「樹枝」還有什麼意思？
 @ 其他
-> 主人、擁有者
-! 名牌上的電話找到的人。
+> 分店、分公司
+! 陳先生在南部開的。
+
+? **export** 是什麼意思？
+@ 動詞
+> 出口、把東西賣到國外
+! 裡面有 `port`，和 transport 一樣。
+
+? a **handful** of nuts 是什麼意思？
+@ 其他
+> 一把堅果、一些堅果
+! 一隻手能裝的量。
 
 ? **arrive** 是什麼意思？
 @ 動詞
 > 到達、抵達
-! 主人一到就道謝。
-
-? **joke** 是什麼意思？
-@ 其他
-> 笑話、玩笑
-! His ______ made us laugh。
+! 火車晚了二十分鐘才到。
 ```
-
-## 翻一句
 
 ```quiz 翻一句
-? 把這句翻成英文：雖然下雨，他還是走路去學校。
+? 把這句翻成英文：雖然這部電影很受歡迎，但有些人認為它的結局太悲傷了。
 *
-> Although it was raining, he still walked to school.
-> He walked to school even though it rained.
+> Although this movie is very popular, some people think that its ending is too sad.
+> This movie is very popular, but some people think it has a very sad ending.
 > 
-> 「雖然」用 although 或 even though，後面不要再加 but。
+> 「雖然」和「但」只用一個。「它的」是 its，沒有撇號。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
-```
-
-> Coffee is popular all over the world. (1) People say the first coffee plants grew in Africa. (2) Today, many countries grow them.
->
-> (A) Later, the seeds were carried to other places.
->
-> (B) But few people know where it first came from.
->
-> (C) Tea is also a nice drink.
-
-```quiz 篇章
-? 第 (1) 格要放哪一句：______
-= B｜(B)
-~ 看後面一句在回答什麼問題。
-! 後面說最早長在非洲，前面要先問「最早哪裡來」。
-
-? 第 (2) 格要放哪一句：______
-= A｜(A)
-~ 看後面的 Today。
-! 先說後來被帶到別處，才接到今天很多國家種。
-```
-
-> I have a neighbor who is over eighty. Every morning, she walks around the block with her stick. She says hello to everyone she meets. When I was sick last month, she brought me soup.
-
-```quiz 短文
-? 這位鄰居每天早上做什麼？
-- 在家煮湯
-- 去公園跳舞
-+ 拄著拐杖繞一圈
-- 到市場買菜
-! walks around the block with her stick。
-
-? 作者對這位鄰居最可能是什麼感覺？
-+ 感謝她、喜歡她
-- 覺得她很煩
-- 有點怕她
-- 覺得她很奇怪
-! 她親切打招呼，生病時還送湯。
-```
-
-```quiz 詞彙
-? My uncle grows vegetables in his ______ behind the house.
-- kitchen
-- garage
-- closet
-+ garden
-! 種菜的地方。
-
-? The ______ of the story surprised everyone; nobody had expected it.
-- cover
-+ ending
-- price
-- color
-! 沒人想到的是故事的結局。
-
-? Please ______ me if you cannot come tonight.
-- say
-+ call
-- speak
-- talk
-! 「打電話給我」是 call me。
-```
-
-> **Bus notice**
->
-> Bus number twelve will not stop at Green Street from Monday to Wednesday. Please use the stop on Lake Road instead. We are sorry for the trouble.
-
-```quiz 公車公告
-? 這三天要到哪裡搭 12 路公車？
-- Green Street 的站牌
-- 學校門口
-- 任何一站
-+ Lake Road 的站牌
-! use the stop on Lake Road instead。
-
-? 哪一天公車會停回 Green Street？
-- 星期一
-- 星期二
-+ 星期四
-- 星期三
-! 星期一到三不停，之後恢復。
 ```
 
 > Many cities now have shared bicycles. (1) You rent one with a card, ride it to where you want to go, and leave it at another station. (2) For short trips, they are often faster than a bus, and riders get some exercise at the same time.
@@ -146,4 +68,52 @@
 = A｜(A)
 ~ 後面 For example 舉的例子是規定。
 ! 先說訂了新規定，再舉例。this 指的是前面的問題。
+```
+
+## 拿真題試一次
+
+打開 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)和 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)，各做第 31～34 題。這兩年都是四個句子剛好用完，填完整篇再讀一次。
+
+```quiz 114 年第 31～34 題
+? 第 31 題：______
+= D｜(D)
+~ 這一格在段落最後。前面說一開始是給誰住的。
+! 前面是「一開始」，(D) 用 Today 接到現在，而且都在說便宜、在商業區。
+
+? 第 32 題：______
+= C｜(C)
+~ 前後兩句都在描述房間的樣子。
+! 前一句說牆的材料，後一句說裡面有什麼，(C) 說一間一間怎麼疊起來。
+
+? 第 33 題：______
+= A｜(A)
+~ 看後面的 Instead of the traditional … new chains。
+! 後面都是新的設計，(A) 的 innovation（創新）先把這件事說出來。these hotels 指的就是前面各國的膠囊旅館。
+
+? 第 34 題：______
+= B｜(B)
+~ 這一段在說缺點，下一句又用 Also 再加一個。
+! 空氣不好是一個缺點，隔音差是另一個。
+```
+
+```quiz 113 年第 31～34 題
+? 第 31 題：______
+= D｜(D)
+~ 後面說一般人受傷會怎麼做。
+! 他受傷還去跑步，和一般做法相反。後面 When people … 就在解釋「一般做法」是什麼。
+
+? 第 32 題：______
+= C｜(C)
+~ 後面一句的 They nevertheless caution，They 是誰？
+! (C) 的 Many 是很多專家。他們說可以繼續運動，但提醒要減量，nevertheless 接得上。
+
+? 第 33 題：______
+= A｜(A)
+~ 前面在說換做別的運動，這格可能是例子。
+! cross-train 是做主要項目以外的運動，跑步的人改騎車、游泳就是例子。
+
+? 第 34 題：______
+= B｜(B)
+~ 後面的 Thus 是結果，這格要放原因。
+! 研究的人知道受傷時運動很重要，所以越來越多病人被建議繼續動。
 ```

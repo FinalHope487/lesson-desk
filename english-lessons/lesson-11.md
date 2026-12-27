@@ -1,6 +1,6 @@
 ---
-例字：bee、camp、tent、breathe
-人名：Mia
+例字：bee、camp
+人名：Mia、Spencer、Silver、Fry
 ---
 ## 先翻一句
 
@@ -17,7 +17,7 @@
 
 ## 篇章結構考什麼
 
-一篇短文挖掉四個句子，從五個句子裡選回去，多一句用不到，共 8 分。看的是段落怎麼組織、文意怎麼接（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。
+一篇短文挖掉四個句子，要選回原來的位置，共 8 分。115 年給五個句子，多一句用不到；114 年以前給四個，剛好用完（[歷屆試題](https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634)）。看的是段落怎麼組織、文意怎麼接（[考試說明](https://www.ceec.edu.tw/files/file_pool/1/0O211559263171214197/01_115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E8%B5%B7%E9%81%A9%E7%94%A8%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E8%80%83%E8%A9%A6%E8%AA%AA%E6%98%8E.pdf)）。
 
 1. 先把短文讀一遍，知道在講什麼。
 2. 看五個句子裡的代名詞（he、they、this）、重複的字和時間詞。
@@ -33,7 +33,9 @@
 > (B) Honey is sold in many shops.
 
 - 空格後面是 He wears…，在說他穿什麼。
+
 - (A) 有 gets ready（做準備），和後面穿外套、戴手套接得上。
+
 - (B) 只是在說蜂蜜，和他做什麼無關。
 
 ## 一起做
@@ -77,38 +79,49 @@
 
 ## 沒看過的短文
 
-> Many students feel nervous before a test. (1) One easy way to calm down is to breathe slowly. (2) After that, read the whole paper quickly. (3) If one question is too hard, leave it and go on. (4) In this way, you will not waste time.
+> In 1968, a scientist named Spencer Silver was trying to make a very strong glue for his company. (1) It stuck to things only lightly and could be pulled off without leaving a mark. Silver believed that it must be good for something, and he told the people he worked with about it for years. (2)
 >
-> (A) Count to four as you breathe in, and count to four again as you breathe out.
+> One of those people was Art Fry. He sang in a church group, and the small pieces of paper that he put in his song book kept falling out. (3) With a little of it on the back, a piece of paper would stay on the page and could still be moved later. Fry began to use such notes at work as well, and soon people around him were asking for more.
 >
-> (B) There are several things you can do about it.
+> The company was not sure at first that anyone would pay for these notes. (4) After people had tried them at their own desks, most of them said that they would buy more. In 1980, the yellow notes went on sale all over the United States, and today they can be found in offices and schools around the world.
 >
-> (C) This shows you which parts will take longer.
+> (A) However, no one could think of a way to use it.
 >
-> (D) You can come back to it later.
+> (B) One day, he remembered Silver's strange glue.
 >
-> (E) Teachers often write the test a few weeks before.
+> (C) What he got was just the opposite（相反）.
+>
+> (D) So it gave some away for free in one city.
+>
+> (E) That is why the price of glue went up.
 
 ```quiz 自己來
 ? 第 (1) 格要放哪一句：______
-= B｜(B)
-~ 看後面的 One easy way。
-! 後面說「一個簡單的方法」，前面應該先說「有幾件事可以做」。it 指的是緊張。
+= C｜(C)
+~ 前面想做很強的膠水，後面說它只能輕輕黏住。
+! 想做強的，結果是弱的：相反。後面的 It 就是他做出來的膠水。
 
 ? 第 (2) 格要放哪一句：______
 = A｜(A)
-~ 看前面的 breathe slowly。
-! 說完慢慢呼吸，接著說怎麼呼吸。
+~ 前面說他相信一定有用，跟大家講了好幾年。
+! 他覺得有用，可是別人想不出用途：However 接得上。it 是那種膠水。
 
 ? 第 (3) 格要放哪一句：______
-= C｜(C)
-~ 看前面的 read the whole paper。
-! 先快速看完整份，This 指的就是這件事。
+= B｜(B)
+~ 後面一句的 a little of it，it 是什麼？
+! 前面是紙一直掉，後面在紙背面塗一點「它」。中間要先提到膠水。
 
 ? 第 (4) 格要放哪一句：______
 = D｜(D)
-~ 看前面的 leave it。
-! 先跳到別題，之後可以再回來。it 是那一題。
+~ 前面說公司不確定有沒有人要買，後面說大家試用過了。
+! 不確定，所以先免費送給人試用。(D) 的 it 是公司。
+
+? 哪一句用不到，為什麼？
+- (A)，因為沒有說是誰
+- (B)，因為前面沒有提過膠水
+- (D)，因為沒有說是哪個城市
++ (E)，因為文章沒有說過膠水價錢
+! That is why 前面要有原因。整篇沒提到膠水變貴。
 ```
 
 ## 想記住的話
@@ -118,3 +131,4 @@
 | this、it | 前一句剛說過的東西 |
 | one way | 前面有「幾個方法」 |
 | then、after that | 前面發生的事 |
+| however | 前後方向相反的兩件事 |

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { checkAuthored, checkLesson, checkPage, checkWording, pageId, pages, parseLesson, readPlan } = require('./build-english-lessons.cjs');
+const { checkAuthored, checkLesson, checkPage, checkReview, checkWording, pageId, pages, parseLesson, readPlan } = require('./build-english-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 const { checkRelease } = require('./course-quality.cjs');
 
@@ -81,6 +81,30 @@ test('練習的題數、每組長度和句子重複，都會被擋', () => {
   assert.match(run(make([4, 4])), /練習 8 題，這篇要 12～20 題/);
   assert.match(run(make([7, 5])), /一組超過 6 題/);
   assert.match(run(make([4, 4, 4]), [{ where: '第 1 篇', source: make([1]) }]), /句子和第 1 篇重複/);
+});
+
+test('第 7 篇起難字可以在作答後註明，前面教過的字不必重註；前 6 篇仍要在內文註明', () => {
+  const quiz = '```quiz 難字\n? Her reason was quite ______ to all of us.\n- fragile\n- humid\n+ apparent\n- loyal\n! 很明顯：apparent（明顯的）、humid（潮濕的）、loyal（忠誠的）。\n```\n';
+  const past = [{ where: '第 1 篇', source: '---\n例字：fragile\n---\nA **fragile** cup.' }];
+  const run = (number, source = quiz, earlier = past) => checkPage({ kind: 'practice', number }, plan, source, levels, earlier).filter(issue => /沒有註明中文/.test(issue)).join('\n');
+  assert.equal(run(7), '');
+  assert.match(run(7, quiz.replace('（忠誠的）', '')), /沒有註明中文：loyal/);
+  assert.match(run(7, quiz, []), /沒有註明中文：fragile/);
+  assert.match(run(6), /沒有註明中文：apparent/);
+});
+
+test('真題的答案和官方公布的不同會被擋', () => {
+  const run = (title, answer) => checkPage({ kind: 'practice', number: 13 }, plan, `\`\`\`quiz ${title}\n? 第 36 題：______\n= ${answer}\n~ 看圖。\n\`\`\``, levels).join('\n');
+  assert.match(run('114 年第 35～38 題', 'B｜(B)'), /114 年第 36 題的官方答案是 C，不是 B/);
+  assert.doesNotMatch(run('114 年第 35～38 題', 'C｜(C)'), /官方答案/);
+  assert.match(run('110 年第 35～38 題', 'C'), /沒有 110 年的答案/);
+});
+
+test('教材教過的字之後沒有再出現，會列出來', () => {
+  const page = (kind, number, source) => ({ kind, number, where: `第 ${number} 篇${kind === 'practice' ? '的練習' : ''}`, source });
+  const taught = page('lesson', 1, '---\n例字：fragile\n---\nA **fragile** cup.');
+  assert.deepEqual(checkReview([taught, page('practice', 1, 'A cup.')], levels), ['第 1 篇教過的字之後沒有再出現：fragile']);
+  assert.deepEqual(checkReview([taught, page('practice', 2, '```quiz 只看字\n? **fragile** 是什麼意思？\n@ 形容詞\n> 易碎的\n```')], levels), []);
 });
 
 test('每條用詞規則擋得住壞例、放過好例，而且真的會擋下教材', () => {

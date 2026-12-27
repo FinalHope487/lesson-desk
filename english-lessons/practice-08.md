@@ -1,13 +1,7 @@
 ---
-例字：bland、thrifty、magnificent、thirsty、stare、strict、lunch、cousin、fragile、portable、postpone、mislead、import、reluctant、scarce、cautiously、incorrect、harmless、strengthen
-人名：Ray
+例字：magnificent、thrifty、invaluable
 ---
 ```quiz 只看字
-? **bland** 是什麼意思？
-@ 形容詞
-> 沒什麼味道的、清淡的
-! 要加鹽的湯。
-
 ? **thrifty** 是什麼意思？
 @ 形容詞
 > 節省的、節儉的
@@ -17,138 +11,122 @@
 @ 形容詞
 > 壯觀的、很美的
 ! 窄路上看到的風景。
+
+? **invaluable** 是什麼意思？
+@ 形容詞
+> 非常寶貴的
+! 沒有她的建議，工作做不完。`in-` 在這裡不是「沒有價值」。
 ```
 
-## 翻一句
-
 ```quiz 翻一句
-? 把這句翻成英文：如果明天下雨，我們就待在家。
+? 把這句翻成英文：如果這個週末天氣好，我們打算沿著河邊騎腳踏車去看日落。
 *
-> If it rains tomorrow, we will stay at home.
-> We will stay home if it rains tomorrow.
+> If the weather is good this weekend, we plan to ride our bikes along the river to see the sun go down.
+> We are going to ride our bicycles along the river to watch the sun go down if the weather is nice this weekend.
 > 
-> if 後面用現在式，即使在說明天。
+> if 後面用現在式，即使在說還沒發生的事。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-## 選一個
-
-```quiz 詞彙
-? After running for an hour, he was very ______ and drank two bottles of water.
-- hungry
-- bored
-+ thirsty
-- shy
-! 喝兩瓶水，是口渴。
-
-? Before you cross the street, ______ both ways carefully.
-+ look
-- see
-- watch
-- stare
-! 「看看兩邊」是 look both ways。see 是看到，watch 是盯著看會動的東西。
-
-? The test was very ______, so most of us finished it in ten minutes.
-- hard
-- long
-- strict
-+ easy
-! 十分鐘就寫完。
-
-? My brother is ______ of dogs, so he never goes near them.
-- proud
-+ afraid
-- fond
-- tired
-! 不敢靠近；afraid of 是固定搭配。
-
-? The teacher asked us to ______ attention during the safety talk.
-- give
-+ pay
-- put
-- have
-! 「專心聽」是 pay attention。
-```
-
-> **Lost bag**
->
-> A blue school bag was found on bus number five this morning. It has two books and a lunch box inside. If it is yours, please come to the office before Friday and show your student card.
-
-```quiz 失物招領
-? 撿到書包的地方是哪裡？
-- 學校辦公室
-- 教室裡
-- 公車站牌旁
-+ 五號公車上
-! was found on bus number five。
-
-? 要拿回書包，需要做什麼？
-- 打電話描述顏色
-- 在公車上等司機
-+ 星期五前帶學生證去辦公室
-- 寫信給老師
-! 最後一句。
-
-? 下面哪一樣在書包裡？
-+ 兩本書
-- 學生證
-- 雨傘
-- 公車票
-! 裡面是兩本書和便當盒。學生證是領回時要帶的。
-```
-
-> My cousin Ray wanted to learn how to cook. He tried to make rice on Monday, but it was too hard. On Tuesday, he added more water, and it was too soft. On Friday, it was just right, and the whole family said so.
-
-```quiz 短文
-? Ray 星期二做了什麼不一樣？
-+ 多加了水
-- 煮得比較久
-- 換了一種米
-- 請媽媽幫忙
-! he added more water。
-
-? 從這段可以知道什麼？
-- 他放棄煮飯了
-- 家人覺得他煮得很糟
-+ 試幾次之後，他做好了
-- 他只煮過一次
-! 最後一句：剛好，全家都這麼說。
-```
-
-```quiz 句子長一點
-? These old glass bottles are very ______, so they must be wrapped in several layers of paper before they are sent.
-- remote
-+ fragile
+```quiz 考試的難度
+? The land there is so ______ that farmers cannot grow anything but a few kinds of grass.
 - generous
-- portable
-! 要用好幾層紙包起來，是怕破。portable（可以帶著走的）和包幾層紙無關。
+- fertile
++ barren
+- humid
+! 只長得出草，是貧瘠：barren。fertile（肥沃的）剛好相反，humid 是潮濕的。
 
-? The baseball game was ______ until next Sunday because the field was still covered with water.
-- strengthened
-- imported
-+ postponed
-- misled
-! until next Sunday：改到下星期天。
+? After five months of ______, everyone in the village ran outside and cheered when it finally rained.
++ drought
+- harvest
+- ceremony
+- luxury
+! 終於下雨大家才歡呼，之前是一直沒下雨：drought。harvest 是收成，ceremony（典禮），luxury（奢侈）。
 
-? The boy was ______ to get into the pool at first, but his father held his hand, and he finally jumped in.
-+ reluctant
-- visible
-- crowded
-- incorrect
-! at first 和 but、finally 對比：最後跳進去，所以一開始是不想下水。
+? The boss likes workers who are ______; she cannot stand people who show up late for meetings.
+- humble
+- casual
+- loyal
++ punctual
+! 分號後面說她受不了遲到的人，所以喜歡準時的：punctual。humble 是謙虛的，casual 是隨便的，loyal（忠誠的）。
 
-? Fresh water is ______ on the island, so every family collects rain in large boxes.
-- harmless
-- dangerous
-- friendly
-+ scarce
-! 要收集雨水，是因為水不夠。句子沒說水有危險。
+? The twins look so alike that even their teachers often ______ one for the other.
+- misplace
++ mistake
+- exchange
+- reflect
+! mistake A for B 是「把 A 認成 B」。這裡的 mistake 是動詞。misplace 是放錯地方，reflect（反映、反射）。
 
-? It was so dark that the driver moved ______ along the narrow mountain road.
-- happily
+? With a full cup in each hand, the waiter moved ______ through the crowd, trying not to spill anything.
 + cautiously
-- loudly
-- kindly
-! 又暗、路又窄，要小心開。
+- permanently
+- generously
+- instantly
+! 怕灑出來，要很小心：cautiously。permanently（永久地），instantly（立刻）。spill 是灑出來。
+
+? Our hotel room turned out to be quite ______; all ten of us could sit in it comfortably.
+- portable
+- efficient
++ spacious
+- mature
+! 坐得下十個人，是很寬敞：spacious。portable 是可以帶著走的，efficient 是有效率的，mature 是成熟的。
+```
+
+## 拿真題試一次
+
+打開 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)，做第 1～10 題，把代號填在這裡。選之前先找句子裡呼應的字。
+
+```quiz 114 年第 1～5 題
+? 第 1 題：______
+= C｜(C)
+~ 東西要放在漏水的水龍頭下面。
+! under 和 water collected：接水的東西，container（容器）。
+
+? 第 2 題：______
+= A｜(A)
+~ 農夫市場賣的是什麼？有一個熟字，在這裡是名詞。
+! 新鮮、當季的，是農產品。produce 當動詞是生產，當名詞是農產品。
+
+? 第 3 題：______
+= A｜(A)
+~ 看後半句：已經記不清楚。
+! can no longer recall clearly，所以記憶變模糊：blur 是變模糊。
+
+? 第 4 題：______
+= C｜(C)
+~ 空格後面用 and 接了另一個壞的形容詞，方向要一樣。
+! 傷人的話就是冒犯人的：offensive（冒犯的）。
+
+? 第 5 題：______
+= C｜(C)
+~ 她後來改了好幾次才交。
+! 第一次寫的、還要再改的，是草稿：draft（草稿）。
+```
+
+```quiz 114 年第 6～10 題
+? 第 6 題：______
+= D｜(D)
+~ 房子已經沒有人住了，裡面都是灰塵。
+! 空了好幾年：vacant 是空的。remote 是偏遠的，說的是地點，和有沒有人住無關。
+
+? 第 7 題：______
+= D｜(D)
+~ 四個字裡，哪一個可以用來說「勇氣」很大？
+! enormous 可以說東西大，也可以說抽象的事物大。gigantic（巨大的）通常說體積。
+
+? 第 8 題：______
+= A｜(A)
+~ 和 delayed 用 or 連在一起，看後面的原因。
+! 沒有錢，計畫不是延後就是停下來：halt 是停止。
+
+? 第 9 題：______
+= B｜(B)
+~ 看後面的 with his presence。
+! 平常 grace 是優雅，這裡當動詞，「出席讓典禮增光」。address 是對大家演說，後面不會接 with his presence。
+
+? 第 10 題：______
+= A｜(A)
+~ 看後面：他對同事做了什麼？
+! 他用話罵人：verbally（用言語）。
 ```

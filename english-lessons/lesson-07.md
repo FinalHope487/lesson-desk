@@ -1,6 +1,5 @@
 ---
 例字：bland、thrifty、magnificent
-人名：Japan
 ---
 ## 先猜三個字
 
@@ -115,24 +114,60 @@
 ! 天氣沒有誰在做，英文用 It 當主詞。
 ```
 
+## 句子變長的時候
+
+考題一句大約二十到三十個字，常有兩件事（[113 年](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)和 [114 年](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)試題的最後一頁）。做法一樣，先找主詞和動詞，再把多出來的部分接上去。
+
+| 中文 | 英文怎麼接 |
+|---|---|
+| ……的人、……的東西 | 先寫名詞，後面接 who 或 that |
+| 除了……，也…… | Besides 加 `-ing`，後面接完整句子 |
+| 越來越多人…… | More and more people，動詞用複數 |
+
+中文：越來越多年輕人搬到小鎮，因為他們想過比較慢的生活。
+
+- 前半的誰：越來越多年輕人。做什麼：搬到。「越來越」是正在變的事，用 are moving。
+
+- 後半的誰：他們。做什麼：想過。兩件事中間用 because 接。
+
+- 「比較慢的」很短，直接放在名詞前面：a slower life。
+
+> More and more young people **are moving** to small towns because they **want** to live a slower life.
+
+```quiz 哪一句接對了
+? 「昨天幫我的那個女孩是我的鄰居。」哪一句對？
+- Yesterday helped me the girl is my neighbor.
+- The girl helped me yesterday is my neighbor.
+- The yesterday helped me girl is my neighbor.
++ The girl who helped me yesterday is my neighbor.
+! 先寫 the girl，後面接 who helped me yesterday。少了 who，一句裡會有兩個動詞。
+
+? 「除了唱歌，她也很會畫畫。」哪一句對？
+- Besides sing, she also draws well.
++ Besides singing, she also draws well.
+- Besides she sings, but also draws well.
+- She besides singing also she draws well.
+! Besides 後面接 `-ing`，逗號後面是完整句子。
+```
+
 ## 沒看過的題目
 
 ```quiz 自己來
-? 把這句翻成英文：我姊姊從來沒有去過日本。
+? 把這句翻成英文：除了準備考試，她每個週末也在圖書館幫忙。
 *
-> My older sister has never been to Japan.
-> My sister has never visited Japan.
+> Besides preparing for exams, she also helps at the library every weekend.
+> In addition to studying for her exams, she also helps out in the library on weekends.
 > 
-> 「從來沒有……過」是到現在的經驗：has never 加過去分詞。
+> 「每個週末」是習慣，用現在式，she 後面的動詞加 s。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
-? 把這句翻成英文：因為下雨，我們沒有去公園。
+? 把這句翻成英文：我叔叔十年前種的那些樹，現在已經長得比房子還高。
 *
-> Because it was raining, we did not go to the park.
-> We did not go to the park because of the rain.
+> The trees that my uncle planted ten years ago have grown taller than the house.
+> The trees my uncle planted ten years ago are now taller than the house.
 > 
-> because 後面接完整句子；because of 後面接名詞。
+> 主詞是「那些樹」，後面接 that my uncle planted ten years ago。「十年前」用過去式，「現在已經」用 have 加過去分詞。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
@@ -145,3 +180,4 @@
 | 天氣、時間 | It is |
 | 已經……了 | have / has 加過去分詞 |
 | 從來沒……過 | have never |
+| 除了……，也…… | Besides 加 `-ing` |

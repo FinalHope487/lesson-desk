@@ -1,5 +1,6 @@
 ---
 例字：happy、arrive、owner、joke
+人名：Huang
 ---
 ## 先翻一句
 
@@ -23,6 +24,8 @@
 3. 只在那一種裡挑意思對的。
 4. 用過的劃掉。
 
+選項裡有 `-ed` 的字先別急著分類：它可能是過去式動詞（She **used** it），也可能接在 had、was 後面（She had **used** it）。兩邊都先記著，到了空格再看。
+
 ## 看我想一次
 
 > The little dog was very ______ when it saw its owner again.
@@ -30,6 +33,7 @@
 > 選項：happy、quickly、arrive
 
 - was very 後面要形容詞。happy 是形容詞，quickly 是副詞，arrive 是動詞。
+
 - 只有 **happy** 放得進去。
 
 ## 一起做
@@ -70,62 +74,66 @@
 
 ## 沒看過的短文
 
-> Last Sunday, I found a small white dog near the station. It seemed (1) and hungry. The (2) was cold and windy, so I took it home (3) I did not want it to get sick. My mother was (4) to see it, but she gave it some food. The dog ate very (5). Then we looked (6) at its neck and found a name card. We called the number, and the (7) came at once. She told us the dog had run out of her yard and could not find its way (8). She was so (9) that she cried. When they (10) back at her house, she sent us a photo of the dog.
+> When Mr. Huang stopped working at the age of sixty, he had nothing to do all day. He sat in front of the TV and felt (1). One morning, a little girl next door asked him to fix her old bicycle. He had not (2) any tools for years, but he finished the work in an hour. The girl was so pleased that she told all her (3). Soon, children from the whole area were bringing him (4) bicycles, and he repaired them for free.
 >
-> (A) lost　(B) quickly　(C) weather　(D) surprised　(E) arrived　(F) home　(G) because　(H) carefully　(I) owner　(J) happy
+> Mr. Huang did not want money. (5), he asked each child to help him with something small, such as cleaning the yard or carrying boxes. He also taught them (6) to take care of their own bicycles. Little by little, his quiet yard turned into a (7) place full of noise and jokes.
+>
+> Last month, the city gave Mr. Huang a (8) for his work. He smiled and said that he was the one who should be (9). "I thought my life was over," he said, "but the children (10) me that I was still needed."
+>
+> (A) instead　(B) lively　(C) friends　(D) broken　(E) how　(F) lonely　(G) showed　(H) prize　(I) used　(J) thankful
 
-```quiz 第一段
+```quiz 前半
 ? 第 (1) 格：______
-= A｜(A)
-~ 這裡和 hungry 並列，要一個形容詞。
-! It seemed 後面接形容詞，和 hungry 一起說狗的樣子。走失了：lost。
+= F｜(F)
+~ felt 後面接形容詞。他整天沒事做，一個人看電視。
+! 孤單：lonely。
 
 ? 第 (2) 格：______
-= C｜(C)
-~ 後面接 was cold and windy。
-! 天氣冷又有風：weather。
+= I｜(I)
+~ had not 後面要過去分詞，後面接 tools。
+! 好幾年沒用工具了：used。
 
 ? 第 (3) 格：______
-= G｜(G)
-~ 後面是帶牠回家的原因。
-! 我不想牠生病，所以帶回家：because。
+= C｜(C)
+~ told all her 後面要名詞，是她會告訴的人。
+! 告訴所有朋友，所以很多孩子都來了：friends。
 
 ? 第 (4) 格：______
 = D｜(D)
-~ 看 to see it 和後面的 but。
-! 看到一隻狗，媽媽很驚訝，但還是餵牠：surprised。
+~ 看後面的 repaired。
+! 需要修的腳踏車是壞的：broken。
 
 ? 第 (5) 格：______
-= B｜(B)
-~ 要說明怎麼吃。
-! ate very 後面要副詞；餓了吃得快：quickly。
+= A｜(A)
+~ 前一句說不要錢，這一句說他要的是別的。
+! 不收錢，改請孩子幫小忙：instead（改成、反而）。
 ```
 
-```quiz 第二段
+```quiz 後半
 ? 第 (6) 格：______
-= H｜(H)
-~ 要說明怎麼看。
-! look carefully 是仔細看。剩下的副詞只有它合適。
+= E｜(E)
+~ 看後面的 to take care of。
+! how to 是「怎麼做」。
 
 ? 第 (7) 格：______
-= I｜(I)
-~ 打電話後馬上來的是誰。
-! 牠有名牌，來的是主人：owner。
+= B｜(B)
+~ 要形容詞，和前面的 quiet 相反。
+! 從安靜變得熱鬧：lively。
 
 ? 第 (8) 格：______
-= F｜(F)
-~ find its way 後面常接一個地方。
-! find its way home 是找到回家的路。
+= H｜(H)
+~ a 後面要名詞，是市政府給他的東西。
+! 市政府頒獎給他：prize。
 
 ? 第 (9) 格：______
 = J｜(J)
-~ 她哭了，是因為什麼心情。
-! so … that：高興到哭出來：happy。
+~ should be 後面要形容詞。看他接下來說的話。
+! 他說孩子讓他知道自己還被需要，所以該道謝的是他：thankful。
 
 ? 第 (10) 格：______
-= E｜(E)
-~ 看後面的 back at her house。
-! When they 後面要動詞。回到家：arrived back。
+= G｜(G)
+~ 主詞是 the children，這句還缺動詞。
+! 讓他看到、知道：showed。
 ```
 
 ## 想記住的話
@@ -135,3 +143,4 @@
 | very、was、seem | 形容詞 |
 | the … of | 名詞 |
 | will、to | 動詞 |
+| had、has、was | 過去分詞 |

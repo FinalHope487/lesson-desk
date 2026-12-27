@@ -19,18 +19,19 @@
 
 20 分，至少 120 個單詞。看內容、組織、文法句構、字彙拼字四項，給一個總分。字數明顯不足扣 1 分，沒分段扣 1 分，完全離題是 0 分（[115 年評分原則](https://www.ceec.edu.tw/files/file_pool/1/0q054335046832331817/115%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf)）。111 到 115 年的提示都要求兩段（[歷屆試題](https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634)）。
 
-分三天寫：
-
-1. 第一天：看提示，把每一段要回答的事圈出來，每段列兩三個重點。
-2. 第二天：照重點寫。
-3. 第三天：照四項各看一遍，改一版。
+1. 看提示，把每一段要回答的事圈出來。
+2. 每段列兩三個重點，用中文也可以。
+3. 照重點寫，一段只回答一件事。
+4. 留幾分鐘，照四項各看一遍，把錯的改掉。
 
 ## 看我想一次
 
 提示：你的班級要選一個週末活動：爬山，或是到動物收容所幫忙。請用英文寫兩段。第一段說你選哪一個和原因；第二段說你希望從活動中得到什麼。
 
 - 第一段要回答：選哪一個、為什麼。
+
 - 第二段要回答：想得到什麼。
+
 - 我選收容所。第一段重點：喜歡狗；那裡缺人手。第二段重點：學會耐心；知道怎麼照顧動物。
 
 ## 一起做
@@ -85,9 +86,21 @@
 ! 寫得長不等於切題。提示要什麼，就答什麼。
 ```
 
-## 沒看過的短文
+## 提示有圖的時候
 
-同一個方法，換一個提示。
+[113 年](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)和 [114 年](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)的提示都有圖。圖是材料，題目問的事還是要答到。
+
+1. 先看提示要你拿圖做什麼：描述它，還是從裡面選一個。
+2. 每張圖說得出三件事：誰、在哪裡、在做什麼。
+3. 再加一句圖裡的人可能有什麼感覺，或接下來會怎樣。
+
+假設圖上是下雨天，一群學生擠在校門口等公車：
+
+> A group of students are waiting for the bus outside the school gate in the heavy rain. Some of them are sharing one umbrella, while others keep looking at their watches. They must be tired and want to get home soon.
+
+描述圖用現在式或現在進行式，從頭到尾用同一種。
+
+## 沒看過的題目
 
 提示：有些學校開始讓學生第一節課晚一點開始。請寫兩段，第一段說你贊成或反對和原因；第二段說這樣做可能帶來的一個問題，以及怎麼解決。
 
@@ -97,10 +110,11 @@
 > 第一段：贊成或反對、兩個原因（例如睡得比較夠、上課比較有精神）。
 > 第二段：一個問題（例如放學變晚）和一個解決方法（例如縮短午休或調整社團時間）。
 
-? 照重點寫兩段，至少 120 個單詞。
+? 照重點寫兩段，至少 120 個單詞。寫完再看參考。
 *
-> 範例第一句：I think school should start later because many students do not get enough sleep.
-> 第二段可以用 One problem is that ... 開頭，再寫 To solve this, ...
+> I think it is a good idea for schools to start later. Many students in my class go to bed after midnight because of homework, and they have to get up at six to catch the bus. In the first class, half of us can hardly keep our eyes open. If school started one hour later, we could sleep more, eat breakfast at home, and pay better attention to our teachers.
+> 
+> However, starting later may cause a problem: school would also end later, and students who play sports or take the bus would get home in the dark. To solve this, schools could shorten the lunch break and move some club meetings to the weekend. They could also try the new hours for one month and ask students, parents, and teachers what they think. In this way, we could enjoy more sleep without losing our free time in the evening.
 > 
 > 檢查：分兩段、至少 120 個單詞、有回答提示問的事、動詞的時間、拼字。
 ```
@@ -112,3 +126,4 @@
 | 說選擇 | I would choose to … |
 | 說原因 | One reason is that … |
 | 說希望 | I hope to learn … |
+| 說問題和解決 | One problem is that … To solve this, … |

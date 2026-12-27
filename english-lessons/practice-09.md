@@ -1,117 +1,34 @@
 ---
-例字：narrow、decision、discount、simple、along、cost、nevertheless、patient、invent
-人名：Tina
+例字：narrow、address（處理）、charge（收錢）、discount、effective、enormous
 ---
 ## 第一天
 
 ```quiz 只看字
-? **narrow** 是什麼意思？
-@ 形容詞
-> 窄的
-! 兩台車過不去的路。
-
-? **decision** 是什麼意思？
-@ 其他
-> 決定
-! make a decision。
-
 ? **discount** 是什麼意思？
 @ 其他
 > 折扣、打折
 ! 學生可以少付錢。
 
-? **simple** 是什麼意思？
-@ 形容詞
-> 簡單的、樸素的
-! 從不買貴的東西。
-```
+? **address** 當動詞，除了「寫地址」還有什麼意思？
+@ 動詞
+> 處理、應付
+! 考試前學校要解決吵鬧的問題。
 
-## 翻一句
+? **narrow** 是什麼意思？
+@ 形容詞
+> 窄的
+! 兩台車過不去的路。
+```
 
 ```quiz 翻一句
-? 把這句翻成英文：你可以幫我關窗戶嗎？
+? 把這句翻成英文：這家小店的老闆每天清晨四點起床，準備當天要賣的麵包。
 *
-> Could you close the window for me?
-> Can you help me shut the window?
+> The owner of this small shop gets up at four every morning to prepare the bread for the day.
+> Every morning, the owner of this little store gets up at four to make the bread that he will sell that day.
 > 
-> 「幫我做」可以說 for me，或 help me 接原形動詞。
+> 主詞是老闆，動詞是起床，gets 要加 s。「準備」是起床的目的，用 to 加原形。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
-```
-
-> Tina (1) up early every day. She likes to run (2) the river before school. Yesterday, she saw a duck with five babies (3) the water.
-
-```quiz 短文一
-? 第 (1) 格要填哪一個？
-- get
-- getting
-+ gets
-- got
-! every day 是習慣，現在式，主詞 Tina 要加 s。
-
-? 第 (2) 格要填哪一個？
-+ along
-- into
-- under
-- onto
-! 沿著河邊跑用 along。
-
-? 第 (3) 格要填哪一個？
-- at
-- for
-- of
-+ on
-! 在水面上用 on。
-```
-
-```quiz 詞彙
-? The bus was ______ because of the heavy rain, so I got to school late.
-- invited
-- protected
-+ delayed（延誤）
-- repaired
-! 所以到學校晚了：車誤點。
-
-? He felt ______ because he had lost his favorite pen.
-- proud
-+ sad
-- full
-- quick
-! 弄丟喜歡的筆，覺得難過。
-
-? Please ______ the lights before you leave the room.
-- turn up
-- turn into
-- turn over
-+ turn off
-! 離開房間要「關」燈。turn off 是關。
-```
-
-> **Notice**
->
-> Students who want to join the art club should sign up before next Tuesday. The club meets every Friday afternoon. There is no cost, but you need to bring your own paper.
-
-```quiz 社團公告
-? 想加入美術社，要在什麼時候以前報名？
-- 每週五下午
-- 這週五
-+ 下週二以前
-- 下週五以後
-! sign up before next Tuesday。
-
-? 參加要帶什麼？
-+ 自己的紙
-- 畫筆和顏料
-- 報名費
-- 學生證
-! 最後一句：bring your own paper。
-
-? 下面哪一項是對的？
-+ 社團不用付費
-- 星期二聚會
-- 只收高三學生
-- 老師會提供紙
-! There is no cost。
 ```
 
 > Night markets are an important part of life in Taiwan. People go there not only to eat (1) to spend time with friends. Most stands open around six, and the streets soon become crowded (2) people.
@@ -155,111 +72,65 @@
 ! 後面是排一小時的原因：在網路上看到照片。
 ```
 
+## 拿真題試一次
+
+打開 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)，做第 11～15 題。先整篇讀完再填。
+
+```quiz 114 年第 11～15 題
+? 第 11 題：______
+= B｜(B)
+~ 那群人在 1995 年還不知道以後的事。
+! 站在過去看後來會發生的事，用 would。create 發生在前，spread 在後，所以不是 had。
+
+? 第 12 題：______
+= B｜(B)
+~ 前一句說下起大雨，看後面的 by the rain。
+! 計畫被雨打亂：disrupt 是打亂。facilitate（幫助、促進）意思相反。
+
+? 第 13 題：______
+= A｜(A)
+~ 大家一直換桌，想法會怎麼樣？
+! 人在各桌之間走動，想法也跟著傳開：circulate（流通）。
+
+? 第 14 題：______
+= C｜(C)
+~ 前面是討論的過程，後面是一種新的合作方式。
+! 過程帶來新的方式：give rise to 是產生。make up for 是彌補，keep track of 是持續記錄。
+
+? 第 15 題：______
+= D｜(D)
+~ 前面講完經過，這句是結果。
+! thus 是「就這樣、因此」。
+```
+
 ## 第二天
 
-```quiz 第一天的字
-? **along** 是什麼意思？
-@ 其他
-> 沿著
-! 沿河邊跑。
+```quiz 只看字
+? **charge** 當動詞，除了「充電」還有什麼意思？
+@ 動詞
+> 收費、收錢
+! 經理沒有要他賠檯燈的錢。
 
-? **cost** 是什麼意思？
-@ 其他
-> 費用
-! 社團公告。
+? **effective** 是什麼意思？
+@ 形容詞
+> 有效的
+! 很難吃但兩天就好的藥。
 
-? **nevertheless** 是什麼意思？
-@ 其他
-> 儘管如此
-! 天氣差，比賽照常。
+? **enormous** 是什麼意思？
+@ 形容詞
+> 巨大的
+! 門都進不去的箱子。
 ```
 
 ```quiz 翻一句
-? 把這句翻成英文：這本書比那本有趣。
+? 把這句翻成英文：你越常練習說英文，就越不怕犯錯。
 *
-> This book is more interesting than that one.
-> This book is more fun than that one.
+> The more often you practice speaking English, the less afraid you will be of making mistakes.
+> The more you practice speaking English, the less you will be afraid of making mistakes.
 > 
-> 兩樣東西比較，interesting 前面加 more，後面接 than。
+> 「越……越……」用 the 加比較級，兩邊都要。practice 後面接 `-ing`。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
-```
-
-> Many people like to drink tea (1) the morning. Some add milk, and others add sugar. It is a nice drink, (2) you should not have too much at night, (3) it may keep you awake.
-
-```quiz 短文二
-? 第 (1) 格要填哪一個？
-- on
-- at
-+ in
-- of
-! in the morning 是固定說法。
-
-? 第 (2) 格要填哪一個？
-- so
-+ but
-- or
-- if
-! 前面說茶很好，後面提醒別喝太多：前後方向相反。
-
-? 第 (3) 格要填哪一個？
-- but
-- if
-- or
-+ because
-! 後面是原因：會讓你睡不著。
-```
-
-```quiz 詞彙二
-? My father is too busy to cook, so we often ______ food from a store.
-- lend
-- repair
-+ order
-- invent
-! 太忙沒空煮，就向店家訂餐。
-
-? The box was so heavy that I could not ______ it alone.
-+ lift
-- shut
-- read
-- wear
-! 太重搬不起來。
-
-? She is very ______ with little children and never gets angry.
-- rude
-- lazy
-- noisy
-+ patient
-! 從不生氣，是有耐心。
-```
-
-> A: I am going to the store. Do you need anything?
->
-> B: Yes. We are out of eggs, and get some bread too.
->
-> A: OK. I will be back in half an hour.
-
-```quiz 對話
-? 家裡缺什麼？
-- 牛奶
-+ 雞蛋
-- 麵包和牛奶
-- 什麼都不缺
-! out of eggs 是蛋用完了。麵包是順便買。
-
-? **out of** 在這裡是什麼意思？
-- 在外面
-+ 用完了
-- 拿出來
-- 壞掉了
-! 所以請對方去買。
-
-? A 多久後回來？
-- 一小時
-- 兩小時
-- 明天
-+ 半小時
-! in half an hour。
 ```
 
 > Have you ever wondered why we yawn（打呵欠）? Many people believe that we yawn because we are tired or bored, (1) scientists are still not sure of the reason. One idea is that it helps cool the brain. When we open our mouths wide and take a deep breath, cool air (2) in, and this may help the brain work better.
@@ -301,4 +172,89 @@
 - Unless
 - Until
 ! 後面說「別驚訝」，前面是原因。since 除了「自從」，也有「因為」的意思。
+```
+
+## 拿真題試一次
+
+先做 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)第 16～20 題，再做 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)第 11～20 題。
+
+```quiz 114 年第 16～20 題
+? 第 16 題：______
+= D｜(D)
+~ 看後面的 suddenly，說的是一種不舒服。
+! 疾病突然發作用 strike。strike 平常是打擊，這裡是「突然來襲」。
+
+? 第 17 題：______
+= C｜(C)
+~ 下一句解釋同一件事，找 conflicting。
+! 眼睛、耳朵、身體傳來的消息互相衝突，就是對不起來：do not match。
+
+? 第 18 題：______
+= C｜(C)
+~ 前半句的動詞是 detects。
+! 「其他部分沒有偵測到」，把 detect 省略，只留 don’t。
+
+? 第 19 題：______
+= B｜(B)
+~ 這一段接下來都在教你怎麼避免。
+! take measures 是採取措施，後面 avoid 說明目的：preventive 是預防的。
+
+? 第 20 題：______
+= A｜(A)
+~ 前面已經說了一個方法，這句是另一個。
+! as well 是「也」。by far 是「遠遠地」，after all 是「畢竟」。
+```
+
+```quiz 113 年第 11～15 題
+? 第 11 題：______
+= B｜(B)
+~ 這些人是店家花錢請來的，卻要像一般客人。
+! pose as 是假扮成。
+
+? 第 12 題：______
+= D｜(D)
+~ 後面是 they are assigned，想想 assign 後面接什麼。
+! be assigned to 某家店，to 移到前面變成 to which。
+
+? 第 13 題：______
+= D｜(D)
+~ 照固定步驟做，可以避免什麼？
+! 每個人喜好不同，照步驟做才公平：personal bias 是個人偏見。
+
+? 第 14 題：______
+= A｜(A)
+~ 看後面：沒有好理由也和店員吵。
+! difficult 平常是困難的，說人的時候是「難搞的」。
+
+? 第 15 題：______
+= C｜(C)
+~ 後面說品質因此提高。
+! 找出需要改進的地方：improvement。
+```
+
+```quiz 113 年第 16～20 題
+? 第 16 題：______
+= B｜(B)
+~ 那時鬧鐘已經發明了，但下一句說又貴又不準。
+! could have 加過去分詞：本來可以用，其實沒有用。
+
+? 第 17 題：______
+= C｜(C)
+~ 後面是 sticks or pea shooters，是工具。
+! equipped with 是「配備、帶著」。
+
+? 第 18 題：______
+= A｜(A)
+~ 每天早上在街上都看得到他們。
+! 常常看到的人，就是熟悉的身影：familiar presences。
+
+? 第 19 題：______
+= D｜(D)
+~ 鬧鐘越來越便宜，這個工作會怎麼樣？
+! decline 是減少。前面的 While 也告訴你，前後方向不同。
+
+? 第 20 題：______
+= C｜(C)
+~ 前面說手機比較方便，However 後面說它比不上哪一點。
+! match 平常是火柴或配對，這裡是「比得上」。
 ```

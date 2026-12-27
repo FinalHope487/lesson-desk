@@ -1,5 +1,5 @@
 ---
-例字：narrow、dish、decision、low
+例字：narrow、dish、decision、discount、abandon
 ---
 ## 先翻一句
 
@@ -30,7 +30,9 @@
 > (A) long　(B) narrow　(C) quiet　(D) clean
 
 - 空格在 so 後面，是形容詞，四個都是。
+
 - that 後面是結果：兩台車過不去。
+
 - 長、安靜、乾淨都不會讓車過不去。**narrow**（窄）放回去通了。
 
 ## 一起做
@@ -53,13 +55,31 @@
 + make
 - work
 ! 「做決定」是 make a decision，不是照中文的 do。
+```
 
-? The baby was asleep, so we talked in ______ voices.
-+ low
-- loud
-- long
-- heavy
-! so 後面是為了不吵醒寶寶：小聲。
+## 有選項不認識的時候
+
+考題的選項大約一半是比較難的字，常會有一兩個沒看過。不用四個都認識。
+
+> My parents were ______ when I did not come home by midnight and did not answer my phone.
+>
+> (A) anxious　(B) jealous　(C) grateful　(D) ambitious
+
+- 半夜沒回家、電話沒接，爸媽會擔心。anxious（焦急的）說得通。
+
+- jealous（嫉妒的）、grateful（感激的）都不合。
+
+- ambitious（有雄心的）沒看過。可是 anxious 放回去已經通了，不必為了它改答案。
+
+反過來，認得的三個放進去都不通，就選不認識的那一個。
+
+```quiz 換你看看
+? The two countries finally signed a ______, and the long war came to an end.
+- ticket
+- diary
+- recipe
++ treaty
+! 票、日記、recipe（食譜）都不能結束戰爭。剩下的 treaty（條約）就算沒看過，也選得出來。
 ```
 
 ## 什麼時候會選錯
@@ -82,40 +102,40 @@
 ## 沒看過的題目
 
 ```quiz 自己來
-? The children were ______ when they heard that school was closed. They jumped up and shouted.
-- angry
-- sleepy
-- polite
-+ excited
-! 跳起來大叫，是很興奮。
+? The company had to ______ its plan to build a hotel by the lake after thousands of people signed a letter against it.
+- admire
+- accompany
++ abandon
+- assemble
+! 幾千人反對，計畫做不下去：abandon（放棄）。admire 是欣賞，accompany（陪伴），assemble（集合、組裝）。
 
-? Although he is rich, he lives a very ______ life and never buys expensive things.
-+ simple
-- busy
-- crowded
-- dangerous
-! 從不買貴的東西，是過得簡單。
+? Her speech was so ______ that several people in the room had to wipe their eyes.
++ touching
+- technical
+- temporary
+- tropical
+! 聽到擦眼淚，是很感人。technical 是技術的，temporary 是暫時的，tropical 是熱帶的。
 
 ? The store offers a ______ to students: they can pay less money.
-- mistake
-- lesson
+- delivery
 + discount（折扣）
-- message
-! 可以少付錢，就是打折。
+- document
+- decade
+! 冒號後面就是解釋：可以少付錢。delivery 是送貨，document（文件），decade 是十年。
 
-? She could not ______ her anger and shouted at her brother.
-- collect
-+ control
-- compare
-- decorate
-! 大叫表示忍不住，control anger 是控制脾氣。
+? Water began to ______ from a crack in the old pipe, and soon the kitchen floor was wet.
+- lean
+- leap
++ leak
+- lend
+! 水從裂縫出來，地板濕了：leak（漏）。四個字長得很像，靠的是 crack（裂縫）。lean（傾斜、靠著），leap 是跳。
 ```
 
 ## 想記住的話
 
 | 字 | 常一起出現 |
 |---|---|
-| wash | wash the dishes |
 | make | make a decision |
-| low | a low voice |
 | discount | offer a discount |
+| abandon | abandon a plan |
+| leak | leak from a pipe |

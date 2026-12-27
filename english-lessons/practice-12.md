@@ -1,285 +1,248 @@
 ---
-例字：bee、breathe、tent、pillow、boring、empty、concert、impossible、useless、itself
+例字：overload、preview、replaceable、creativity、announcement、bee
+人名：Amsterdam、Martine、Postma
 ---
 ## 第一天
 
 ```quiz 只看字
-? **bee** 是什麼意思？
+? **preview** 是什麼意思？
 @ 其他
-> 蜜蜂
-! 養蜂的爺爺。
+> 預告、先看一遍
+! 電影上映前一個星期先看。`pre-` 是「在前面」。
 
-? **breathe** 是什麼意思？
+? **overload** 是什麼意思？
 @ 動詞
-> 呼吸
-! 考前放鬆的方法。
+> 裝太多、超過負荷
+! 洗衣機會壞掉。
 
-? **tent** 是什麼意思？
-@ 其他
-> 帳篷
-! 露營要搭的。
+? **replaceable** 是什麼意思？
+@ 形容詞
+> 可以換新的、可以取代的
+! 經理說檯燈明天再買就有。
 ```
 
-## 翻一句
-
 ```quiz 翻一句
-? 把這句翻成英文：我忘了關燈。
+? 把這句翻成英文：為了減少垃圾，許多餐廳已經不再提供塑膠袋。
 *
-> I forgot to turn off the light.
-> I did not remember to switch off the lights.
+> To reduce trash, many restaurants no longer provide plastic bags.
+> Many restaurants have stopped giving out plastic bags in order to cut down on trash.
 > 
-> 「忘了要做」用 forget to 加原形。
+> 「為了」用 to 加原形。「不再」是 no longer，放在動詞前面。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-> The school garden was once empty. Then a science teacher asked her students to plant seeds there. At first only a few students came. After the first tomatoes turned red, more joined. Now they take the vegetables to the school kitchen, and the cooks use them in lunch.
+> In more and more cities, people are taking their broken lamps, torn velvet curtains, and silent radios to an unusual kind of gathering. Once or twice a month, volunteers who are good at fixing things set up their tools in a school hall or a library. Visitors pay nothing, although there is usually a box for donations. They are expected, however, to sit down next to the person who is helping them and watch or, even better, pick up a tool themselves.
+>
+> The first of these events, known as a Repair Cafe, took place in Amsterdam in 2009. It was organized by Martine Postma, a reporter who was disturbed by how much people threw away. She noticed that many of the things in the trash could still be used. Often only one small part had failed, but buying a new product was faster and cheaper than finding someone who could change that part. The idea spread quickly, and there are now thousands of such cafes around the world.
+>
+> Not everything can be saved, of course. An old walnut clock can be taken apart and put back together, but some modern products are closed with so much glue that even a skilled volunteer cannot open them without causing damage. Experiences like these have turned many volunteers into supporters of new laws. They want companies to design products that last longer and to sell the parts that people need to fix them.
+>
+> Still, the organizers say that the number of things repaired is not all that matters. The cafes have brought together neighbors who might otherwise never have met. And those who have fixed a lamp with their own hands tend to look at the next broken one differently. They ask what is wrong with it before they ask where to buy a new one.
 
-```quiz 短文一
-? 這個菜園一開始是什麼樣子？
-- 種滿番茄
-- 很多人照顧
-+ 空的
-- 是停車場
-! was once empty。
+```quiz 修東西的聚會
+? What is the main purpose of the passage?
+- To teach readers how to repair a lamp at home.
++ To introduce events where people get help fixing broken things.
+- To compare old products with modern ones.
+- To explain how a reporter found a new job.
+! 每一段都和這個聚會有關：怎麼進行、怎麼開始、遇到什麼困難、有什麼意義。(C) 只有第三段提到。
 
-? 後來為什麼更多學生加入？
-+ 看到番茄長紅了
-- 老師給分數
-- 午餐變好吃
-- 廚師要求
-! After the first tomatoes turned red。
+? What are visitors to a Repair Cafe expected to do?
+- Pay for the parts that are used.
+- Bring their own tools from home.
+- Leave the broken thing there and come back later.
++ Stay and take part in the repair, or at least watch.
+! 第一段最後一句：坐在旁邊看，能動手更好。前一句說 Visitors pay nothing。
 
-? 這些蔬菜最後到哪裡？
-- 市場上賣
-- 學生家裡
-- 老師的車上
-+ 學校廚房
-! take the vegetables to the school kitchen。
+? Why does the author mention products closed with glue?
++ To show why some volunteers want new laws.
+- To prove that modern products are safer.
+- To warn readers not to buy old clocks.
+- To suggest that volunteers need more training.
+! 看它後面那句：這種經驗讓他們支持立法，要公司把東西做得耐用、可以修。(D) 不對，原文說連熟練的人也打不開。
+
+? What can be inferred about people who have repaired something themselves?
+- They no longer buy anything new.
+- They start to sell lamps to their neighbors.
++ They think about fixing a thing before replacing it.
+- They care only about the number of things they repair.
+! 看最後一段。最後一句的順序：先問哪裡壞了，才問去哪裡買新的。(A) 說得太滿，(D) 和第一句相反。
+
+? 這篇的生字。先自己猜，再打開看。
+> torn（破掉的，tear 的過去分詞）、gathering（聚會）、volunteer（志工）、organize（籌辦）、donation（捐款）、disturb（使不安）、skilled（熟練的）、otherwise（不然的話）、walnut（胡桃木）、velvet（天鵝絨）、supporter（支持者）
+> 
+> walnut 和 velvet 只是材料，不懂也沒關係。
 ```
 
-```quiz 詞彙
-? It is ______ to use your phone while you are driving.
-- helpful
-+ dangerous
-- polite
-- quiet
-! 開車看手機很危險。
+## 拿真題試一次
 
-? The movie was so ______ that I fell asleep in the middle.
-- exciting
-+ boring
-- funny
-- loud
-! 看到睡著，是很無聊。
-```
+打開 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)，做第 35～38 題。
 
-> (1) People carry it in their pockets everywhere. (2) Some even sleep with it beside their pillows. Doctors warn that the light from the screen may make it harder to fall asleep.
->
-> (A) The cell phone has become part of daily life.
->
-> (B) Many use it from morning until night.
->
-> (C) Pillows can be soft or hard.
-
-```quiz 篇章
-? 第 (1) 格要放哪一句：______
-= A｜(A)
-~ 第一格後面的 it 要有東西指。
-! People carry it：前面要先說是手機。
-
-? 第 (2) 格要放哪一句：______
+```quiz 113 年第 35～38 題
+? 第 35 題：______
 = B｜(B)
-~ 看後面 Some even sleep with it。
-! even 表示更進一步，前面先說很多人整天用。
-```
+~ 找第二段怎麼描述鉤子和線圈。
+! 兩面布，一面是小鉤子，一面是線圈，一壓就黏住。釦子和拉鍊都不是這樣。
 
-> In more and more cities, people are taking their broken things to a special kind of party. Once or twice a month, people who are good at fixing things meet in a hall and bring their tools. They repair lamps, clothes, toys, and even computers. Visitors do not pay, but they are expected to sit down next to the person who is helping them and watch or, even better, join in.
->
-> The idea came from a reporter who was troubled by how much people threw away. She noticed that many of the things in the trash were not really useless. Something small had gone wrong, and no one knew how to deal with it.
->
-> Of course, not everything can be saved. Some new products are made in such a way that they are almost impossible to open. Still, the people who run these parties say that the number of things repaired is not all that matters. Those who have fixed a lamp with their own hands look at the next broken one differently. They ask what is wrong with it before they ask where to buy a new one.
+? 第 36 題：______
+= D｜(D)
+~ 看他看到什麼之後，馬上衝去做什麼。
+! 他突然有了點子，才立刻去看顯微鏡：sudden inspiration（靈感）。
 
-```quiz 長一點的文章
-? 這篇主要在介紹什麼？
-- 怎麼在家自己修電腦
-+ 大家一起把壞掉的東西修好的活動
-- 一家賣二手燈的店
-- 城市怎麼處理越來越多的垃圾
-! 第一段介紹活動，第二段說怎麼開始的，第三段說它的意義。電腦和垃圾只是提到的細節。
+? 第 37 題：______
+= B｜(B)
+~ 每個選項都回去對。棉布那一句在第三段。
+! 棉布太軟，禁不起一直開開關關。(A) 一開始不受歡迎；(C) 名字是法文，但他是瑞士人；(D) 沒有提到。
 
-? 帶東西來的人要做什麼？
-- 付一點材料費
-- 先學會怎麼修
-+ 坐在旁邊看，或一起動手
-- 把東西留下，下個月再來拿
-! sit down next to the person … and watch or, even better, join in。第一段也說不用付錢。
-
-? 辦活動的人覺得，除了修好幾樣東西，還有什麼重要？
-+ 來過的人以後會先想怎麼修，不急著買新的
-- 新產品變得比較耐用
-- 有更多人來捐錢
-- 記者會寫文章介紹他們
-! 看最後兩句：先問哪裡壞了，才問去哪裡買。
-
-? 倒數第二句的 **the next broken one**，one 指的是什麼？
-- 一隻手
-- 一場活動
-- 一個人
-+ 一盞燈
-! 前面剛說 fixed a lamp，所以是下一盞壞掉的燈。
+? 第 38 題：______
+= A｜(A)
+~ 看到 NOT。到最後一段把用途一個一個劃掉。
+! 太空、醫療、運動都有，沒有土木工程：civil engineering。
 ```
 
 ## 第二天
 
-```quiz 第一天的字
-? **empty** 是什麼意思？
-@ 形容詞
-> 空的
-! 原本沒有東西的菜園。
-
-? **boring** 是什麼意思？
-@ 形容詞
-> 無聊的
-! 看到睡著的電影。
-
-? **pillow** 是什麼意思？
+```quiz 只看字
+? **creativity** 是什麼意思？
 @ 其他
-> 枕頭
-! 手機放在旁邊睡覺。
+> 創意、創造力
+! 裡面有 create。
+
+? **announcement** 是什麼意思？
+@ 其他
+> 宣布、公告
+! 老師星期一說班上要在園遊會賣吃的。
+
+? **bee** 是什麼意思？
+@ 其他
+> 蜜蜂
+! 爺爺養的，要穿厚外套去照顧。
 ```
 
 ```quiz 翻一句
-? 把這句翻成英文：你最好早一點出發。
+? 把這句翻成英文：科學家發現，每天運動三十分鐘能幫助我們睡得更好。
 *
-> You had better leave earlier.
-> You should set off a little sooner.
+> Scientists have found that exercising for thirty minutes a day can help us sleep better.
+> Scientists have discovered that thirty minutes of exercise every day helps us to sleep better.
 > 
-> 「最好」用 had better 加原形。
+> 「發現」後面用 that 接整件事。「運動」當主詞用 `-ing`。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-> I used to think that reading in English was only for tests. One summer, my aunt gave me a book about a dog that walked across the country. I did not know many of the words, but I wanted to know what happened next. By the end of the summer, I had read it twice.
-
-```quiz 短文二
-? 作者本來覺得讀英文是為了什麼？
-- 旅行
-- 交朋友
-- 看電影
-+ 考試
-! used to think … only for tests。
-
-? 作者為什麼繼續讀？
-- 書裡的字都認得
-- 阿姨要考他
-+ 想知道後來怎麼了
-- 暑假沒事做
-! but I wanted to know what happened next。
-
-? 這段的意思最接近哪個？
-+ 有興趣的故事能讓人讀下去
-- 生字多就不要讀
-- 夏天不適合讀書
-- 狗很會走路
-! 不認得很多字，還是讀了兩遍。
-```
-
-> Tickets for the spring concert are on sale now. Students pay half price. Seats are not numbered, so come early if you want to sit near the front. Doors open at six.
-
-```quiz 音樂會
-? 學生的票價是多少？
-+ 一半
-- 免費
-- 兩倍
-- 和大人一樣
-! Students pay half price。
-
-? 想坐前面要怎麼做？
-- 多付錢
-- 買兩張票
-+ 早點到
-- 打電話訂位
-! 座位沒有編號，所以要早到。
-```
-
-```quiz 詞彙
-? She was so ______ that she went straight to bed after dinner.
-- noisy
-+ tired
-- polite
-- excited
-! 吃完飯直接去睡，是累了。
-
-? Please speak more ______ so that I can follow you.
-- slow
-- quiet
-- quickly
-+ slowly
-! speak 後面要副詞。要對方聽得懂，是說慢一點，不是快一點。
-```
-
-> A: Why is your shirt all wet?
+> Cut across the trunk of a tree, and you will see many circles, one inside another. Each circle, or ring, usually stands for one year of the tree's life. In spring, when there is plenty of water, a tree grows rapidly, and the new wood is light in color. Later in the year, it grows more slowly, and the wood becomes darker and harder. One light band and one dark band together make one ring.
 >
-> B: I was running to the station when it started to pour.
+> Counting rings is the easy part; reading them takes more skill. In a wet year, a tree may form a wide ring, while in a dry **one**, the ring is often narrow. A black mark may come from a forest fire that the tree survived. Because trees in the same area go through the same weather, they share the same pattern of wide and narrow rings. By matching the pattern in a living tree with the pattern in older wood, such as wood from an ancient house, scientists can go back thousands of years, long before anyone wrote the weather down.
 >
-> A: Take this dry one. I always keep an extra shirt at work.
-
-```quiz 對話
-? B 的衣服為什麼濕了？
-- 跌進水池
-+ 跑到一半下大雨
-- 流了很多汗而已
-- 打翻了飲料
-! it started to pour：pour 在這裡是下大雨。
-
-? A 為什麼有衣服可以借 B？
-- 他剛買了新衣服
-- 他家就在附近
-- 他要回家拿
-+ 他在工作的地方放了備用的
-! I always keep an extra shirt at work。
-
-? **pour** 在這裡是什麼意思？
-- 倒飲料
-- 流汗
-+ 下大雨
-- 洗衣服
-! 前面說衣服濕了。
-```
-
-> If you cut down a tree and look at what is left, you will see many circles, one inside another. Each circle, or ring, usually stands for one year of the tree's life. In spring, when there is plenty of water, a tree grows fast, and the new wood is light in color. Later in the year, it grows more slowly, and the wood becomes darker. One light part and one dark part together make one ring.
+> This record has helped solve mysteries that seem to have nothing to do with trees. In a dry part of what is now the United States, many large villages were abandoned near the end of the 1200s. Rings in the wood of the buildings showed not only when the houses were built but also that the area had suffered a severe drought from the 1270s to the 1290s. The lack of rain may not have been the only reason that people moved away, but it was surely an important one.
 >
-> Rings tell us more than a tree's age. In a wet year, a tree may make a wide ring, while in a dry year, the ring is often narrow. By studying the rings of very old trees, scientists can learn what the weather was like hundreds of years ago, long before anyone wrote it down.
->
-> You may wonder whether a tree must be cut down for this. Luckily, the answer is no. Scientists use a special tool to take out a piece of wood that is thinner than a pencil. The tree is not badly hurt, and it can usually close the small hole by itself.
+> You may wonder whether a tree must die for the sake of science. Fortunately, the answer is no. Researchers use a special tool to remove a wood sample that is thinner than a pencil. The tree is not seriously hurt, and in most cases it closes the small hole by itself.
 
 ```quiz 樹的年輪
-? 樹的一圈是由什麼組成的？
-- 兩年長出來的木頭
-- 春天長出來的木頭
-+ 一段淺色和一段深色的木頭
-- 一段濕的和一段乾的木頭
-! One light part and one dark part together make one ring。這裡的 light 是「淺色的」。
+? What does "one" in the second paragraph refer to?
+- A tree.
+- A ring.
++ A year.
+- A forest.
+! in a wet year 和 in a dry one 是一對，所以 one 是 year。
 
-? 有一圈特別窄，最可能表示什麼？
-+ 那一年雨水比較少
-- 那棵樹比較老
-- 那一年春天比較早
-- 有人把樹砍過
-! in a dry year, the ring is often narrow。
+? How can scientists learn about the weather thousands of years ago?
++ By matching the rings of living trees with those in older wood.
+- By planting the same trees in different areas.
+- By reading what people wrote about the weather.
+- By counting the fires that trees have survived.
+! 第二段最後一句。(C) 相反：long before anyone wrote the weather down。
 
-? 科學家為什麼要看很老的樹？
-- 老樹的木頭比較好挖洞
-- 想知道樹還能活多久
-- 想讓樹長得更快
-+ 想知道沒有人記錄的年代，天氣是什麼樣子
-! long before anyone wrote it down。
+? What does the passage say about the abandoned villages?
+- They were destroyed by a forest fire.
+- Their houses were built after the drought was over.
+- Everyone there died because of the drought.
++ A long dry period was probably one reason that people left.
+! may not have been the only reason … but an important one：是重要原因，但不是唯一。原文說人搬走了，沒說都死了。
 
-? 最後一段在回答什麼問題？
-- 樹的洞要多久才會長好？
-+ 要看年輪，一定得把樹砍掉嗎？
-- 哪一種工具最便宜？
-- 樹被砍掉以後怎麼辦？
-! 這一段的第一句就是問題，後面說不用砍，拿一小條木頭就好。
+? What is the last paragraph mainly about?
+- Why some trees live longer than others.
++ How rings can be studied without killing the tree.
+- Why researchers need better tools.
+- How a tree closes a hole in its trunk.
+! 第一句是問題：樹一定要死嗎？後面都在回答不用。(D) 只是最後一個小細節。
+
+? 這篇的生字。先自己猜，再打開看。
+> trunk（樹幹）、band（一圈、一條）、rapidly（很快地）、mystery（謎）、severe（嚴重的）、sample（樣本）、pattern（圖樣、規律）、ancient（古老的）、for the sake of（為了）、researcher（研究人員）、fortunately（幸好）
+```
+
+## 拿真題試一次
+
+先做 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)的詞彙題第 6～10 題，再做 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)的閱讀第 39～46 題。
+
+```quiz 113 年第 6～10 題
+? 第 6 題：______
+= C｜(C)
+~ 分號後面說女生不用當兵，男生呢？
+! 一定要做的：compulsory（強制的）。distinctive 是獨特的。
+
+? 第 7 題：______
+= D｜(D)
+~ 看後面：事情是大家做的，隊長卻怎麼樣？
+! take the credit for 是「把功勞算在自己身上」。take advantage 後面要接 of。
+
+? 第 8 題：______
+= C｜(C)
+~ 飯店「保證給你」兩樣好處。
+! promise 平常是答應，這裡是「保證會有」。propose 是提議，contain 是裡面裝著。
+
+? 第 9 題：______
+= A｜(A)
+~ make an ______ for，醫院缺血，會對大家做什麼？
+! make an appeal for 是呼籲。approach 是方法。
+
+? 第 10 題：______
+= B｜(B)
+~ 前半句說不能自己選，那會怎麼分？
+! randomly（隨機地）。consequently 是「因此」，放這裡後面說不通。
+```
+
+```quiz 114 年第 39～42 題
+? 第 39 題：______
+= A｜(A)
+~ 文章一直在說害怕、焦慮這些感覺。
+! 研究人的情緒和反應，是心理學：psychology。
+
+? 第 40 題：______
+= B｜(B)
+~ 看同一句後面的 picking up tips，還有前一句的 take the perspective。
+! 看角色怎麼做，自己也學到：透過觀察學習。(D) 是親身經驗，剛好相反。
+
+? 第 41 題：______
+= D｜(D)
+~ 找說到「以後」的那一句，在第三段後面。
+! 小時候看，長大後比較容易焦慮，表示影響很久。(C) 疫情時很多人看，不等於拍片靈感來自疫情。
+
+? 第 42 題：______
+= B｜(B)
+~ 第二段和第三段各在說什麼？
+! 一段說好處，一段說壞處，是同一件事的兩面。
+```
+
+```quiz 114 年第 43～46 題
+? 第 43 題：______
+= C｜(C)
+~ 先看第一段最後的 However，再看第二段要證明什麼。
+! 第一段說大家以為愛喝酒是天生的，However 說不是這麼簡單。第二段就拿「古代很少喝」來反駁。
+
+? 第 44 題：______
+= A｜(A)
+~ 四個選項都有年代或國家，一個一個回去對。
+! 第二段：俄國自己做的伏特加在十五世紀出現。(B) 從法國來的是葡萄做的；(C) 德國人是喝得多，不是做得多；(D) 十九世紀只有政府能做。
+
+? 第 45 題：______
+= D｜(D)
+~ This 帶來大筆收入。前面說只有誰可以做酒？
+! 往前一兩句：國家獨賣，所以錢都進了國庫：monopoly（獨占）。
+
+? 第 46 題：______
+= A｜(A)
+~ 最後一段有沒有把前面再說一次？還是加了新的事？
+! 又補上反對喝酒的運動和現在的排名，是再給更多事實。
 ```

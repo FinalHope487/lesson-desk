@@ -1,7 +1,7 @@
 # 學測英文方法課：依據
 
 觸發：寫或審 `lesson-*.md`，要寫考試規則、題型、評分或學習方法時。讀者：撰寫與審稿的 agent。
-查核日 2026-12-27。官方文件僅供非營利使用並須註明出處：可以引用規則和附連結，不抄試題。
+查核日 2026-12-27。官方文件僅供非營利使用並須註明出處：可以引用規則和附連結，不抄試題。練習頁的「拿真題試一次」只放題號、代號答案和自己寫的想法。
 
 ## 考試規則（大考中心，都讀過原文）
 
@@ -36,6 +36,21 @@
 | C3 | [歷屆試題](https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634)，學測英文 111～115 年 |
 | C4 | [115 年非選擇題滿分參考答案與評分原則](https://www.ceec.edu.tw/files/file_pool/1/0q054335046832331817/115%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf) |
 | C5 | [115 年閱卷評分原則說明，閱卷召集人賴惠玲](https://www.ceec.edu.tw/files/file_pool/1/0Q033342069762306582/115%E5%AD%B8%E5%B9%B4%E5%BA%A6%E5%AD%B8%E7%A7%91%E8%83%BD%E5%8A%9B%E6%B8%AC%E9%A9%97%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87%E8%AA%AA%E6%98%8E%E6%9C%83.pdf) |
+| C6 | [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)、[選擇題答案](https://www.ceec.edu.tw/files/file_pool/1/0o051427843482078305/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%AD%94%E6%A1%88.pdf)、[非選擇題參考答案](https://www.ceec.edu.tw/files/file_pool/1/0o051427944026947323/03-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf) |
+| C7 | [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)、[非選擇題參考答案](https://www.ceec.edu.tw/files/file_pool/1/0p055378620142741052/03-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf)；選擇題答案在 C3，已抄進 `exam-keys.json` |
+| C8 | [115 年試題](https://www.ceec.edu.tw/files/file_pool/1/0q054532302653501476/02-115%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E5%8D%B7.pdf)、[選擇題答案](https://www.ceec.edu.tw/files/file_pool/1/0q040594609847120321/02-115%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%AD%94%E6%A1%88.pdf) |
+
+## 短文裡的事實
+
+自己寫的短文，內容都查過（查核日 2026-12-27）。改寫短文時先看這裡。
+
+| 短文 | 依據 |
+|---|---|
+| 飛機窗戶（第 9 篇） | [Time](https://time.com/4728767/why-are-airplane-windows-round)、[HowStuffWorks](https://science.howstuffworks.com/transport/flight/modern/airplane-windows-round.htm) |
+| 便利貼（第 11 篇） | [Lemelson-MIT](https://lemelson.mit.edu/resources/art-fry-spencer-silver)、[明尼蘇達歷史學會](https://www.mnhs.org/mnopedia/search/index/thing/post-it-notes) |
+| 種子庫（第 12 篇） | [種子庫官網](https://www.seedvault.no/2017/10/27/icarda-seeds-safe-back-in-lebanon-and-morocco/)、[世界經濟論壇](https://www.weforum.org/stories/food-water-air/arctic-seed-vault-turning-10-faces-unprecedented-agricultural-challenges/) |
+| 修東西的聚會（第 12 篇練習） | [iFixit](https://www.ifixit.com/News/33384/the-woman-behind-the-repair-cafe-movement)、[Repair Café](https://www.repaircafe.org/en/about/) |
+| 樹的年輪（第 12 篇練習） | [Sapiens](https://sapiens.org/archaeology/tree-ring-dating-mesa-verde)。乾旱的結束年份各家不同，只寫 1270 到 1290 年代；取樣不傷樹這點沒有另外找到出處 |
 
 ## 怎麼練才有用
 

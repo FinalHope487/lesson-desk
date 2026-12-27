@@ -37,7 +37,9 @@
 > (1) (A) Because　(B) However　(C) If　(D) So
 
 - 四個都是連接用的字，在考轉折。
+
 - 前一句：他想加入。後一句：他太小。想做和做不到，是相反。
+
 - 所以是 **However**。
 
 ## 一起做
@@ -82,29 +84,47 @@
 
 ## 沒看過的短文
 
-> Our class planned a picnic for Saturday. (1) it rained that morning, we stayed at school instead. We played games and ate the snacks (2) we had brought. (3) we could not go to the park, everyone had a good time.
+長度和考題差不多。先整篇讀一遍，再回來填。
+
+> Have you ever noticed that the windows of an airplane are round at the corners? In the early days, passenger planes flew low and slowly, and square windows worked just fine. In the 1950s, (1), new planes began to fly much higher. The air inside had to be kept at a comfortable pressure, (2) the air outside was very thin. As a result, the body of the plane was pushed outward（往外） on every flight.
+>
+> Then several planes broke apart in the air, and engineers set out to find the cause. They discovered that the pressure (3) at the sharp corners of the windows. After many flights, small cracks began to form there and finally spread. A round window, (4), has no corner for the force to gather at, so it is far stronger. Next time you look out at the clouds, remember that the shape of the window is there to (5) you safe.
 
 ```quiz 自己來
 ? 第 (1) 格要填哪一個？
-- Although
-- Unless
-- Until
-+ Because
-! 下雨是改在學校的原因。
+- for example
+- in short
++ however
+- as usual
+! 前面說方形窗戶沒問題，這句說新飛機飛得更高，情況變了：however。
 
 ? 第 (2) 格要填哪一個？
-+ that
-- who
-- where
-- when
-! 前面是 the snacks，是東西，後面 we had brought 接著說哪些零食。
+- unless
++ while
+- until
+- so that
+! 裡面的氣壓舒服，外面的空氣很稀薄，兩邊對比：while 在這裡是「然而」。
 
 ? 第 (3) 格要填哪一個？
-- Because
-- If
-+ Although
-- Since
-! 不能去公園，卻玩得開心：前後相反。
+- gave up
+- showed off
+- took over
++ built up
+! 四個片語都認識也要放回去看：壓力在尖角「越積越多」，才會有 crack（裂縫）。build up 是累積，show off 是炫耀，take over 是接管。
+
+? 第 (4) 格要填哪一個？
++ on the other hand
+- in other words
+- at first
+- by accident
+! 前面說尖角會裂，這裡說圓的沒有這個問題，兩邊對比。in other words 是把同一件事換句話說。
+
+? 第 (5) 格要填哪一個？
+- keeping
+- kept
++ keep
+- be kept
+! is there to 後面接原形，說明用途。keep you safe 是「讓你安全」。
 ```
 
 ## 想記住的話
@@ -114,3 +134,4 @@
 | good at | 擅長 |
 | take part in | 參加 |
 | since + 時間點 | 從那時到現在 |
+| build up | 越積越多 |

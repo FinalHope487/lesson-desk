@@ -1,41 +1,26 @@
 ---
-例字：shy、tough、postpone、content、delicious、already、behind
-人名：Dan、Japan、Japanese
+例字：postpone、barren、desperate、neglect、reptile、delicious、already
 ---
 ## 第一天
 
 ```quiz 只看字
-? **shy** 是什麼意思？
-@ 形容詞
-> 害羞的
-! 想那個平常話少，昨晚卻在全校面前唱歌的 Dan。
-
-? **tough** 是什麼意思？
-@ 形容詞
-> 很難的
-! 寫不完的考試。
-
 ? **postpone** 是什麼意思？
 @ 動詞
 > 延後
-! 感冒就改天。
+! 感冒就把旅行改到下個月。
 
-? **content** 是什麼意思？
+? **barren** 是什麼意思？
 @ 形容詞
-> 滿足的
-! 累了一天，心情卻很好。
+> 貧瘠的、長不出東西的
+! 什麼都種不起來的土。
+
+? **desperate** 是什麼意思？
+@ 形容詞
+> 絕望的、急著想辦法的
+! 五個月沒下雨的村子。
 ```
 
 ```quiz 寫寫看
-? 把這句翻成英文：我爸爸每天走路上班。
-*
-> My father walks to work every day.
-> Every day, my father goes to work on foot.
-> 
-> 「每天」用現在式，father 後面動詞加 s。
-> 
-> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
-
 ? 把這句翻成英文：這個蛋糕看起來很好吃。
 *
 > This cake looks delicious.
@@ -78,43 +63,65 @@
 ! 注意聽用 listen to；hear 是「聽到」。
 ```
 
-> **Notice**
->
-> Our school gym will be closed next week. Students can play basketball on the field behind the library.
+```quiz 句子長一點
+? 把這句翻成英文：很多人相信，早睡早起對身體和心情都有幫助。
+*
+> Many people believe that going to bed early and getting up early is good for both the body and the mind.
+> A lot of people believe that it is good for our health and mood to go to bed early and get up early.
+> 
+> 主詞是「很多人」，動詞是「相信」，後面用 that 接整件事。「早睡早起」當主詞要用 `-ing`。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
-```quiz 體育館公告
-? 下週想打籃球可以去哪裡？
-- 學校體育館
-+ 圖書館後面的操場
-- 圖書館裡面
-- 校門口
-! on the field behind the library。
+? 把這句翻成英文：如果我們現在不節約用水，未來可能會面對更嚴重的問題。
+*
+> If we do not save water now, we may face more serious problems in the future.
+> We may have to face more serious problems in the future if we do not save water now.
+> 
+> 兩件事的主詞都是「我們」，中文後半省略了，英文要寫出來。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+```
 
-? 為什麼要改地方？
-- 圖書館要整修
-+ 體育館下週關閉
-- 操場比較大
-- 老師要求的
-! 第一句：gym will be closed。
+## 拿真題試一次
+
+打開 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)的最後一頁，做「中譯英」兩題。寫完看下面的重點，再對[官方參考答案](https://www.ceec.edu.tw/files/file_pool/1/0o051427944026947323/03-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf)。
+
+```quiz 113 年中譯英
+? 第 1 句。先寫下你的翻譯，再看重點。
+*
+> 主詞是政治人物（politicians），動詞是造訪（visit）。
+> 「總會看到」可以寫 can be seen visiting，也可以用 we always see 開頭。
+> 「各地」放最後：in different places。
+> 
+> 檢查：季節和地點有沒有漏掉、temple 有沒有加 s、大寫、標點、拼字。
+
+? 第 2 句。先寫下你的翻譯，再看重點。
+*
+> 「除了」用 Besides 加 `-ing`，和教材的做法一樣。
+> 後半的主詞是「他們」，動詞是「希望」：they also hope to 加原形。
+> 「對……的尊重」是 respect for。
+> 
+> 檢查：custom 有沒有加 s、兩件事中間有沒有逗號、大寫、標點、拼字。
 ```
 
 ## 第二天
 
-```quiz 第一天的字
-? **delicious** 是什麼意思？
-@ 形容詞
-> 好吃的、美味的
-! 看起來很好吃的蛋糕。
+```quiz 只看字
+? **neglect** 是什麼意思？
+@ 動詞
+> 忽略、沒有照顧好
+! 牙齒不管它，最後好多洞。
+
+? **reptile** 是什麼意思？
+@ 其他
+> 爬蟲類
+! 蛇和烏龜都是。
 
 ? **already** 是什麼意思？
 @ 其他
 > 已經
 ! I have ______ had lunch。
-
-? **behind** 是什麼意思？
-@ 其他
-> 在……後面
-! 體育館公告裡操場的位置。
 ```
 
 ```quiz 翻翻看
@@ -133,15 +140,6 @@
 > Her wallet was left on the bus.
 > 
 > 「忘在某處」用 leave，過去式是 left。forget 後面不接地方。
-> 
-> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
-
-? 把這句翻成英文：我們學校有三百個學生。
-*
-> There are three hundred students in our school.
-> Our school has three hundred students.
-> 
-> 兩種都可以；three hundred 的 hundred 不加 s。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
@@ -169,27 +167,44 @@
 ! because 和 so 只能用一個。
 ```
 
-> A: Can you speak Japanese?
->
-> B: A little. My aunt teaches me on weekends.
+```quiz 句子長一點
+? 把這句翻成英文：這家餐廳除了提供美味的餐點，還把剩下的食物送給需要的人。
+*
+> Besides serving delicious meals, this restaurant also gives the food that is left to people who need it.
+> In addition to serving tasty meals, this restaurant also gives its extra food to people in need.
+> 
+> 主詞是「這家餐廳」，動詞是「送給」。「需要的人」先寫 people，後面接 who need it。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 
-```quiz 對話
-? B 的日文是跟誰學的？
-+ 阿姨
-- 學校老師
-- 自己看書
-- 爸爸
-! my aunt teaches me。
+? 把這句翻成英文：贏得這場比賽的女孩，從小就在這條河裡練習游泳。
+*
+> The girl who won this race has practiced swimming in this river since she was little.
+> The girl who won the race has been practicing swimming in this river since childhood.
+> 
+> 主詞是 the girl，後面接 who won this race。「從小就」一直到現在，用 has 加過去分詞。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+```
 
-? **A little** 在這裡是什麼意思？
-- 完全不會
-- 很流利
-+ 會一點
-- 很喜歡
-! 後面說有人教，所以會一些。
+## 拿真題試一次
 
-? 把 B 的最後一句用中文寫出大意。
-@ 句子
-> 阿姨週末會教我
-! teaches me on weekends：週末教我。
+打開 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)的最後一頁，做「中譯英」兩題，再對[官方參考答案](https://www.ceec.edu.tw/files/file_pool/1/0p055378620142741052/03-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%80%83%E7%A7%91%E9%9D%9E%E9%81%B8%E6%93%87%E9%A1%8C%E5%8F%83%E8%80%83%E7%AD%94%E6%A1%88%E8%88%87%E8%A9%95%E5%88%86%E5%8E%9F%E5%89%87.pdf)。
+
+```quiz 114 年中譯英
+? 第 1 句。先寫下你的翻譯，再看重點。
+*
+> 主詞是「想像和創意」，動詞是「是」。
+> 「最大的」用最高級，前面加 the：the biggest。
+> 「驅動力」是 driving force；「……的驅動力」後面接 for 或 of。
+> 
+> 檢查：the 有沒有漏、大寫、標點、拼字。
+
+? 第 2 句。先寫下你的翻譯，再看重點。
+*
+> 主詞是「神奇物件」，後面接 that appeared，說明是哪一種物件。
+> 前半是過去的事，用過去式；後半「正……成真」是現在進行，用 are becoming。
+> 「逐一」是 one by one。
+> 
+> 檢查：兩個動詞的時間有沒有分開、things 有沒有加 s、大寫、標點、拼字。
 ```

@@ -44,7 +44,7 @@ const irregular = { arose: 'arise', arisen: 'arise', hypotheses: 'hypothesis', p
 const basics = new Set(`our ours your yours my mine his her hers him their theirs them its cannot could would should might
   two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen
   twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion one first second third
-  everywhere anywhere nowhere
+  everywhere anywhere nowhere myself yourself himself herself itself ourselves themselves
   adj adv prep conj pron v-ing english chinese french german japanese korean spanish american british european asian african
   monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december
   taiwan japan china korea france germany spain italy england britain america africa asia europe australia canada india`.split(/\s+/));
@@ -159,6 +159,17 @@ function checkSense(word, sense, lesson, before, past, questions) {
   return issues;
 }
 
+// 歷屆試題的選擇題答案（大考中心公布），題組標題以「114 年」這種年份開頭就要對得上
+const examKeys = JSON.parse(fs.readFileSync(path.join(root, 'english-lessons', 'exam-keys.json'), 'utf8'));
+function checkExam(quizGroups) {
+  return quizGroups.flatMap(group => group.questions).filter(item => item.type === 'fill').flatMap(item => {
+    const year = /^(\d{3}) 年/.exec(item.title)?.[1], number = /第 (\d+) 題/.exec(item.parts[0].text)?.[1], answer = item.answers[0][0];
+    if (!year || !number) return [];
+    if (!examKeys[year]) return [`exam-keys.json 沒有 ${year} 年的答案`];
+    return examKeys[year][number] && examKeys[year][number] !== answer ? [`${year} 年第 ${number} 題的官方答案是 ${examKeys[year][number]}，不是 ${answer}`] : [];
+  });
+}
+
 // earlier：網站上排在這一頁前面的頁，依序是 { where: '第 1 篇', source }
 function checkLesson(number, plan, source, levels, earlier = []) { return checkPage({ kind: 'lesson', number }, plan, source, levels, earlier); }
 
@@ -174,6 +185,7 @@ function checkPage({ kind, number }, plan, source, levels, earlier = []) {
   const notes = questions.map(item => [item.explanation, item.guidance].join('\n')).join('\n');
   const formsOf = text => new Set(english(text).flatMap(lemmas));
   const tested = formsOf(asked), used = formsOf(lesson.body);
+  issues.push(...checkExam(lesson.quizGroups));
   // 練習是分組做的，一組太長就沒有可以停下來的地方；量不夠則 user 得自己另外找題目
   if (kind === 'practice') {
     const days = Math.min(plan.get(number).days, 2);
@@ -203,20 +215,24 @@ function checkPage({ kind, number }, plan, source, levels, earlier = []) {
     const used = new Set(sentences(page));
     for (const line of sentences(lesson)) if (used.has(line)) issues.push(`句子和${page.where}重複：${line.slice(0, 40)}`);
   }
-  const allowed = new Set([...lesson.samples, ...lesson.transfer, ...lesson.extra, ...lesson.names, ...basics]);
+  // 第 7 篇起用考試難度的文章：難字先不提示，作答後在詳解或生字題註明；前面教過的字不必重註
+  const exam = number >= 7;
+  const taught = exam ? past.flatMap(item => [...item.samples, ...item.transfer]) : [];
+  const allowed = new Set([...lesson.samples, ...lesson.transfer, ...lesson.extra, ...lesson.names, ...taught, ...basics]);
   // 字首字尾片段寫在反引號裡，不算單字；縮寫斷開的尾巴也不算
   const outside = new Set(english([lesson.text, asked, notes].join('\n').replace(/n['’]t\b/g, ' ').replace(/['’](?:s|re|ve|ll|d|m)\b/g, ' '))
     .filter(word => word.length > 2 && !/^[A-Z]{2,}$/.test(word))
     .filter(word => !lemmas(word).some(item => levels[item] || allowed.has(item))
       && !word.split('-').every(piece => lemmas(piece).some(item => levels[item]))).map(word => word.toLowerCase()));
   for (const word of outside) issues.push(`字表外的字：${word}`);
-  const glossed = new Set([...lesson.text.matchAll(/([A-Za-z-]+)\**（/g)].flatMap(match => lemmas(match[1])));
+  const glossary = exam ? `${lesson.text}\n${asked}\n${notes}` : lesson.text;
+  const glossed = new Set([...glossary.matchAll(/([A-Za-z-]+)\**（/g)].flatMap(match => lemmas(match[1])));
   const hard = new Set(english([lesson.text, asked].join('\n')).filter(word => {
     const known = lemmas(word).filter(item => levels[item] || allowed.has(item));
     return known.length && !known.some(item => levels[item] < 4 || allowed.has(item) || glossed.has(item));
   }).map(word => word.toLowerCase()));
   for (const word of hard) issues.push(`第 4 級以上的字沒有註明中文：${word}`);
-  for (const word of lesson.extra) if (!new RegExp(`${word}\\**（`).test(lesson.text)) issues.push(`外加的字沒有在內文註明中文：${word}`);
+  for (const word of lesson.extra) if (!new RegExp(`${word}\\**（`, 'i').test(glossary)) issues.push(`外加的字沒有在內文註明中文：${word}`);
   const choices = questions.filter(item => item.type === 'choice');
   for (const letter of 'ABCD') {
     const count = choices.filter(item => item.answers[0] === letter).length;
@@ -234,6 +250,15 @@ function checkPage({ kind, number }, plan, source, levels, earlier = []) {
   if (/\p{Extended_Pictographic}/u.test(source)) issues.push('有 emoji');
   issues.push(...checkWording(`${plan.get(number).title}\n${lesson.body}`));
   return issues;
+}
+
+// 教材教過的字（字表第 3 級以上），之後的頁要再出現，不然學生只見過一次。最後兩篇之後沒有頁可以放，不查
+function checkReview(sources, levels) {
+  const parsed = sources.map(item => ({ ...item, lesson: parseLesson(item.source, item.number) }));
+  const forms = parsed.map(({ lesson }) => new Set(english([lesson.body, JSON.stringify(lesson.quizGroups)].join('\n')).flatMap(lemmas)));
+  return parsed.flatMap((page, index) => page.kind !== 'lesson' || page.number > 13 ? [] : [...page.lesson.samples, ...page.lesson.transfer]
+    .filter(word => levels[word] >= 3 && !forms.slice(index + 1).some(set => set.has(word)))
+    .map(word => `${page.where}教過的字之後沒有再出現：${word}`));
 }
 
 const read = name => fs.readFileSync(path.join(root, 'english-lessons', name), 'utf8');
@@ -293,11 +318,14 @@ function main(args) {
     console.log(`${page.where} ${pageId(page).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
     for (const issue of issues) console.log(`  ${issue}`);
   }
+  const review = checkReview(pages().map(page => ({ ...page, source: read(page.name) })), levels);
+  failed += review.length;
+  for (const issue of review) console.log(issue);
   if (failed) { process.exitCode = 1; return; }
   if (!args.includes('--check')) console.log(`已寫入 ${publish(plan).length} 篇`);
 }
 
-module.exports = { checkAuthored, checkLesson, checkPage, checkWording, lemmas, lessonId, pages, pageId, parseLesson, readPlan };
+module.exports = { checkAuthored, checkLesson, checkPage, checkReview, checkWording, lemmas, lessonId, pages, pageId, parseLesson, readPlan };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
