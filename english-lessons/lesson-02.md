@@ -1,7 +1,6 @@
 ---
 例字：forgetful、water、remote、fragile
-遷移：shelter、exhausted、rescue、tiny
-人名：Mia
+人名：Ann、Sam、Tina
 ---
 ## 先猜這三個字
 
@@ -18,14 +17,14 @@
 **water** 在這裡是什麼意思？
 @ 動詞
 > 澆水
-! water 原本是「水」，放在花前面是動作：給花水，就是澆水。
+! water 原本是「水」，放在花前面變成動作：給花水。
 
 ? The village is so **remote** that only one bus goes there each day.
 
 **remote** 是什麼意思？
 @ 形容詞
 > 偏遠的、遙遠的
-! so…that 前後是原因和結果：一天只有一班車，是因為村子很遠。
+! 一天只有一班車，是因為村子很遠。
 ```
 
 ## 不看答案，自己想
@@ -34,14 +33,10 @@
 
 1. 看完字和意思，蓋起來。
 2. 不看，自己想出意思。
-3. 打開對答案。
-4. 決定下次哪天再考。
+3. 打開對答案。錯了就找出錯在哪一步。
+4. 隔一段時間再考自己。剛看完就答對不算。
 
-| 這次想得怎樣 | 下次什麼時候考 |
-|---|---|
-| 馬上想到 | 隔久一點：1 天、3 天、7 天，一次比一次長 |
-| 想很久才想到 | 明天 |
-| 想不到或想錯 | 今天晚一點考一次，明天再考 |
+答錯的題目，隔天不看答案重做一次。
 
 ## 看我想一次
 
@@ -49,118 +44,77 @@
 
 要用紙一個一個包起來，是怕它破。fragile 是**容易破的**。
 
-看完，蓋起來，先去做別的事。十分鐘後只看 fragile 這個字：
+看完，蓋起來，先去做別的事。過一陣子，只看 fragile 這個字：
 
 - 第一個想到的是「很貴的」。打開看，錯了，是「容易破的」。
-- 錯在只記得「要小心」，沒記得為什麼。把字和原句放在一起再看一次：cups are fragile，杯子會破。
-- 再蓋起來想一次，對了。可是剛剛想錯過，所以晚上考一次，明天再考。
+- 錯在只記得「要小心」，沒記得為什麼要小心。把字和原句放在一起再看一次：cups are fragile，杯子會破。
+- 蓋起來再想一次，對了。可是剛剛錯過，明天再考一次才知道記住了沒有。
 
 想錯不是白費。知道錯在哪，才知道要多看哪裡。
 
 ## 一起做
 
 ```quiz 一起做
-? 你想記住 remote，哪個做法比較好？
+? 你想記住 remote。哪個做法比較好？
 - 把 remote 和中文連續看十次
 + 遮住中文，自己想意思，再打開對答案
 - 把整句抄三遍
-- 用螢光筆畫起來
+- 用螢光筆把它畫起來
 ! 看和抄的時候，答案一直在眼前，不用自己想。遮住才知道想不想得出來。
 
-? 昨天記的 water，今天一看就想到「澆水」。下次什麼時候考？
-- 今天晚上
-- 明天
-+ 三天後
-- 不用再考了
-! 馬上想到，可以隔久一點。但只成功一次還不能不考。
+? 你把 water 答成「喝水」，對了答案才知道是「澆水」。接下來怎麼做比較好？
+- 把正確答案看一遍就好
+- 馬上重寫十次「澆水」
+- 把這題刪掉，免得難過
++ 找出為什麼答錯，明天不看答案再做一次
+! 看一遍或馬上抄，答案都還在眼前。知道錯在沒看後面的 flowers，明天再考一次才知道改好了沒。
 
-? forgetful 你想了很久才想到。下次什麼時候考？
-+ 明天
-- 三天後
-- 七天後
-- 不用再考了
-! 想很久表示快忘了，隔太久可能就想不起來。
+? 哪一次答得出來，最能表示你真的記得？
++ 隔天起床後，第一次考
+- 剛看完意思就考
+- 邊看中文邊念英文
+- 剛剛抄完三遍就考
+! 前三種答案都還在眼前或剛剛的腦中。
 ```
 
 ## 什麼時候會騙到自己
 
-> 剛看完 fragile，馬上蓋起來想：「容易破的」。一秒就答出來了。
-
-看起來是「馬上想到」，其實答案剛剛才看過，還留在腦中。照表格排到三天後，很可能已經忘了。
-
-```quiz 哪一次才算
-? 哪一次答得出來，最能表示你真的記得？
-- 看完意思後馬上考
-- 邊看中文邊念英文
-- 剛剛才抄完三遍
-+ 睡一覺起來，第一次考
-! 隔得夠久，答案不在眼前，也不在剛剛的記憶裡。前三種都太近。
+```quiz 換你看看
+? Ann 看完單字表，馬上蓋起來考自己，十個全對。她覺得「這些背起來了」。哪裡有問題？
+- 十個字太少
+- 蓋起來考的方法沒有用
++ 剛看完就答對，不能算記得
+- 看過的字不需要再考
+! 答案剛剛才看過，還留在腦中。要隔一段時間再考，才知道記不記得。
 ```
 
-**剛看完的那次不算。** 至少先做別的事，再回來考；排日期時看隔天那次。
+## 沒看過的短文
 
-## 沒教過的字
-
-猜猜粗體字的意思。
-
-> On a cold night, Mia heard a small sound behind her house. It was a **tiny** cat, no bigger than her hand. She had worked all day and was **exhausted**. All she wanted was to sleep, but she could not leave the cat there. She put a box under the roof to give the cat a **shelter**. The next morning, she called a group that helps animals. They came to **rescue** the cat and found it a new home.
+> Tina and Sam had the same list of English words. Tina read the list again and again, and soon every word looked familiar. She felt ready and did not cover the list to think.
+>
+> Sam read the list once, covered it, and tried to remember each meaning. When he could not, he checked why he got it wrong, and tried again a few days later.
 
 ```quiz 自己來
-? **tiny** 是什麼意思？
-@ 形容詞
-> 很小的、極小的
-! 後面 no bigger than her hand（沒有比她的手大），就是很小。
+? 誰比較可能在考試時還想得起來？
+- Tina
++ Sam
+- 兩個人都一樣
+- 兩個人都想不起來
+! Sam 隔了幾天考自己，錯的又回頭找原因。Tina 只是一直重看。
 
-? **exhausted** 是什麼意思？
-@ 形容詞
-> 累壞的、精疲力盡的
-! 她工作了一整天，只想睡覺，所以是很累。
+? Tina 覺得自己都會了，為什麼不一定？
++ 她只看過，沒有遮住自己想過
+- 她看的次數太少
+- 她沒有用螢光筆
+- 她沒有抄下來
+! 文章說她看了很多次、覺得很熟，卻沒有蓋起來想。看起來眼熟和想得出來不一樣。
 
-? **shelter** 是什麼意思？
-@ 句子
-> 可以躲雨、遮風的地方
-! 她把箱子放在屋簷下，給貓一個躲雨的地方。
-
-? **rescue** 是什麼意思？
-@ 動詞
-> 救、救出
-! 他們是幫助動物的團體，來了以後幫貓找到新家，所以是「救」。
-```
-
-## 隔天再做
-
-明天打開這一頁，先別往上看，直接做。對完答案，照表格決定下次哪天考，日期寫在這一段的註解裡。
-
-```quiz 隔天考自己
-? **tiny** 是什麼意思？
-@ 形容詞
-> 很小的、極小的
-
-? **exhausted** 是什麼意思？
-@ 形容詞
-> 累壞的、精疲力盡的
-
-? **shelter** 是什麼意思？
-@ 句子
-> 可以躲雨、遮風的地方
-
-? **rescue** 是什麼意思？
-@ 動詞
-> 救、救出
-
-? **fragile** 是什麼意思？
-@ 形容詞
-> 容易破的、脆弱的
-
-? **remote** 是什麼意思？
-@ 形容詞
-> 偏遠的、遙遠的
-
-? The nurse **watered** the plants by the window.
-
-**watered** 是什麼意思？
-@ 動詞
-> 澆水、澆了水
+? Sam 想不起一個字的時候，做了什麼？
+- 把它寫十次
+- 放棄這個字
+- 馬上看答案再蓋起來
++ 找出錯在哪裡，幾天後再考
+! 看文章後半：he checked why he got it wrong, and tried again a few days later。
 ```
 
 ## 想記住的話
@@ -172,4 +126,4 @@
 | fragile | fragile cups |
 | remote | a remote village |
 | water | water the flowers |
-| shelter | a shelter from the rain |
+| forgetful | a forgetful grandfather |
