@@ -63,13 +63,14 @@ function parseQuestion(text, title) {
   let field;
   const add = (name, value) => { question[name] = question[name] === undefined ? value : `${question[name]}\n${value}`; field = name; };
   for (const line of text.split('\n')) {
-    const [, mark, rest] = /^([?+\-=>*!~])(?: (.*))?$/.exec(line) ?? [];
+    const [, mark, rest] = /^([?+\-=>*!~@])(?: (.*))?$/.exec(line) ?? [];
     const value = rest ?? '';
     if (mark === '?') add('prompt', value);
     else if (mark === '>') add('reference', value);
     else if (mark === '!') add('explanation', value);
     else if (mark === '~') add('guidance', value);
     else if (mark === '*') question.write = true;
+    else if (mark === '@') question.short = value.trim();
     else if (mark === '=') question.blanks.push(value.split('｜').map(item => item.trim()));
     else if (mark) question.options.push({ right: mark === '+', label: value });
     else if (field) question[field] += `\n${line}`;
@@ -91,6 +92,10 @@ function parseQuestion(text, title) {
     return { type: 'fill', prompt: '', parts, answers: question.blanks, ...notes };
   }
   if (!reference) throw new Error(`題組「${title}」有題目沒有答案：${prompt}`);
+  if (question.short) {
+    if (!['形容詞', '動詞', '句子'].includes(question.short)) throw new Error(`題組「${title}」的短答要標形容詞、動詞或句子：${prompt}`);
+    return { type: 'essay', short: question.short, prompt, reference, ...notes, placeholder: question.short === '句子' ? '用中文寫大意' : '寫下中文意思' };
+  }
   return question.write ? { type: 'essay', prompt, reference } : { type: 'reveal', prompt, reference };
 }
 
@@ -111,6 +116,13 @@ function parseLesson(source, number) {
   return { samples: list('例字'), transfer: list('遷移'), extra: list('外加'), names: list('人名'),
     // 題組的圍欄先拿掉，不然整段題目會被當成反引號裡的片段略過
     body: body.replace(/^```.*$/gm, ''), text, quizGroups };
+}
+
+// 用詞規則：user 說怪的詞才列，每條附壞例與好例，由測試驗證規則本身
+const wording = JSON.parse(fs.readFileSync(path.join(root, 'english-lessons', 'wording.json'), 'utf8')).map(rule => ({ ...rule, pattern: new RegExp(rule.pattern, 'gu') }));
+function checkWording(text) {
+  return text.split('\n').flatMap(line => wording.flatMap(rule => [...line.matchAll(rule.pattern)]
+    .map(match => `用詞「${match[0]}」改成${rule.use}：${line.trim().slice(0, 40)}`)));
 }
 
 function checkLesson(number, plan, source, levels) {
@@ -164,6 +176,7 @@ function checkLesson(number, plan, source, levels) {
     for (const answer of item.answers.flat()) if (item.guidance?.toLowerCase().includes(answer.toLowerCase())) issues.push(`提示直接說出答案：${answer}`);
   }
   if (/\p{Extended_Pictographic}/u.test(source)) issues.push('有 emoji');
+  issues.push(...checkWording(`${plan.get(number).title}\n${lesson.body}`));
   return issues;
 }
 
@@ -223,7 +236,7 @@ function main(args) {
   if (!args.includes('--check')) console.log(`已寫入 ${publish(plan).length} 篇`);
 }
 
-module.exports = { checkAuthored, checkLesson, lemmas, lessonId, parseLesson, readPlan };
+module.exports = { checkAuthored, checkLesson, checkWording, lemmas, lessonId, parseLesson, readPlan };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

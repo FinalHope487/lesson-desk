@@ -311,7 +311,7 @@ function normalizeQuizGroups(raw) {
         type: question.type, title: text(question.title), prompt: text(question.prompt), options,
         multiple: question.multiple === true, answers, parts, explanation: text(question.explanation),
         guidance: text(question.guidance), hint: text(question.hint), reference: text(question.reference), placeholder: text(question.placeholder),
-        trackCompletion: question.trackCompletion === true
+        trackCompletion: question.trackCompletion === true, short: question.type === "essay" ? text(question.short) : ""
       };
     }).filter(Boolean);
     // start：被取代範圍的第一個區塊文字；until（選填）：不被取代的第一個區塊開頭，用於沒有分隔線的題組；
@@ -1309,6 +1309,17 @@ function renderLeadIn(row, { question, hint, answer }) {
   if (answer) row.append(leadInDisclosure("查看前導題解答", answer, "annotation-copy lead-in-answer"));
 }
 
+// 短答不判對錯，只提醒看得準的寫法；詞性由題目給。意思寫得對不對，由學生自己和參考答案比。
+function answerTips(value, wordClass) {
+  const written = value.trim();
+  if (!written) return [];
+  if (!/\p{Script=Han}/u.test(written)) return ["用中文寫寫看，才知道自己是不是真的懂。"];
+  const meanings = written.split(/[、，,；;／/\n]/).map(item => item.replace(/[\s。.!！?？「」]+$/u, "")).filter(Boolean);
+  if (wordClass === "形容詞" && meanings.some(item => !item.endsWith("的"))) return ["這個字在句子裡是形容詞，中文意思通常會加「的」。"];
+  if (wordClass === "動詞" && meanings.some(item => item.endsWith("的"))) return ["這個字在句子裡是動詞，中文意思通常不加「的」。"];
+  return [];
+}
+
 function feedbackPanel(state, title, text) {
   const box = element("div", undefined, "annotation-copy lead-in-answer quiz-feedback");
   box.append(element("p", title, ["quiz-feedback-title", state].filter(Boolean).join(" ")));
@@ -1343,7 +1354,8 @@ function fillMatches(value, accepted, tolerance) {
 // intro：單題題組緊接在已列入習題的題名之後時，沿用那個題名，不再加「第 1 題」
 function quizGroup(group, doc, anchorKey, exercises, intro) {
   const kinds = new Set(group.questions.map(question => question.type));
-  const label = kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
+  const short = group.questions.every(question => question.short);
+  const label = short ? "短答題" : kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
   const form = element("form", undefined, "annotation-copy is-guide lead-in quiz-group");
   form.noValidate = true;
   form.setAttribute("aria-label", label);
@@ -1406,7 +1418,8 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
           prompt.append(row);
         } else if (part.area) {
           const area = element("textarea");
-          area.rows = 5;
+          area.rows = question.short ? 1 : 5;
+          area.classList.toggle("quiz-short", Boolean(question.short));
           area.placeholder = part.area.hint || "在這裡寫下你的作答";
           area.value = remembered[inputs.length] ?? "";
           area.setAttribute("aria-label", areaCount > 1 ? `${label}（第 ${++areaNumber} 小題）` : label);
@@ -1468,7 +1481,7 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
     return { question, field, inputs, slot, responseKey, node: item };
   }).filter(Boolean);
   if (!items.length) return form;
-  const submit = element("button", "提交", "primary");
+  const submit = element("button", short ? "看參考答案" : "提交", "primary");
   submit.type = "submit";
   const responseValues = ({ question, field, inputs }) => question.type === "choice"
     ? [...field.querySelectorAll("input:checked")].map(input => input.value) : inputs.map(input => input.value);
@@ -1503,7 +1516,8 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
           if (question.reference) {
             panel = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
             panel.append(element("summary", "參考答案"),
-              appendMarkdown(element("div", undefined, "quiz-prompt"), question.reference));
+              appendMarkdown(element("div", undefined, "quiz-prompt"), [question.reference, question.short && question.explanation].filter(Boolean).join("\n\n")));
+            panel.open = Boolean(question.short);
           } else panel = feedbackPanel("", "這題沒有參考答案。");
         }
       } else if (question.type === "fill") {
@@ -1533,7 +1547,8 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
             : feedbackPanel("incorrect", "再想一想", question.guidance || "答案還不完全正確，可以修改後重新提交。");
         }
       }
-      slot.replaceChildren(...(panel ? [panel] : []));
+      const tips = question.short ? answerTips(inputs[0].value, question.short) : [];
+      slot.replaceChildren(...tips.map(tip => feedbackPanel("", tip)), ...(panel ? [panel] : []));
     }
     score.textContent = graded ? `本組得分：${correct} / ${keyed}` : keyed ? "尚未作答。" : "";
   });

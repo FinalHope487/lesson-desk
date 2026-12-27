@@ -225,6 +225,7 @@ summary { cursor: pointer }
 #body .quiz-item .quiz-prompt p { white-space: normal; margin: .55rem 0 }
 .quiz-group fieldset { border: 0; padding: 0; margin: .3rem 0 0; min-width: 0 }
 .quiz-group textarea { display: block; min-height: 7.5rem; margin-top: .55rem; resize: vertical; background: var(--paper) }
+.quiz-group textarea.quiz-short { min-height: 0; resize: none }
 .quiz-feedback { margin-block: .65rem 0 }
 #body .quiz-feedback .quiz-feedback-title { margin: .25rem 0; font-weight: 700 }
 .quiz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: 1rem }

@@ -338,3 +338,32 @@ test('只寬一點的公式縮字放進去，寬很多的保留捲動並以淡�
   assert.equal(result.wide.tab, 0);
   assert.notEqual(result.wide.mask, 'none');
 });
+
+test('短答不計分：提醒看得準的寫法，並直接打開參考答案', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  await page.evaluate(() => {
+    const doc = normalizeCatalogLesson({ id: 'test-short', title: '短答', markdown: '## 練習\n\n[slot]', quizGroups: [{ start: '[slot]', count: 1, questions: [
+      { type: 'essay', short: '形容詞', prompt: '甲', reference: '無害的', explanation: '想法甲' },
+      { type: 'essay', short: '動詞', prompt: '乙', reference: '預訂' }] }] });
+    library.set(doc.id, doc);
+    select(doc.id);
+  });
+  const group = page.locator('.quiz-group');
+  const send = group.getByRole('button', { name: '看參考答案' });
+  assert.equal(await send.isDisabled(), true);
+  const first = group.locator('.quiz-item').first();
+  await first.locator('textarea').fill('沒有傷害');
+  await send.click();
+  assert.match(await first.locator('.quiz-slot').innerText(), /通常會加「的」[\s\S]*無害的[\s\S]*想法甲/);
+  assert.equal(await group.locator('.quiz-item').nth(1).locator('.quiz-slot').innerText(), '', '沒寫的題不先給答案');
+  assert.equal(await group.locator('.quiz-score').textContent(), '');
+  await first.locator('textarea').fill('不會傷人的');
+  await send.click();
+  assert.doesNotMatch(await first.locator('.quiz-slot').innerText(), /通常/);
+
+  const tips = await page.evaluate(() => [['無害的、不會傷人的。', '形容詞'], ['安全', '形容詞'], ['預訂', '動詞'], ['預訂的', '動詞'],
+    ['harmless', '形容詞'], ['桌上有水果', '句子'], ['  ', '形容詞']].map(args => answerTips(...args).length));
+  assert.deepEqual(tips, [0, 1, 0, 1, 1, 0, 0]);
+});

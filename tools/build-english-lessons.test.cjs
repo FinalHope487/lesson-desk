@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { checkAuthored, checkLesson, lessonId, readPlan } = require('./build-english-lessons.cjs');
+const { checkAuthored, checkLesson, checkWording, lessonId, readPlan } = require('./build-english-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 
 const root = path.resolve(__dirname, '..');
@@ -33,4 +33,12 @@ test('驗收用的字先出現過、沒考到，或題目太多，都會被擋',
 test('難字沒註明中文、填空提示洩漏答案，都會被擋', () => {
   assert.match(check(`${first}\nIt was apparent.\n`), /沒有註明中文：apparent/);
   assert.match(check(`${first}\n\`\`\`quiz 填空\n? We must ______ it.\n= confirm\n~ 就是 confirm\n\`\`\`\n`), /提示直接說出答案：confirm/);
+});
+
+test('每條用詞規則擋得住壞例、放過好例，而且真的會擋下教材', () => {
+  for (const rule of JSON.parse(read('wording.json'))) {
+    assert.equal(checkWording(rule.bad).length, 1, rule.bad);
+    assert.deepEqual(checkWording(rule.good), [], rule.good);
+  }
+  assert.match(check(`${first}\n先找零件。\n`), /用詞「零件」/);
 });

@@ -554,6 +554,10 @@ async function audit({ lessons, captures = path.join(root, '.course-batch', 'ori
               return library.get(lesson).quizGroups.reduce((sum, group) => sum + group.questions.length, 0) - shown;
             }, id);
             if (missing) result.findings.push({ rule: 'lost-group', text: `畫面上少 ${missing} 題` });
+            // 參考答案自己也要通過給學生的寫法提醒
+            const tips = await page.evaluate(lesson => library.get(lesson).quizGroups.flatMap(group => group.questions)
+              .flatMap(question => question.short ? answerTips(question.reference, question.short).map(tip => `${question.reference}：${tip}`) : []), id);
+            for (const text of tips) result.findings.push({ rule: 'reference-form', text });
             const { found } = await inspectLesson(page, directory, id);
             for (const item of found) if (item.level === 'confirmed') result.findings.push({ rule: 'raw-markup', text: `${item.rule} ${item.match}｜${item.context}`.slice(0, 160) });
           } catch (error) { result.error = error.message.split('\n')[0]; }
