@@ -127,7 +127,8 @@ function checkPage(page, source, data, lessons = catalog()) {
   if (parsed.title.endsWith('. ')) issues.push('第一行要是「# 標題」');
   for (const group of parsed.quizGroups) if (group.questions.length > 7) issues.push(`一組超過 7 題：${group.start}`);
   const own = questions.filter(item => item.title.startsWith('第 '));
-  const byNumber = number => own.find(item => item.title.startsWith(`第 ${number} 題`));
+  // 自編題用題號（13），歷屆試題用「115 年第 46-1」
+  const byNumber = number => questions.find(item => item.title.startsWith(/年/.test(number) ? `${number} 題` : `第 ${number} 題`));
   for (const item of questions) {
     if (item.type === 'choice') {
       if (!item.explanation) issues.push(`沒有詳解：${item.title}`);
