@@ -2,29 +2,46 @@
 例字：fare、simplify、misplace、abandon
 外加：empathy
 ---
-```quiz 只看字
+```quiz 單字複習
 ? **fare** 是什麼意思？
 @ 其他
 > 車資
-! 沒錢付車資的孩子，司機替他付。
+! 常見搭配：bus fare（公車車資）。
 
 ? **simplify** 是什麼意思？
 @ 動詞
 > 簡化、把事情變簡單
-! 園遊會的菜單太複雜。
+! simple（簡單的）＋`-ify`（使成為）。
 
 ? **misplace** 是什麼意思？
 @ 動詞
 > 放錯地方、忘了放在哪裡
-! 每天早上都在找鑰匙。
+! `mis-`（錯）＋place（放）。
 
 ? **abandon** 是什麼意思？
 @ 動詞
 > 放棄
-! 幾千人寫信反對，湖邊的旅館不蓋了。
+! 常見搭配：abandon a plan（放棄計畫）。
 ```
 
-```quiz 翻一句
+```quiz 改寫形式
+? The city has seen rapid ______ in the past ten years. (develop)
+= development
+~ rapid 是形容詞，後面要哪一種字？
+! rapid（快速的）後面要名詞：development。
+
+? Many people were deeply ______ by her speech. (impress)
+= impressed
+~ were … by：主詞是接受動作的一方。
+! 被動用過去分詞：impressed。
+
+? He solved the problem ______. (easy)
+= easily
+~ 空格修飾動詞 solved。
+! 修飾動詞用副詞，y 改 i 加 `-ly`：easily。
+```
+
+```quiz 中譯英
 ? 把這句翻成英文：政府應該提供更多資源，讓偏遠地區的學生也有同樣的學習機會。
 *
 > The government should provide more resources so that students in remote areas can have the same chance to learn.

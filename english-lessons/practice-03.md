@@ -1,19 +1,19 @@
 ---
-例字：remote、fragile、gentle、sharpen、kindness、arrival、happily、chase、lovely、seldom、sweetness、crowded
-人名：Jack、Coco、Ben、Kevin
+例字：benefit、beneficial、remote、fragile、gentle、sharpen、kindness、arrival、happily、chase、lovely、seldom、sweetness、crowded
+人名：Jack、Coco、Ben
 ---
-## 只看字，還記得嗎
+## 單字複習
 
-```quiz 只看字
+```quiz 單字複習
 ? **fragile** 是什麼意思？
 @ 形容詞
 > 容易破的、脆弱的
-! 想那些要用紙包起來的杯子。
+! 常見搭配：fragile cups（易碎的杯子）。
 
 ? **remote** 是什麼意思？
 @ 形容詞
 > 偏遠的、遙遠的
-! 想那個一天只有一班車的村子。
+! 常見搭配：a remote village（偏遠的村莊）。
 
 ? **water** the flowers 的 water 是什麼意思？
 @ 動詞
@@ -21,9 +21,9 @@
 ! 對花做的動作。
 ```
 
-## 新的句子
+## 詞性和字義
 
-```quiz 看看這幾個字
+```quiz 詞性和字義
 ? The **kindness** of the nurse made the little boy stop crying.
 
 **kindness** 在句子裡是哪一種字？
@@ -77,15 +77,24 @@ gentle 放在 push 前面。知道它是形容詞，再看後半句，**gentle**
 ! `-ness` 是名詞，所以是一樣東西的性質：甜味。「甜的」是形容詞，「變甜」是動詞。
 ```
 
-## 再用一次
+## 字義和句意
 
-```quiz 再用一次
-? Kevin 讀到 She is a **lovely** girl，看到字尾 `-ly` 就說 lovely 是副詞。他漏了什麼？
-- 沒有查 girl 的意思
-+ 沒有看它在句子裡的位置
-- 沒有把字尾多背幾個
-- 沒有看第一個字母
-! 它放在 a 和 girl 中間，是在說女孩怎麼樣，所以是形容詞。
+```quiz 字義和句意
+? She is a **lovely** girl with a warm smile.
+
+**lovely** 在句子裡是哪一種字？
+- 副詞
+- 名詞
++ 形容詞
+- 動詞
+! `-ly` 常是副詞，但它在 a 和 girl 中間，修飾名詞，所以是形容詞。
+
+? The new road will bring great ______ to people in this town.
+- beneficial
++ benefits
+- beneficially
+- benefited
+! great 後面要名詞：benefits（益處）。beneficial（有益的）是形容詞。
 
 ? The shop was **seldom** open on Sundays, so we went on Saturday.
 

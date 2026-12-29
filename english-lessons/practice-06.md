@@ -1,30 +1,30 @@
 ---
-例字：run、break、raise、face、generous、slippery、quiet、neglect、enormous、misunderstand、movement、held
+例字：run、break、raise、face、generous、slippery、quiet、neglect、enormous、despite、illness、nocturnal、held
 人名：Tom、Wu、Sue、Joy
 ---
-```quiz 只看字
+```quiz 單字複習
 ? **run** a shop 的 run 是什麼意思？
 @ 動詞
 > 經營
-! 店要有人讓它動下去。
+! run 有「使運作」的意思，run a shop 是「經營商店」。
 
 ? **break** a promise 的 break 是什麼意思？
 @ 動詞
 > 違背
-! 沒有做到。
+! break a promise 的相反是 keep a promise（守承諾）。
 
 ? **raise** money 的 raise 是什麼意思？
 @ 動詞
 > 募集、籌
-! 後面是錢。
+! raise money for 是「為……募款」。
 
 ? **face** a problem 的 face 是什麼意思？
 @ 動詞
 > 面對
-! 不躲開。
+! face 當動詞是「面向」，延伸為「面對」。
 ```
 
-```quiz 這句在說什麼
+```quiz 由前後文推測
 ? Tom is very **generous**. For example, he often buys lunch for his friends.
 
 **generous** 是什麼意思？
@@ -96,24 +96,20 @@
 ! 最後一句：Call Mr. Wu after six。
 ```
 
-```quiz 再遇到一次
-? I **misunderstand** jokes easily and often laugh at the wrong time.
+```quiz 線索字
+? ______ his illness, he finished the work on time.
+- Although
++ Despite
+- Because
+- Unless
+! 生病和準時完成是相反的，空格後面只有名詞，用 Despite。
 
-**misunderstand** 是什麼意思？
-- 不想聽
-- 再聽一次
-- 聽得太多
-+ 誤會
-! `mis-` 是錯。
-
-? The **movement** of the train made me sleepy.
-
-**movement** 在句子裡是哪一種字？
-- 動詞
-+ 名詞
-- 形容詞
-- 副詞
-! `-ment`，前面是 The。
+? Some birds fly south when it gets cold, ______ others stay all year.
++ while
+- because
+- so that
+- unless
+! 有些飛走、有些留下，是兩者對比，用 while。
 
 ? The hotel **held** a big party last night.
 
@@ -122,16 +118,23 @@
 - 握著
 - 忍住
 + 舉辦
-! 後面是 party。
+! 受詞是 party。
 
-? Please do not **break** the silence while people are reading.
+? You may use my bike ______ you bring it back before dark.
+- even though
+- whether
++ as long as
+- in fact
+! 天黑前歸還是條件，用 as long as（只要）。
 
-**break** 是什麼意思？
-- 弄壞書
-- 違反規定
-+ 打破（安靜）
-- 休息一下
-! silence 是安靜，出聲音就打破它。
+? Bats are **nocturnal**; that is, they sleep during the day and are active at night.
+
+**nocturnal** 是什麼意思？
+- 會飛的
+- 危險的
+- 怕冷的
++ 夜間活動的
+! that is 後面是解釋：白天睡覺，夜間活動。
 ```
 
 > Dear Sue,

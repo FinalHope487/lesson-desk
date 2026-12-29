@@ -4,26 +4,26 @@
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **experience** 是什麼意思？
 @ 其他
 > 經驗、經歷
-! a great experience。
+! 當「經驗」不可數，當「經歷」可數。
 
 ? **patience** 是什麼意思？
 @ 其他
 > 耐心
-! 從和狗相處學到的。
+! 形容詞是 patient（有耐心的）。lose patience 是「失去耐心」。
 
 ? **shelter** 是什麼意思？
 @ 其他
 > 收容所、躲雨的地方
-! 作文裡要去幫忙的地方。
+! 常見搭配：an animal shelter（動物收容所）。
 ```
 
-## 翻一句
+## 中譯英
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：他太忙了，沒時間吃早餐。
 *
 > He was too busy to eat breakfast.
@@ -34,7 +34,7 @@
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-```quiz 選一選
+```quiz 詞彙題
 ? The bridge was ______ by the storm, so no cars could cross it.
 - painted
 - visited
@@ -77,26 +77,26 @@
 
 ## 第二天
 
-```quiz 第一天的字
+```quiz 單字複習
 ? **destroy** 是什麼意思？
 @ 動詞
 > 破壞、毀壞
-! 橋被暴風雨弄壞。
+! 名詞是 destruction（破壞）。
 
 ? **talent** 是什麼意思？
 @ 其他
 > 天分、才能
-! 學歌學得快。
+! 常見搭配：a talent for music（音樂天分）。
 
 ? **improve** 是什麼意思？
 @ 動詞
 > 改善、進步
-! Ray 想變好的聽力。
+! 名詞是 improvement（改善）。
 ```
 
-## 翻一句
+## 中譯英
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：你越練習，就進步越多。
 *
 > The more you practice, the better you get.
@@ -109,21 +109,21 @@
 
 ## 第三天
 
-```quiz 更早的字
+```quiz 單字複習
 ? **reluctant** 是什麼意思？
 @ 形容詞
 > 不情願的、不太想的
-! 男孩一開始不想下水。
+! be reluctant to 加原形：不願意做。
 
 ? **postpone** 是什麼意思？
 @ 動詞
 > 延後
-! 球場積水，比賽改到下星期天。
+! postpone 後面接名詞或 `-ing`，同義片語是 put off。
 
 ? **fragile** 是什麼意思？
 @ 形容詞
 > 容易破的、脆弱的
-! 要用好幾層紙包的玻璃瓶。
+! 常見搭配：fragile cups（易碎的杯子）。
 ```
 
 > For a long time, many people thought that plants did nothing at night. (1) In fact, some flowers open only after dark. (2) Their smell brings insects that help them make seeds.
@@ -158,7 +158,7 @@
 ! make seeds。
 ```
 
-```quiz 挑出錯的
+```quiz 找出錯誤的句子
 ? 哪一句有錯？
 - She enjoys reading at night.
 - She likes to read at night.
@@ -181,7 +181,7 @@
 ! although 和 but 只用一個。
 ```
 
-```quiz 翻翻看
+```quiz 中譯英
 ? 把這句翻成英文：這本書值得一看。
 *
 > This book is worth reading.

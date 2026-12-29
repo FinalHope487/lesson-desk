@@ -1,24 +1,33 @@
 ---
 例字：nevertheless、gradually、display
 ---
-```quiz 只看字
+```quiz 單字複習
 ? **nevertheless** 是什麼意思？
 @ 其他
 > 儘管如此
-! 天氣差，比賽照常。
+! 用法同 however，後面加逗號。
 
 ? **gradually** 是什麼意思？
 @ 其他
 > 漸漸地
-! 生病的男孩一天比一天好。
+! gradual（逐漸的）＋`-ly`。
 
 ? **display** 是什麼意思？
 @ 動詞
 > 展示、陳列
-! 店家把新鞋放在櫥窗裡。
+! 常見搭配：on display（展示中）。
 ```
 
-```quiz 翻一句
+```quiz 判斷詞性
+? The doctors were ______ by how quickly the boy got better.
++ surprised
+- surprising
+- surprise
+- surprisingly
+! were 後面是醫生的感受，用 `-ed`。
+```
+
+```quiz 中譯英
 ? 把這句翻成英文：自從搬到鄉下以後，我祖父每天早上都到河邊散步。
 *
 > Since he moved to the country, my grandfather has taken a walk by the river every morning.
@@ -47,7 +56,7 @@
 ? 第 3 題：______
 = B｜(B)
 ~ 他在等車，問的是車子幾點會來。
-! due 後面接時間，是「預定要到」。你看過它的另一個意思：書到期該還。bound 是「開往」，後面要接地方。
+! due 後面接時間，是「預定要到」。另一個意思是「到期的」，見第 5 篇。bound 是「開往」，後面要接地方。
 
 ? 第 4 題：______
 = B｜(B)
@@ -76,7 +85,7 @@
 ? 第 23 題：______
 = B｜(B)
 ~ 這一格前面沒有 and，不能放一般的動詞。
-! 每一個鐘都帶著一個名字：bear 在這裡是「帶有」，用 `-ing` 補充說明。你學過它的另一個意思：忍受。
+! 每一個鐘都帶著一個名字：bear 在這裡是「帶有」，用 `-ing` 補充說明。另一個意思是「忍受」，見第 5 篇。
 
 ? 第 24 題：______
 = F｜(F)

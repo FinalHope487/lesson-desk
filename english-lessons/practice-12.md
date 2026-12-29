@@ -4,24 +4,24 @@
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **preview** 是什麼意思？
 @ 其他
 > 預告、先看一遍
-! 電影上映前一個星期先看。`pre-` 是「在前面」。
+! `pre-`（事先）＋view（看）。
 
 ? **overload** 是什麼意思？
 @ 動詞
 > 裝太多、超過負荷
-! 洗衣機會壞掉。
+! `over-`（超過）＋load（裝載）。
 
 ? **replaceable** 是什麼意思？
 @ 形容詞
 > 可以換新的、可以取代的
-! 經理說檯燈明天再買就有。
+! replace（取代）＋`-able`（可以）。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：為了減少垃圾，許多餐廳已經不再提供塑膠袋。
 *
 > To reduce trash, many restaurants no longer provide plastic bags.
@@ -69,10 +69,10 @@
 - They care only about the number of things they repair.
 ! 看最後一段。最後一句的順序：先問哪裡壞了，才問去哪裡買新的。(A) 說得太滿，(D) 和第一句相反。
 
-? 這篇的生字。先自己猜，再打開看。
+? 本篇生字
 > torn（破掉的，tear 的過去分詞）、gathering（聚會）、volunteer（志工）、organize（籌辦）、donation（捐款）、disturb（使不安）、skilled（熟練的）、otherwise（不然的話）、walnut（胡桃木）、velvet（天鵝絨）、supporter（支持者）
 > 
-> walnut 和 velvet 只是材料，不懂也沒關係。
+> walnut 和 velvet 只是材料，不影響作答。
 ```
 
 ## 拿真題試一次
@@ -101,26 +101,42 @@
 ! 太空、醫療、運動都有，沒有土木工程：civil engineering。
 ```
 
+```quiz 修東西的聚會（續）
+? How does the author conclude the passage?
+- By asking readers to give money.
++ By pointing out how the events change people's thinking.
+- By listing the things that cannot be repaired.
+- By comparing two cities.
+! 最後一段說鄰居因此認識，修過東西的人想法也不同。
+
+? Which of the following is an opinion, but NOT a fact?
+- The first event took place in 2009.
+- Visitors do not have to pay.
+- Some products are closed with glue.
++ Repairing things is more enjoyable than shopping.
+! 前三項可以查證；enjoyable 帶有個人評價。
+```
+
 ## 第二天
 
-```quiz 只看字
+```quiz 單字複習
 ? **creativity** 是什麼意思？
 @ 其他
 > 創意、創造力
-! 裡面有 create。
+! create（創造）的相關名詞，形容詞是 creative（有創意的）。
 
 ? **announcement** 是什麼意思？
 @ 其他
 > 宣布、公告
-! 老師星期一說班上要在園遊會賣吃的。
+! announce（宣布）＋`-ment`。常見搭配：make an announcement（宣布）。
 
 ? **bee** 是什麼意思？
 @ 其他
 > 蜜蜂
-! 爺爺養的，要穿厚外套去照顧。
+! 常見搭配：keep bees（養蜂）。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：科學家發現，每天運動三十分鐘能幫助我們睡得更好。
 *
 > Scientists have found that exercising for thirty minutes a day can help us sleep better.
@@ -168,7 +184,7 @@
 - How a tree closes a hole in its trunk.
 ! 第一句是問題：樹一定要死嗎？後面都在回答不用。(D) 只是最後一個小細節。
 
-? 這篇的生字。先自己猜，再打開看。
+? 本篇生字
 > trunk（樹幹）、band（一圈、一條）、rapidly（很快地）、mystery（謎）、severe（嚴重的）、sample（樣本）、pattern（圖樣、規律）、ancient（古老的）、for the sake of（為了）、researcher（研究人員）、fortunately（幸好）
 ```
 

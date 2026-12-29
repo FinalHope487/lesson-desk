@@ -3,24 +3,24 @@
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **postpone** 是什麼意思？
 @ 動詞
 > 延後
-! 感冒就把旅行改到下個月。
+! postpone 後面接名詞或 `-ing`，同義片語是 put off。
 
 ? **barren** 是什麼意思？
 @ 形容詞
 > 貧瘠的、長不出東西的
-! 什麼都種不起來的土。
+! 常見搭配：barren land（貧瘠的土地）。反義字是 fertile（肥沃的）。
 
 ? **desperate** 是什麼意思？
 @ 形容詞
 > 絕望的、急著想辦法的
-! 五個月沒下雨的村子。
+! be desperate for 是「急需」。
 ```
 
-```quiz 寫寫看
+```quiz 中譯英
 ? 把這句翻成英文：這個蛋糕看起來很好吃。
 *
 > This cake looks delicious.
@@ -40,7 +40,7 @@
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-```quiz 哪一句對
+```quiz 選出正確的句子
 ? 「我已經吃過午餐了。」哪一句對？
 - I already have lunch.
 - I am already eating lunch.
@@ -63,7 +63,7 @@
 ! 注意聽用 listen to；hear 是「聽到」。
 ```
 
-```quiz 句子長一點
+```quiz 中譯英長句
 ? 把這句翻成英文：很多人相信，早睡早起對身體和心情都有幫助。
 *
 > Many people believe that going to bed early and getting up early is good for both the body and the mind.
@@ -81,6 +81,43 @@
 > 兩件事的主詞都是「我們」，中文後半省略了，英文要寫出來。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+```
+
+```quiz 句型
+? The new library ______ by more than two hundred people every day.
+- uses
+- is using
++ is used
+- has used
+! 圖書館是「被使用」：is 加過去分詞。
+
+? This is the park ______ I learned to ride a bike.
+- which
++ where
+- what
+- who
+! 先行詞是地點，子句 I learned to ride a bike 已經完整，用 where。
+
+? If I ______ more time, I would learn to play the piano.
++ had
+- have
+- will have
+- have had
+! 和現在事實相反，條件子句用過去式。
+
+? My parents do not allow me ______ alone at night.
+- go out
+- going out
+- went out
++ to go out
+! allow 人 to 加原形。
+
+? She is looking forward to ______ her old friends next week.
+- see
+- saw
++ seeing
+- be seen
+! look forward to 的 to 是介系詞，後面接 `-ing`。
 ```
 
 ## 拿真題試一次
@@ -107,24 +144,24 @@
 
 ## 第二天
 
-```quiz 只看字
+```quiz 單字複習
 ? **neglect** 是什麼意思？
 @ 動詞
 > 忽略、沒有照顧好
-! 牙齒不管它，最後好多洞。
+! 常見搭配：neglect one's duty（怠忽職守）。
 
 ? **reptile** 是什麼意思？
 @ 其他
 > 爬蟲類
-! 蛇和烏龜都是。
+! 蛇、烏龜都屬於 reptiles。
 
 ? **already** 是什麼意思？
 @ 其他
 > 已經
-! I have ______ had lunch。
+! 常和完成式一起用：I have already had lunch.
 ```
 
-```quiz 翻翻看
+```quiz 中譯英
 ? 把這句翻成英文：很多人喜歡在週末爬山。
 *
 > Many people like climbing mountains on weekends.
@@ -144,7 +181,7 @@
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-```quiz 挑出錯的
+```quiz 找出錯誤的句子
 ? 哪一句有錯？
 - She has a new phone.
 - We play tennis on Sundays.
@@ -167,7 +204,7 @@
 ! because 和 so 只能用一個。
 ```
 
-```quiz 句子長一點
+```quiz 中譯英長句
 ? 把這句翻成英文：這家餐廳除了提供美味的餐點，還把剩下的食物送給需要的人。
 *
 > Besides serving delicious meals, this restaurant also gives the food that is left to people who need it.
@@ -183,6 +220,26 @@
 > The girl who won the race has been practicing swimming in this river since childhood.
 > 
 > 主詞是 the girl，後面接 who won this race。「從小就」一直到現在，用 has 加過去分詞。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+```
+
+```quiz 長句
+? 把這句翻成英文：這座用竹子建造的橋，已經被當地人使用了五十多年。
+*
+> This bridge, which was built with bamboo, has been used by local people for more than fifty years.
+> The bridge made of bamboo has been used by the people there for over fifty years.
+> 
+> bamboo（竹子）。主詞是「橋」，「用竹子建造的」放在後面修飾。「已經被使用」用 has been used。
+> 
+> 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
+
+? 把這句翻成英文：如果他當時聽了醫生的建議，現在就不會這麼虛弱了。
+*
+> If he had listened to the doctor's advice, he would not be so weak now.
+> He would not be so weak now if he had taken the doctor's advice.
+> 
+> 前半和過去事實相反，用 had 加過去分詞；後半說現在的結果，用 would not be。advice 不可數。
 > 
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```

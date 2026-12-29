@@ -1,24 +1,24 @@
 ---
 例字：magnificent、thrifty、invaluable
 ---
-```quiz 只看字
+```quiz 單字複習
 ? **thrifty** 是什麼意思？
 @ 形容詞
 > 節省的、節儉的
-! 紙兩面都用。
+! 同義字是 economical（節約的）。
 
 ? **magnificent** 是什麼意思？
 @ 形容詞
 > 壯觀的、很美的
-! 窄路上看到的風景。
+! 常見搭配：a magnificent view（壯觀的景色）。
 
 ? **invaluable** 是什麼意思？
 @ 形容詞
 > 非常寶貴的
-! 沒有她的建議，工作做不完。`in-` 在這裡不是「沒有價值」。
+! 意思是「寶貴的」，不是「沒有價值的」。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：如果這個週末天氣好，我們打算沿著河邊騎腳踏車去看日落。
 *
 > If the weather is good this weekend, we plan to ride our bikes along the river to see the sun go down.
@@ -29,7 +29,7 @@
 > 檢查：大寫、標點、動詞的時間、要不要加 s、拼字。
 ```
 
-```quiz 考試的難度
+```quiz 詞彙題
 ? The land there is so ______ that farmers cannot grow anything but a few kinds of grass.
 - generous
 - fertile
