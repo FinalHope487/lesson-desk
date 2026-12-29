@@ -16,8 +16,9 @@ const arrow = ([x1, y1], [x2, y2], { color = ink, width = 2, dash } = {}) => {
 const svg = (width, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" font-family="sans-serif">${body}</svg>`;
 
 // axis：{ min, max, step, label, minor, format }；series：{ points, line, dots, color, dash, label, at }
-function chart({ x, y, series = [], width = 420, height = 300, extra = () => '' }) {
-  const left = 62, right = 16, top = 16, bottom = 52;
+// 縱軸向下增加（深度）時，min 放大的值、step 用負的
+function chart({ x, y, series = [], width = 420, height = 300, right = 16, extra = () => '' }) {
+  const left = 62, top = 16, bottom = 52;
   const sx = value => left + (value - x.min) / (x.max - x.min) * (width - left - right);
   const sy = value => height - bottom - (value - y.min) / (y.max - y.min) * (height - top - bottom);
   const steps = (axis, step) => Array.from({ length: Math.round((axis.max - axis.min) / step) + 1 }, (_, index) => +(axis.min + index * step).toFixed(6));

@@ -1526,6 +1526,8 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
       } else {
         field = element("fieldset");
         field.setAttribute("aria-labelledby", title?.id ?? intro.id);
+        // 歷屆試題只填代號，選項排成一列
+        if (pointed && question.options.every(option => option.label.length === 1)) field.className = "quiz-codes";
         for (const option of question.options) {
           const row = element("label", undefined, "option");
           const input = element("input");

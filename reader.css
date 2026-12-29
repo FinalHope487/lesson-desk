@@ -238,6 +238,8 @@ summary { cursor: pointer }
 .quiz-group .quiz-rubric { margin-block: .5rem .35rem; padding-block-start: .35rem; border-block-start: 1px solid var(--line) }
 .quiz-rubric legend { float: inline-start; inline-size: 100%; padding: .2rem 0; font-weight: 650 }
 .quiz-rubric .option { clear: both }
+.quiz-codes { display: flex; flex-wrap: wrap; gap: .25rem .75rem }
+.quiz-codes .option { padding-inline-end: 1rem }
 .score-summary { margin-block-start: 2rem }
 .note-edit { font-size: .85rem }
 .quiz fieldset { border: 0; padding: 0; margin: 0 0 .6rem; min-width: 0 }
