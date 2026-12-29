@@ -148,7 +148,7 @@ function checkPage(page, source, data, lessons = catalog()) {
   for (const [number, values] of Object.entries(data.answers)) {
     const item = byNumber(number);
     if (item?.type !== 'fill') { issues.push(`第 ${number} 題不是填答，無法核對`); continue; }
-    values.forEach((value, index) => { if (!checkNumber(item.answers[index]?.[0] ?? '', item.tolerance ?? 0, value)) issues.push(`第 ${number} 題第 ${index + 1} 格寫 ${item.answers[index]?.[0]}，重算是 ${value}`); });
+    values.forEach((value, index) => { if (typeof value === 'string' ? item.answers[index]?.[0] !== value : !checkNumber(item.answers[index]?.[0] ?? '', item.tolerance ?? 0, value)) issues.push(`第 ${number} 題第 ${index + 1} 格寫 ${item.answers[index]?.[0]}，重算是 ${value}`); });
   }
   for (const [number, values] of Object.entries(data.mentions)) {
     const written = byNumber(number)?.reference ?? '';
