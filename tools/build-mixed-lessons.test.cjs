@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { catalog, chapterNotes, checkAuthored, checkPage, notesSource, pageId, pages } = require('./build-mixed-lessons.cjs');
+const { catalog, chapterNotes, checkAuthored, checkPage, notesSource, pageId, pages, parsePage } = require('./build-mixed-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 const { checkRelease } = require('./course-quality.cjs');
 
@@ -47,6 +47,12 @@ test('歷屆試題的答案要和官方公布的相同，題目不能漏', () =>
 test('圖、算出來的文字和站內連結都要找得到', () => {
   assert.match(check('# 練習\n\n![graph]'), /沒有這張圖：graph/);
   assert.match(check('# 練習\n\n文字', { figures: { graph: '<svg/>' } }), /圖沒有用到：graph/);
+  // 參考答案裡的圖也要換上去；夾在句子裡換不了的要擋
+  const drawn = answer => page(`? 畫圖。\n* \n# 圖表與作圖 2\n> ${answer}\n$ 2 要點`);
+  const figures = { graph: '<svg/>' };
+  assert.equal(check(drawn('![graph]'), { figures }), '');
+  assert.match(check(drawn('如圖 ![graph]'), { figures }), /圖沒有換上去，記號要自己一行：graph/);
+  assert.match(parsePage(round, drawn('![graph]'), { figures, text: {} }, []).quizGroups[0].questions[0].reference, /^```svg\n<svg\/>\n```$/);
   assert.match(check('# 練習\n\n{{value}} [[必修化學 99]]'), /沒有這段文字：value\n目錄沒有這一篇：必修化學 99/);
 });
 

@@ -35,12 +35,12 @@ function catalog() {
   return JSON.parse(/<script id="course-catalog" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]).conversations;
 }
 
-// ![名稱] 換成圖、{{名稱}} 換成算出來的文字、[[必修化學 5]] 和 [[練習 1]] 換成站內連結
+// ![名稱] 換成圖（參考答案裡寫 > ![名稱]）、{{名稱}} 換成算出來的文字、[[必修化學 5]] 和 [[練習 1]] 換成站內連結
 function expand(source, data, lessons, issues) {
-  return source
-    .replace(/^!\[([\w-]+)\]$/gm, (whole, name) => {
-      if (!data.figures[name]) { issues.push(`沒有這張圖：${name}`); return whole; }
-      return `\`\`\`svg\n${data.figures[name]}\n\`\`\``;
+  const expanded = source
+    .replace(/^(> )?!\[([\w-]+)\]$/gm, (whole, quote = '', name) => {
+      if (!data.figures[name]) return whole;
+      return `\`\`\`svg\n${data.figures[name]}\n\`\`\``.replace(/^/gm, quote);
     })
     .replace(/\{\{([\w-]+)\}\}/g, (whole, name) => {
       if (data.text[name] === undefined) { issues.push(`沒有這段文字：${name}`); return whole; }
@@ -50,8 +50,11 @@ function expand(source, data, lessons, issues) {
       const found = name === '練習' ? lessons.filter(item => item.project === project && item.title.startsWith(`${number}. 練習`))
         : lessons.filter(item => item.project === name && item.title.startsWith(`${number}. `));
       if (!found.length) { issues.push(`目錄沒有這一篇：${name} ${number}`); return whole; }
-      return `[${name === '練習' ? `第 ${number} 回練習` : `${name} ${found[0].title}`}](#lesson=${found[0].conversationId})`;
+      const label = name !== '練習' ? `${name} ${found[0].title}` : /計時$/.test(found[0].title) ? '整份計時' : `第 ${number} 回練習`;
+      return `[${label}](#lesson=${found[0].conversationId})`;
     });
+  for (const [, name] of expanded.matchAll(/!\[([\w-]+)\](?!\()/g)) issues.push(data.figures[name] ? `圖沒有換上去，記號要自己一行：${name}` : `沒有這張圖：${name}`);
+  return expanded;
 }
 
 const letters = 'ABCDE';
