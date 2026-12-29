@@ -34,27 +34,27 @@
 
 提示：你想介紹一個你喜歡的地方給外國朋友。請寫兩段，第一段介紹它在哪裡、有什麼；第二段說為什麼喜歡。
 
-```quiz 看提示
-? 「它在哪裡、有什麼」要寫在哪一段？
-- 第二段
-- 兩段都可以
-+ 第一段
-- 不用寫
-! 提示說第一段介紹。
-
-? 哪一個重點屬於第二段？
-+ 在那裡看書讓我很放鬆
-- 它在學校後面
-- 裡面有很多植物
-- 門口有兩張椅子
-! 第二段是「為什麼喜歡」。
-
-? 哪一句最適合當第一段開頭？
+```quiz 主題句和書信
+? Which is the best first sentence for the first paragraph?
 - I like many things.
 - Today is a nice day.
 - Parks are in many cities.
 + There is a small park near my school.
-! 直接說出要介紹的地方。
+! 第一段要介紹地方，主題句直接說出是哪裡。
+
+? Which sentence belongs in the second paragraph?
++ Reading under the old trees there always makes me feel relaxed.
+- It is right behind the school library.
+- There are two chairs next to the gate.
+- You can get there by bus in ten minutes.
+! 第二段寫喜歡的原因。其他三句都在介紹位置和有什麼，屬於第一段。
+
+? 寫信向老師道歉，哪一句最適合說明目的？
+- I look forward to hearing from you.
+- I am writing to thank you for your help.
++ I am writing to apologize for missing your class.
+- Best wishes to you and your family.
+! apologize for 加 `-ing`：為……道歉。第一句是結尾，第二句是感謝。
 ```
 
 ## 拿真題試一次

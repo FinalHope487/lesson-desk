@@ -72,13 +72,6 @@
 | A or B、not only A but also B | 看 B | He or his sisters are coming. 他或他的姊妹會來。 |
 | A as well as B、A with B | 看 A | Sam, as well as his friends, likes it. Sam 和朋友都喜歡。 |
 
-## 找出主要動詞
-
-1. 找連接詞（and、but、because、when、who、that），把句子分成幾個子句。
-2. 每個子句裡，先把「介系詞＋名詞」放一邊。
-3. 找有時態變化的動詞，前面的名詞是主詞。
-4. to 加原形、`-ing`、當修飾語的過去分詞，都不是主要動詞。
-
 ## 不規則動詞（查閱）
 
 | 原形 | 過去式 | 過去分詞與意思 |
@@ -109,6 +102,13 @@
 | wear | wore | worn 穿戴 |
 
 lie（躺）的過去式和 lay（放置）的原形同形，要看後面有沒有受詞：lay 後面有受詞。
+
+## 解題步驟：找出主要動詞
+
+1. 找連接詞（and、but、because、when、who、that），把句子分成幾個子句。
+2. 每個子句裡，先把「介系詞＋名詞」放一邊。
+3. 找有時態變化的動詞，前面的名詞是主詞。
+4. to 加原形、`-ing`、當修飾語的過去分詞，都不是主要動詞。
 
 ## 例題詳解
 

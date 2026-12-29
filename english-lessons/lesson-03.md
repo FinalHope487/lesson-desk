@@ -170,7 +170,7 @@ a 後面不一定直接是名詞。a friendly neighbor 的 a 後面先是形容�
 - 動詞
 - 形容詞
 - 副詞
-! 字尾 `-tion`、`-sion` 常是名詞。前面是 my，「我的」後面接一件事，對得起來。
+! 字尾 `-tion`、`-sion` 常是名詞。前面是 my，my 後面要接名詞，兩者一致。
 
 ? The road is **dangerous** at night.
 

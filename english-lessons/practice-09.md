@@ -229,7 +229,7 @@
 
 ? 第 12 題：______
 = D｜(D)
-~ 後面是 they are assigned，想想 assign 後面接什麼。
+~ 後面是 they are assigned，看 assign 後面接哪個介系詞。
 ! be assigned to 某家店，to 移到前面變成 to which。
 
 ? 第 13 題：______

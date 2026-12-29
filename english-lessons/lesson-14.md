@@ -136,7 +136,7 @@
 | Everyone have a dream. | Everyone has a dream. 每個人都有夢想。 | everyone 用單數 |
 | There are many people like it. | Many people like it. 很多人喜歡它。 | 一句不能有兩個主要動詞 |
 
-## 寫作步驟
+## 解題步驟
 
 1. 把每段要回答的事圈出來。
 2. 每段列兩三個重點，用中文也可以。
@@ -178,7 +178,7 @@
 | 組織 | 用 but、if、also、in this way 連接 |
 | 文法 | learn patient 改成 learn patience；not listen 改成 may not listen |
 
-## 圖片的描述
+### 圖片的描述
 
 假設圖中是下雨天，一群學生在校門口等公車：
 
@@ -205,27 +205,27 @@
 
 ## 基本練習
 
-```quiz 切題判斷
-? 「希望從活動中得到什麼」應該寫在哪一段？
-- 第一段
-+ 第二段
-- 兩段都寫一樣的
-- 最後不分段另外寫
-! 提示說第二段寫希望得到什麼。
-
-? 下面哪一個重點離題了？
-- 收容所缺人手
-- 我喜歡和狗相處
-+ 我家附近新開了一家餐廳
-- 我想學會耐心
-! 跟週末活動和原因都沒有關係。
-
-? 第一段的第一句，哪一個最能讓人知道你的選擇？
+```quiz 主題句和切題
+? Which is the best first sentence for a paragraph about choosing to help at the animal shelter?
 + I would choose to help at the animal shelter.
 - Weekends are very nice.
 - Many dogs are cute.
 - Mountains are high.
-! 直接說出選哪一個。
+! 主題句要直接回答提示的問題：選哪一個。
+
+? Which sentence does NOT belong in a paragraph about what you hope to learn at the shelter?
+- I hope to learn patience.
+- I want to know how to feed and wash dogs.
++ A new restaurant opened near my home last week.
+- Working with others can also teach me to share the work.
+! 新餐廳和「希望學到什麼」無關，這句離題。
+
+? Which sentence gives the best detail to support "The shelter needs more people"?
+- The shelter is a place for animals.
+- I have always liked dogs and cats.
+- Everyone should go to the shelter.
++ Only three workers take care of more than eighty dogs there.
+! 具體的數字說明人手不足；其他三句沒有說明為什麼需要人。
 ```
 
 ```quiz 修改句子

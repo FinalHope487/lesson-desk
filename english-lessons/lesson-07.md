@@ -178,6 +178,18 @@ I wish 後面也用同樣的時態：I wish I **knew** the answer.
 
 > More and more young people **are moving** to small towns because they **want** to live a slower life.
 
+## 易錯處
+
+| 錯誤 | 正確 | 原因 |
+|---|---|---|
+| Although it rained, but we went out. | Although it rained, we went out. 雖然下雨，我們還是出門。 | 連接詞只用一個 |
+| We discussed about the plan. | We discussed the plan. 我們討論了計畫。 | discuss 直接接受詞 |
+| The accident was happened last night. | The accident happened last night. 意外發生在昨晚。 | happen 沒有被動 |
+| She spent an hour to read. | She spent an hour reading. 她花一小時閱讀。 | spend 後面接 `-ing` |
+| I suggest you to go. | I suggest that you go. 我建議你去。 | suggest 接 that 子句，動詞用原形 |
+| He is one of my best friend. | He is one of my best friends. 他是我最好的朋友之一。 | one of 後面用複數 |
+| The boy is standing there is my brother. | The boy standing there is my brother. 站在那裡的男孩是我弟弟。 | 一句只能有一個主要動詞 |
+
 ## 複習
 
 ```quiz 複習字義
