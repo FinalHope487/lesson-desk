@@ -1411,6 +1411,36 @@ function scoreSummary(doc) {
   return [...totals].filter(([kind]) => kind).sort(([, a], [, b]) => a.got / a.full - b.got / b.full);
 }
 
+// 八個必修章節後面的「怎麼考成混合題」，資料在 exam-notes.js。
+// 放在 #body 外面：匯入教材的正文、註解和原頁比對都不受影響
+function renderExamNote(doc, headings) {
+  const section = $("exam-note");
+  const note = window.lessonExamNotes?.[doc?.id];
+  section.replaceChildren();
+  section.hidden = !note;
+  if (!note) return;
+  const title = element("h2", "這一章怎麼考成混合題");
+  title.id = "exam-note-title";
+  headings.push({ id: title.id, text: title.textContent, level: 2 });
+  section.append(title, element("p", "考過的題組："));
+  appendMarkdown(section, note.seen);
+  section.append(element("h3", `示範：${note.title}`));
+  appendMarkdown(section, note.scene);
+  const card = element("div", undefined, "annotation-copy is-guide lead-in quiz-group");
+  card.append(element("p", "先自己想一次，再看作法。不計分。", "lead-in-label"));
+  for (const step of note.steps) {
+    const item = element("section", undefined, "quiz-item");
+    item.append(element("h4", step.title));
+    appendMarkdown(item, step.prompt);
+    const answer = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
+    answer.append(element("summary", "作法與答案"));
+    appendMarkdown(answer, `**作法：** ${step.method}\n\n**答案：** ${step.answer}\n\n**給分點：**\n\n${step.rubric.map(text => `- ${text}`).join("\n")}`);
+    item.append(answer);
+    card.append(item);
+  }
+  section.append(card);
+}
+
 function renderScoreSummary(doc) {
   const section = $("score-summary");
   if (!section) return;
@@ -2195,6 +2225,7 @@ function render() {
   $("body").replaceChildren();
   revealedBlock = undefined;
   const doc = library.get(activeId);
+  const headings = [];
   renderLibrary();
   $("cover").hidden = false;
   $("body").hidden = !doc;
@@ -2215,10 +2246,9 @@ function render() {
   $("next-lesson").hidden = !next;
   $("next-lesson").textContent = next ? `下一頁：${next.title}` : "";
   $("next-lesson").onclick = next ? () => openLesson(next) : null;
-  if (!doc) return;
+  if (!doc) return renderExamNote();
   doc.answerable = new Set();
   doc.scored = [];
-  const headings = [];
   const exercises = [];
   const pending = doc.questions.map((question, index) => ({ question, index }));
   const messages = doc.messages.map(message => ({ message, blocks: markdownBlocks(message.text) }));
@@ -2256,6 +2286,7 @@ function render() {
     renderScoreSummary(doc);
   }
   appendStrayNotes(doc);
+  renderExamNote(doc, headings);
   for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
     for (const heading of entries) {
       const row = element("li", undefined, heading.level === 3 ? "subsection" : "");
@@ -2802,7 +2833,7 @@ function markOverflow(box) {
   else box.removeAttribute("tabindex");
 }
 
-new MutationObserver(() => watchOverflow($("body"))).observe($("body"), { childList: true, subtree: true });
+for (const id of ["body", "exam-note"]) new MutationObserver(() => watchOverflow($(id))).observe($(id), { childList: true, subtree: true });
 
 // 注音組字中不篩選，選完字才篩
 $("library-search").addEventListener("input", event => { if (!event.isComposing) renderLibrary(); });

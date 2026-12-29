@@ -118,12 +118,13 @@ main { min-width: 0; border: 1px solid var(--line); border-radius: 14px; backgro
 .next-lesson[hidden] { display: none }
 main:has(#body[hidden]) { border: 0; background: transparent; overflow: visible }
 main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 14px }
-#body { padding: .45rem clamp(1rem, 3.6vw, 2.6rem) 2.4rem; overflow-wrap: anywhere }
-#body p { margin: .78rem 0; line-height: 1.85 }
-#body h2, #body h3, #body h4, #body h5, #body h6 { scroll-margin-top: 1rem; margin: 1.65rem 0 .62rem; line-height: 1.42 }
+#body, #exam-note { padding: .45rem clamp(1rem, 3.6vw, 2.6rem) 2.4rem; overflow-wrap: anywhere }
+#exam-note[hidden] { display: none }
+:is(#body, #exam-note) p { margin: .78rem 0; line-height: 1.85 }
+:is(#body, #exam-note) :is(h2, h3, h4, h5, h6) { scroll-margin-top: 1rem; margin: 1.65rem 0 .62rem; line-height: 1.42 }
 #body [id] { scroll-margin-block-start: 1.25rem }
-#body h2 { padding-top: 1rem; border-top: 1px solid var(--line); font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.85rem) }
-#body h3 { font-size: 1.18rem }
+:is(#body, #exam-note) h2 { padding-top: 1rem; border-top: 1px solid var(--line); font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.85rem) }
+:is(#body, #exam-note) h3 { font-size: 1.18rem }
 #body hr { border: 0; border-top: 1px solid var(--line); margin: 1.65rem 0 }
 /* 大標題自帶上框線；教材在它前面再寫 --- 會畫出兩條線 */
 #body > hr:has(+ hr, + .reading-block > .block-content > h2) { display: none }
@@ -225,7 +226,7 @@ summary { cursor: pointer }
 .lead-in-answer { padding-block: .15rem }
 .quiz-group { padding: .65rem .9rem .85rem }
 .quiz-item + .quiz-item { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid var(--line) }
-#body .quiz-item h3 { margin: .45rem 0 .3rem; padding: 0; border: 0; font-size: 1.05rem }
+#body .quiz-item h3, #exam-note .quiz-item h4 { margin: .45rem 0 .3rem; padding: 0; border: 0; font-size: 1.05rem }
 #body .quiz-item .quiz-prompt p { white-space: normal; margin: .55rem 0 }
 .quiz-group fieldset { border: 0; padding: 0; margin: .3rem 0 0; min-width: 0 }
 .quiz-group textarea { display: block; min-height: 7.5rem; margin-top: .55rem; resize: vertical; background: var(--paper) }

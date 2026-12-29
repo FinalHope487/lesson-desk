@@ -1,4 +1,5 @@
 // 把 mixed-lessons/ 的 lesson-*.md（方法）和 round-*.md（題組與歷屆試題）做成網站教材「學測混合題」，並檢查題目。
+// 另外把 chapters.md 做成 exam-notes.js：接在八個必修章節後面的示範。
 // 用法：node tools/build-mixed-lessons.cjs [--check]
 //   不帶參數：檢查全過才寫 course-content/、清單與 index.html 的目錄。
 //   --check：只檢查，不寫檔。
@@ -34,7 +35,7 @@ function catalog() {
   return JSON.parse(/<script id="course-catalog" type="application\/json">([\s\S]*?)<\/script>/.exec(html)[1]).conversations;
 }
 
-// ![名稱] 換成圖、{{名稱}} 換成算出來的文字、[[必修化學 5]] 換成站內連結
+// ![名稱] 換成圖、{{名稱}} 換成算出來的文字、[[必修化學 5]] 和 [[練習 1]] 換成站內連結
 function expand(source, data, lessons, issues) {
   return source
     .replace(/^!\[([\w-]+)\]$/gm, (whole, name) => {
@@ -46,9 +47,10 @@ function expand(source, data, lessons, issues) {
       return data.text[name];
     })
     .replace(/\[\[(\S+) (\d+)\]\]/g, (whole, name, number) => {
-      const found = lessons.filter(item => item.project === name && item.title.startsWith(`${number}. `));
+      const found = name === '練習' ? lessons.filter(item => item.project === project && item.title.startsWith(`${number}. 練習`))
+        : lessons.filter(item => item.project === name && item.title.startsWith(`${number}. `));
       if (!found.length) { issues.push(`目錄沒有這一篇：${name} ${number}`); return whole; }
-      return `[${name} ${found[0].title}](#lesson=${found[0].conversationId})`;
+      return `[${name === '練習' ? `第 ${number} 回練習` : `${name} ${found[0].title}`}](#lesson=${found[0].conversationId})`;
     });
 }
 
@@ -112,6 +114,26 @@ function buildRecord(page, lessons = catalog()) {
   return { conversationId: pageId(page), project, title, messages: [{ id: uuid(`lesson-desk/mixed/${page.kind}-${page.number}/text`), role: 'assistant', text }],
     subject, projectId, source: 'authored', quizGroups, scoreGuide };
 }
+
+// chapters.md：接在必修章節後面的示範。每章 = 考過的題組、## 情境、? 小題
+function chapterNotes(lessons, source = read('chapters.md'), data = loadData({ name: 'chapters.md' })) {
+  const issues = [...checkWording(source)], notes = {};
+  for (const name of Object.keys(data.figures)) if (!source.includes(`![${name}]`)) issues.push(`圖沒有用到：${name}`);
+  for (const chapter of expand(source.replace(/^<!--[\s\S]*?-->\n/, ''), data, lessons, issues).trim().split(/\n(?=# 必修)/)) {
+    const [, name, number, seen, title, scene, asks] = /^# (\S+) (\d+)\n([\s\S]*?)\n## (.+)\n([\s\S]*?)\n(?=\? )([\s\S]*)$/.exec(chapter) ?? [];
+    const lesson = lessons.find(item => item.project === name && item.title.startsWith(`${number}. `));
+    if (!lesson) { issues.push(`章節示範的格式不對，或目錄沒有這一章：${chapter.slice(0, 30)}`); continue; }
+    const steps = asks.trim().split(/\n[ \t]*\n(?=\? )/).map((text, index) => {
+      const { prompt, kind, points, explanation, reference, rubric } = parseQuestion(text, `${name} ${number}`, index + 1);
+      if (!explanation) issues.push(`${name} ${number} 第 ${index + 1} 題沒有作法`);
+      return { title: `第 ${index + 1} 題（${kind}，${points} 分）`, prompt, method: explanation, answer: reference, rubric: rubric.map(item => `${item.text}（${item.points} 分）`) };
+    });
+    notes[lesson.conversationId] = { title, seen: seen.trim(), scene: scene.trim(), steps };
+  }
+  return { notes, issues };
+}
+const notesFile = path.join(root, 'exam-notes.js');
+const notesSource = notes => `// 由 tools/build-mixed-lessons.cjs 從 mixed-lessons/chapters.md 產生，不要手改\nwindow.lessonExamNotes = ${JSON.stringify(notes, null, 1).replace(/</g, '\\u003c')};\n`;
 
 // 填答的數值要等於 .cjs 重算出來的值：差距在容許誤差內，沒寫容許誤差就要在末位四捨五入以內
 function checkNumber(written, tolerance, computed) {
@@ -181,11 +203,17 @@ function main(args) {
     console.log(`${page.name} ${pageId(page).slice(0, 8)}：${issues.length ? `${issues.length} 個問題` : '通過'}`);
     for (const issue of issues) console.log(`  ${issue}`);
   }
+  const { notes, issues } = chapterNotes(lessons);
+  failed += issues.length;
+  console.log(`chapters.md ${Object.keys(notes).length} 章：${issues.length ? `${issues.length} 個問題` : '通過'}`);
+  for (const issue of issues) console.log(`  ${issue}`);
   if (failed) { process.exitCode = 1; return; }
-  if (!args.includes('--check')) console.log(`已寫入 ${publish(root, { project, projectId, subject, records: pages().map(page => buildRecord(page, lessons)) }).length} 篇`);
+  if (args.includes('--check')) return;
+  console.log(`已寫入 ${publish(root, { project, projectId, subject, records: pages().map(page => buildRecord(page, lessons)) }).length} 篇`);
+  fs.writeFileSync(notesFile, notesSource(notes));
 }
 
-module.exports = { checkAuthored, checkPage, kinds, loadData, pageId, pages, parsePage };
+module.exports = { catalog, chapterNotes, checkAuthored, checkPage, kinds, loadData, notesSource, pageId, pages, parsePage };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

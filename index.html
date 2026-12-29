@@ -6,7 +6,7 @@
   <meta id="theme-color" name="theme-color" content="#f5f6f8">
   <title>講義桌</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="reader.css?v=387f587400f3">
+  <link rel="stylesheet" href="reader.css?v=09c2ecb02aba">
 
   <script defer src="katex.min.js?v=0.16.11"></script>
   <script defer src="marked.umd.js?v=17.0.5"></script>
@@ -15,7 +15,8 @@
   <script defer src="lesson-legacy-widgets.js?v=cb9c2b166dba"></script>
   <script defer src="course-widgets/index.js?v=5b67fc179362"></script>
   <script defer src="lesson-original-widgets.js?v=baf46d972a6f"></script>
-  <script defer src="reader.js?v=d56bba41db3e"></script>
+  <script defer src="exam-notes.js?v=e0a842910e42"></script>
+  <script defer src="reader.js?v=9a7550bec9cd"></script>
 </head>
 <body>
   <a class="skip" href="#lesson">跳至教材</a>
@@ -65,6 +66,7 @@
         <button id="save" type="button">下載我的筆記與作答</button>
       </div>
       <article id="body" aria-labelledby="title"></article>
+      <section id="exam-note" class="exam-note" aria-labelledby="exam-note-title" hidden></section>
       <button id="next-lesson" class="next-lesson" type="button" hidden></button>
       <div id="save-warning" class="save-warning" role="alert" hidden>
         <p id="save-warning-text"></p>

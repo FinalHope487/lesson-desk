@@ -28,7 +28,7 @@ function writeBatchAudit(root, report) {
 function readerAssets(html) {
   const files = ['reader.js', 'reader.css', 'lesson-markdown.js',
     'lesson-visualization.js', 'marked.umd.js', 'katex.min.js'];
-  for (const name of ['lesson-legacy-widgets.js', 'lesson-original-widgets.js', 'course-widgets/index.js']) {
+  for (const name of ['lesson-legacy-widgets.js', 'lesson-original-widgets.js', 'course-widgets/index.js', 'exam-notes.js']) {
     if (html.includes(`src="${name}`)) files.push(name);
   }
   return files;

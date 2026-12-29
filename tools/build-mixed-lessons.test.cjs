@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { checkAuthored, checkPage, pageId, pages } = require('./build-mixed-lessons.cjs');
+const { catalog, chapterNotes, checkAuthored, checkPage, notesSource, pageId, pages } = require('./build-mixed-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 const { checkRelease } = require('./course-quality.cjs');
 
@@ -48,6 +48,17 @@ test('圖、算出來的文字和站內連結都要找得到', () => {
   assert.match(check('# 練習\n\n![graph]'), /沒有這張圖：graph/);
   assert.match(check('# 練習\n\n文字', { figures: { graph: '<svg/>' } }), /圖沒有用到：graph/);
   assert.match(check('# 練習\n\n{{value}} [[必修化學 99]]'), /沒有這段文字：value\n目錄沒有這一篇：必修化學 99/);
+});
+
+test('章節示範：八章都接得上，網站上的和原稿一致，格式不對會被擋', () => {
+  const { notes, issues } = chapterNotes(catalog());
+  assert.deepEqual(issues, []);
+  assert.equal(Object.keys(notes).length, 8);
+  assert.equal(fs.readFileSync(path.join(root, 'exam-notes.js'), 'utf8').replace(/\r\n/g, '\n'), notesSource(notes));
+  const chapter = steps => chapterNotes(catalog(), `# 必修物理 8\n- 出處\n\n## 情境\n\n文字\n\n${steps}`, { figures: {}, text: {} }).issues.join('\n');
+  assert.equal(chapter('? 說明。\n# 理由與實驗設計 1\n! 作法\n> 答案\n$ 1 要點'), '');
+  assert.match(chapter('? 說明。\n# 理由與實驗設計 1\n> 答案\n$ 1 要點'), /沒有作法/);
+  assert.match(chapterNotes(catalog(), '# 必修物理 99\n- 出處\n\n## 情境\n\n文字\n\n? 說明。', { figures: {}, text: {} }).issues.join(), /目錄沒有這一章/);
 });
 
 test('Reader 依學測規則計分：多選錯一個 1.2 分、錯兩個 0.4 分，全空 0 分；說明題算勾到的給分點', () => {
