@@ -1,10 +1,10 @@
 ---
-例字：run、break、hold、raise、face、light、kindness、patiently、reopen、portable、invisible、mislead、oversleep、unusual、rewrite、lonely、dishonest
+例字：measure、change、sound、misunderstand、run、break、hold、raise、face、light、kindness、patiently、reopen、portable、invisible、mislead、oversleep、unusual、rewrite、lonely、dishonest
 人名：Kevin、Nina、Grandpa、DVD、DVDs
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **portable** 是什麼意思？
 @ 形容詞
 > 可以帶著走的、手提的
@@ -26,7 +26,7 @@
 ! `over-` 是超過。
 ```
 
-```quiz 同一個字
+```quiz 多義字
 ? The bus **runs** every ten minutes.
 
 **runs** 是什麼意思？
@@ -71,7 +71,7 @@
 ! 窗戶的「臉」朝向海。
 ```
 
-```quiz 再看一次
+```quiz 字義複習
 ? Her **kindness** was never forgotten.
 
 **kindness** 在句子裡是哪一種字？
@@ -125,31 +125,60 @@
 ! 第一句：will not lend DVDs this month。
 ```
 
+```quiz 多義名詞和形容詞
+? We need to take strong **measures** to protect the river.
+
+**measures** 是什麼意思？
+- 尺寸
+- 捲尺
++ 措施
+- 音樂
+! take measures 是「採取措施」。
+
+? Keep the **change**. You have been very helpful.
+
+**change** 是什麼意思？
++ 零錢
+- 改變
+- 機會
+- 交換
+! keep 的受詞，又是對幫忙的人說的，指找回的零錢。
+
+? He gave me some **sound** advice about my health.
+
+**sound** 是什麼意思？
+- 大聲的
+- 奇怪的
+- 有聲音的
++ 合理可靠的
+! 在 advice 前面當形容詞，sound advice 是「合理可靠的建議」。
+```
+
 ## 第二天
 
-```quiz 只看字
+```quiz 單字複習
 ? **run** a shop 的 run 是什麼意思？
 @ 動詞
 > 經營
-! 想車站旁那間小店。
+! run 有「使運作」的意思，run a shop 是「經營商店」。
 
 ? **break** a promise 的 break 是什麼意思？
 @ 動詞
 > 違背、沒做到
-! 承諾被打破就是沒做到。
+! break a promise 的相反是 keep a promise（守承諾）。
 
 ? **hold** a meeting 的 hold 是什麼意思？
 @ 動詞
 > 舉行、舉辦
-! 會議不能握。
+! hold 的受詞是活動時，意思是「舉行」。
 
 ? **face** a problem 的 face 是什麼意思？
 @ 動詞
 > 面對
-! 臉朝向問題。
+! face 當動詞是「面向」，延伸為「面對」。
 ```
 
-```quiz 換一批句子
+```quiz 多義字
 ? She **runs** her own bakery and gets up at four.
 
 **runs** 是什麼意思？
@@ -196,7 +225,7 @@
 ! 夏天五點，外面已經亮了。
 ```
 
-```quiz 再遇到一次
+```quiz 字義複習
 ? The old woman was so **lonely** that she talked to her plants.
 
 **lonely** 是什麼意思？
@@ -214,6 +243,15 @@
 - 動詞
 - 形容詞
 ! `-ly`，說明怎麼等。拿掉後句子還完整。
+
+? She **misunderstood** the question and wrote about the wrong topic.
+
+**misunderstood** 是什麼意思？
+- 忘記
++ 誤解
+- 提出
+- 討厭
+! `mis-`（錯）＋understand（理解）。寫錯題目，是因為誤解。
 
 ? The shop will **reopen** after the holiday.
 

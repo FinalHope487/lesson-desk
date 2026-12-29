@@ -3,24 +3,24 @@
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **discount** 是什麼意思？
 @ 其他
 > 折扣、打折
-! 學生可以少付錢。
+! 常見搭配：offer a discount（提供折扣）。
 
 ? **address** 當動詞，除了「寫地址」還有什麼意思？
 @ 動詞
 > 處理、應付
-! 考試前學校要解決吵鬧的問題。
+! address a problem 是「處理問題」。
 
 ? **narrow** 是什麼意思？
 @ 形容詞
 > 窄的
-! 兩台車過不去的路。
+! 反義字是 wide（寬的）。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：這家小店的老闆每天清晨四點起床，準備當天要賣的麵包。
 *
 > The owner of this small shop gets up at four every morning to prepare the bread for the day.
@@ -103,26 +103,42 @@
 ! thus 是「就這樣、因此」。
 ```
 
+```quiz 片語
+? The two brothers do not ______ with each other, so they sleep in different rooms.
+- get over
+- get rid
++ get along
+- get through
+! get along with 是「和……相處」。
+
+? I took an umbrella ______ it rained.
++ in case
+- in turn
+- in vain
+- in person
+! 帶傘是「以防」下雨。in vain（徒勞）、in person（親自）。
+```
+
 ## 第二天
 
-```quiz 只看字
+```quiz 單字複習
 ? **charge** 當動詞，除了「充電」還有什麼意思？
 @ 動詞
 > 收費、收錢
-! 經理沒有要他賠檯燈的錢。
+! charge 人 for 東西：為某物向人收費。
 
 ? **effective** 是什麼意思？
 @ 形容詞
 > 有效的
-! 很難吃但兩天就好的藥。
+! effect（效果）＋`-ive`。
 
 ? **enormous** 是什麼意思？
 @ 形容詞
 > 巨大的
-! 門都進不去的箱子。
+! 同義字是 huge（巨大的）。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：你越常練習說英文，就越不怕犯錯。
 *
 > The more often you practice speaking English, the less afraid you will be of making mistakes.

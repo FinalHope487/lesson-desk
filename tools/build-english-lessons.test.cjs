@@ -24,7 +24,7 @@ test('網站上的英文教材和原稿一致，而且通過檢查', () => {
 
 test('驗收用的字先出現過、沒考到，或題目太多，都會被擋', () => {
   assert.equal(check(first), '');
-  assert.match(check(first.replace('## 看我想一次', 'He was reluctant.\n\n## 看我想一次')), /前面已經出現過：reluctant/);
+  assert.match(check(first.replace('## 例題詳解', 'He was reluctant.\n\n## 例題詳解')), /前面已經出現過：reluctant/);
   assert.match(check(first.replace('- 記住\n', '- velvet\n')), /前面已經出現過：velvet/);
   assert.match(checkLesson(1, plan, first, levels, [{ where: '第 1 篇', source: 'A **spacious** hall.' }]).join('\n'), /在第 1 篇出現過：spacious/);
   assert.match(check(first.replace('遷移：', '遷移：fragile、')), /沒考到：fragile/);
@@ -46,6 +46,11 @@ test('同一個字考另一個意思可以，考過的意思不行', () => {
 test('難字沒註明中文、填空提示洩漏答案，都會被擋', () => {
   assert.match(check(`${first}\nIt was apparent.\n`), /沒有註明中文：apparent/);
   assert.match(check(`${first}\n\`\`\`quiz 填空\n? We must ______ it.\n= confirm\n~ 就是 confirm\n\`\`\`\n`), /提示直接說出答案：confirm/);
+});
+
+test('對照表同一列有中文就算註明，沒有中文的列不算', () => {
+  assert.equal(check(`${first}\n| 字 | 意思 |\n|---|---|\n| apparent | 明顯的 |\n`), '');
+  assert.match(check(`${first}\n| 字 | 例 |\n|---|---|\n| apparent | It is easy. |\n`), /沒有註明中文：apparent/);
 });
 
 test('大題篇用沒看過的短文驗收；選項代號不算洩漏答案；縮寫不算表外字', () => {

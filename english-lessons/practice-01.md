@@ -2,9 +2,9 @@
 例字：noisy、hand（遞給）、seldom、effective、priceless、marble、due（該還的）
 人名：Amy、Leo、Tom、Chen
 ---
-## 換新句子
+## 字義判斷
 
-```quiz 換新句子
+```quiz 字義判斷
 ? The restaurant was so **noisy** that we could not hear each other.
 
 **noisy** 是什麼意思？
@@ -53,7 +53,7 @@
 + 地板是濕的
 - 地板很貴
 - 地板破了
-! 答案在 wet 和 so。marble 只是在說地板的材料，不懂也沒關係。（它是大理石。）
+! 答案在 wet 和 so。marble 只是地板的材料，不影響作答。（它是大理石。）
 ```
 
 ## 告示和訊息
@@ -106,9 +106,9 @@
 ! 前一句在說點餐，所以 have 是「吃」。你吃什麼，我就吃什麼。
 ```
 
-## 前後接得上嗎
+## 句意連貫
 
-```quiz 前後接得上嗎
+```quiz 句意連貫
 ? 哪一個接在後面最通順？
 
 I looked everywhere for my phone. In the end, it was ______.
@@ -144,7 +144,7 @@ Many people said the movie was bad. However, ______.
 ! 句子沒有直接說她哭過。眼睛紅、聲音發抖是線索，but 表示那個笑容和她真正的心情不一樣。
 ```
 
-## 讀一段短文
+## 短文
 
 > When Mr. Chen opened his noodle shop, nobody came. In the first month, he threw away more noodles than he sold. His wife wanted him to close the shop. He asked for one more week.
 >

@@ -1,16 +1,16 @@
 ---
 例字：arrive、branch（分店）、export、handful
 ---
-```quiz 只看字
+```quiz 單字複習
 ? **branch** 除了「樹枝」還有什麼意思？
 @ 其他
 > 分店、分公司
-! 陳先生在南部開的。
+! 原意是「樹枝」，延伸為從總店分出的「分店」。
 
 ? **export** 是什麼意思？
 @ 動詞
 > 出口、把東西賣到國外
-! 裡面有 `port`，和 transport 一樣。
+! `ex-`（向外）＋`port`（運）。
 
 ? a **handful** of nuts 是什麼意思？
 @ 其他
@@ -20,10 +20,10 @@
 ? **arrive** 是什麼意思？
 @ 動詞
 > 到達、抵達
-! 火車晚了二十分鐘才到。
+! arrive at 加小地點，arrive in 加大地點。名詞是 arrival。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：雖然這部電影很受歡迎，但有些人認為它的結局太悲傷了。
 *
 > Although this movie is very popular, some people think that its ending is too sad.
@@ -68,6 +68,22 @@
 = A｜(A)
 ~ 後面 For example 舉的例子是規定。
 ! 先說訂了新規定，再舉例。this 指的是前面的問題。
+```
+
+```quiz 句子銜接
+? 哪一句最適合接在「Honey never seems to go bad.」後面？
+- However, bees have six legs.
++ In fact, it can be kept for years without special care.
+- Instead, sugar is cheaper.
+- These bees live in groups.
+! In fact 進一步加強前句，it 指 honey。
+
+? 哪一句最適合接在「At first, the villagers did not want tourists to come.」後面？
+- For example, they were farmers.
+- That is why the sea is blue.
+- Another village is near a river.
++ Later, they changed their minds when the visitors helped them find work.
+! At first 和 Later 是時間對照，they 指 villagers。
 ```
 
 ## 拿真題試一次

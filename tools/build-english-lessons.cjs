@@ -226,13 +226,15 @@ function checkPage({ kind, number }, plan, source, levels, earlier = []) {
       && !word.split('-').every(piece => lemmas(piece).some(item => levels[item]))).map(word => word.toLowerCase()));
   for (const word of outside) issues.push(`字表外的字：${word}`);
   const glossary = exam ? `${lesson.text}\n${asked}\n${notes}` : lesson.text;
-  const glossed = new Set([...glossary.matchAll(/([A-Za-z-]+)\**（/g)].flatMap(match => lemmas(match[1])));
+  // 對照表同一列另一格就有中文，等於已經註明
+  const rows = glossary.split('\n').filter(line => /^\|.*\|$/.test(line) && line.split('|').some(cell => /\p{Script=Han}/u.test(cell)));
+  const glossed = new Set([...[...glossary.matchAll(/([A-Za-z-]+)\**（/g)].map(match => match[1]), ...english(rows.join('\n'))].flatMap(word => lemmas(word)));
   const hard = new Set(english([lesson.text, asked].join('\n')).filter(word => {
     const known = lemmas(word).filter(item => levels[item] || allowed.has(item));
     return known.length && !known.some(item => levels[item] < 4 || allowed.has(item) || glossed.has(item));
   }).map(word => word.toLowerCase()));
   for (const word of hard) issues.push(`第 4 級以上的字沒有註明中文：${word}`);
-  for (const word of lesson.extra) if (!new RegExp(`${word}\\**（`, 'i').test(glossary)) issues.push(`外加的字沒有在內文註明中文：${word}`);
+  for (const word of lesson.extra) if (!glossed.has(word)) issues.push(`外加的字沒有在內文註明中文：${word}`);
   const choices = questions.filter(item => item.type === 'choice');
   for (const letter of 'ABCD') {
     const count = choices.filter(item => item.answers[0] === letter).length;

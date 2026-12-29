@@ -1,49 +1,121 @@
 ---
 例字：discourage、address（處理）、scarce、changeable、bear（忍受）、timid、invaluable、harmless、walnut、book（預訂）、punctual
 遷移：velvet、spacious、reluctant、charge（收錢）、replaceable
+外加：moonlight
 人名：Tom、Ben
 ---
-## 先問三個問題
+## 重點整理
 
-讀到不懂的字，先別查，照順序問自己：
+- 不是每個生字都要處理。只有影響句意或題目的字才需要推測。
+- 推測的依據有三種：這個字的其他意思、字的構成、前後文。
+- 推測的結果一定要放回原句檢查。
 
-1. **不懂它，會影響我看懂這句嗎？** 不會，就**先不管它**。
-2. **我認識這個字嗎？** 認識，但原本的意思放進去很怪，就**換一個意思**。
-3. **裡面有我認得的字嗎？** 有，就**拆開**。沒有，就**看前後文**。
+## 處理生字的順序（必記）
 
-最後，**把猜到的意思放回原句，讀讀看通不通。**
+| 順序 | 判斷 | 做法 |
+|---|---|---|
+| 1 | 不懂這個字，仍看得懂句子 | 先不管它 |
+| 2 | 認識這個字，但原意放進句子不通 | 換一個意思 |
+| 3 | 不認識，但字裡有認得的部分 | 拆開 |
+| 4 | 不認識，也拆不開 | 看前後文 |
+| 5 | 得到推測的意思 | 放回原句檢查；不通就換下一種方法 |
 
-## 看我想一次
+可以先不管的，多半是舉例中的一項、修飾名詞的材料或顏色、人名和地名。動詞和句子的主詞通常不能不管。
 
-**第一個字**
+## 英文字的構成（必記）
+
+| 方式 | 說明 | 例 |
+|---|---|---|
+| 加字首 | 多半改變意思，詞性通常不變 | like → dislike（不喜歡） |
+| 加字尾 | 多半改變詞性 | harm → harmless（無害的） |
+| 合成 | 兩個字合成一個字，主要意思通常在後面 | moon ＋ light → moonlight（月光） |
+| 轉換 | 字形不變，改變詞性 | water 水 → 澆水 |
+
+字尾見第 3 篇，字首和字根見第 4 篇，一字多義見第 5 篇，前後文線索見第 6 篇。
+
+## 名詞當動詞用（必記）
+
+| 字 | 名詞 | 動詞 |
+|---|---|---|
+| address | 地址 | 處理（問題） |
+| book | 書 | 預訂 |
+| hand | 手 | 遞給 |
+| head | 頭 | 前往 |
+| water | 水 | 澆水 |
+| name | 名字 | 命名 |
+| park | 公園 | 停車 |
+| ship | 船 | 運送 |
+| shoulder | 肩膀 | 承擔 |
+| exercise | 運動 | 運動、運用 |
+| experience | 經驗 | 經歷 |
+| place | 地方 | 放置 |
+| question | 問題 | 質疑 |
+| mind | 頭腦、心 | 介意 |
+
+判斷方法：前面是 to、can、will，或後面直接接受詞時，這個字是動詞。
+
+## 合成字（查閱）
+
+| 字 | 組成 | 意思 |
+|---|---|---|
+| background | back ＋ ground | 背景 |
+| breakdown | break ＋ down | 故障、崩潰 |
+| breakthrough | break ＋ through | 突破 |
+| downtown | down ＋ town | 市中心 |
+| framework | frame ＋ work | 架構 |
+| household | house ＋ hold | 家庭 |
+| landmark | land ＋ mark | 地標 |
+| outcome | out ＋ come | 結果 |
+| outline | out ＋ line | 大綱 |
+| widespread | wide ＋ spread | 普遍的 |
+| worthwhile | worth ＋ while | 值得的 |
+
+合成字有時不能照字面推，例如 deadline（截止期限）和 dead 沒有直接關係。
+
+## 記單字時要記的項目
+
+| 項目 | 例 |
+|---|---|
+| 詞性 | harmless 是形容詞 |
+| 構成 | harm ＋ `-less` |
+| 常一起出現的字 | book a room |
+| 能推出字義的例句 | Water is scarce, so people save every drop. |
+
+## 例題詳解
+
+**例 1：拆開**
 
 > The stairs were wet, so the hotel put up a sign to **discourage** guests from using them.
 
-- 不懂它，就不知道牌子要做什麼。所以不能不管它。
-- 沒看過這個字，但裡面有 courage（勇氣）。前面的 `dis-` 我在 dislike 看過，是「不」。
-- 拆開是「使人沒有勇氣」。放回去：立牌子，使客人沒有勇氣走樓梯？有點怪，但方向對了。
-- 樓梯是濕的，牌子應該是要客人別走。所以是**勸人不要做**。放回去，通了。
+- discourage 是句子的動詞，不能不管。
+- `dis-`（相反）＋courage（勇氣），推測和「使人沒有勇氣」有關。
+- 放回原句：樓梯是濕的，告示的作用是要客人別走。意思是「勸阻」。
 
-拆開只能猜個大概，真正的意思還是要看句子。
-
-**第二個字**
+**例 2：換一個意思**
 
 > The school must **address** the noise problem before the exam.
 
-- 認識，是「地址」。放進去：學校必須地址噪音問題？不通。
-- 所以換一個意思。看旁邊：後面接的是 problem，前面是 must，它是動作。
-- 對問題會做什麼動作？**處理**。放回去，通了。
+- 「地址」放進句子不通。
+- must 後面是動詞，受詞是 problem。意思是「處理」。
 
-**第三個字**
+**例 3：看前後文**
 
 > Water is **scarce** here, so people save every drop.
 
-- 沒看過，裡面也沒有認得的字。那就看前後文。
-- so 後面是結果：大家每一滴都省。為什麼要省？因為水**很少**。放回去，通了。
+- 拆不開。so 後面是結果：大家節省每一滴水。
+- 原因是水「很少」。
 
-## 一起做
+## 易錯處
 
-```quiz 一起做
+> Her advice was **invaluable**. Without it, I could not have finished the work.
+
+`in-` 常表示「不」，但「沒有價值」和後一句不合。這裡的 valuable 要理解成「可以估價的」，invaluable 是「無法估價」，也就是「非常寶貴的」。
+
+同類的字還有 priceless（無價的、極珍貴的）。這兩個字都不是「沒有價值」。
+
+## 基本練習
+
+```quiz 選擇字義
 ? The weather here is **changeable**, so always take an umbrella.
 
 裡面有你會的 change，後面的 `-able` 是「可以、容易」。放回句子，想想為什麼要一直帶傘。
@@ -70,11 +142,7 @@
 ! 裡面沒有認得的字，所以看前後文。陌生人一來就躲到門後，表示牠膽小。
 ```
 
-## 自己猜猜看
-
-用自己的話寫，意思對就好，不用和參考答案一字不差。
-
-```quiz 自己猜猜看
+```quiz 寫出字義
 ? The spider looks scary, but it is **harmless**.
 
 **harmless** 是什麼意思？
@@ -104,34 +172,33 @@
 ! 裡面沒有認得的字，所以看前後文。but 後面說今天遲到一小時，所以他平常剛好相反。
 ```
 
-## 什麼時候會猜錯
+```quiz 構詞與詞性
+? Please **park** your car behind the building.
 
-> Her advice was **invaluable**. Without it, I could not have finished the work.
+**park** 在這裡是什麼意思？
+- 公園
++ 停車
+- 修理
+- 清洗
+! Please 後面是動詞，受詞是 your car。park 當動詞是「停（車）」。
 
-`in-` 是「不」，valuable 是「有價值的」。拆開好像是「沒有價值的」。
+? The new medicine is a **breakthrough**. Doctors could do nothing about this disease before.
 
-放回句子：她的建議沒有價值，可是沒有這個建議，我做不完？前後對不起來，所以一定猜錯了。
-
-```quiz 再猜一次
-? 從後半句來看，**invaluable** 是什麼意思？
-- 沒有用的
-- 很便宜的
-+ 非常寶貴的
-- 難以理解的
-! 沒有她的建議就做不完，可見建議很重要。這裡的 valuable 要看成「可以估價的」，加上 `in-` 是「無法估價」：太珍貴了，所以是「非常寶貴的」。
+**breakthrough** 最接近哪個意思？
++ 突破
+- 失敗
+- 危險
+- 價格
+! break ＋ through 是「打破、穿過去」。以前沒辦法治的病，現在有藥，所以是「突破」。
 ```
 
-**放回原句這一步，就是用來抓這種錯的。** 不通就換個方法猜，不要硬拗。
-
 ## 沒教過的字
-
-用那三個問題，猜猜粗體字的意思。
 
 > Last summer, Ben worked at a small hotel by the sea. On his first day, he had to clean a **spacious** room. It was so big that the job took him all morning. While he was moving a red **velvet** chair, he broke a lamp.
 >
 > Ben was **reluctant** to tell the manager. He walked past her office three times before he finally went in. To his surprise, she did not **charge** him for the lamp. "Keep your money," she said. "Lamps are **replaceable**. I can buy another one tomorrow. Honest workers are much harder to find."
 
-```quiz 自己來
+```quiz 推測粗體字
 ? **spacious** 最接近哪個意思？
 - 很髒的
 + 寬敞的
@@ -167,15 +234,3 @@
 - 檯燈值多少錢
 ! 它放在 chair 前面，只是在形容椅子，先不管它也看得懂 Ben 打破了檯燈。（它是天鵝絨。）
 ```
-
-答錯的話，看看是哪裡漏了：沒想到它有別的意思、沒看到裡面有認得的字，還是忘了放回原句。
-
-## 想記住的話
-
-當初怎麼猜到的，就怎麼記：
-
-| 怎麼猜到的 | 記什麼 |
-|---|---|
-| 拆開 | 記怎麼拆：harm＋`-less` |
-| 換一個意思 | 記常一起出現的字：book a room |
-| 看前後文 | 記那句話：Water is scarce, so people save every drop. |

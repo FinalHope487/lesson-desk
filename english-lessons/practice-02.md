@@ -1,24 +1,24 @@
 ---
-例字：harmless、scarce、discourage、book（訂）、forgetful、water、remote、fragile、bear（忍受）、careless、seldom
+例字：harmless、scarce、discourage、book（訂）、forgetful、water、remote、fragile、seldom
 人名：Mia、Sam、Tina、Kevin、Lee
 ---
-## 只看字，還記得嗎
+## 單字複習
 
-```quiz 上一篇的字
+```quiz 單字複習
 ? **harmless** 是什麼意思？
 @ 形容詞
 > 不會傷人的、無害的
-! harm 是「傷害」，`-less` 是「沒有」。
+! harm（傷害）＋`-less`（沒有）。
 
 ? **scarce** 是什麼意思？
 @ 形容詞
 > 很少的、不夠的
-! 想不起來的話，回想那一句：水很 scarce，所以大家每一滴都省。
+! 常見搭配：scarce resources（稀少的資源）。
 
 ? **discourage** 是什麼意思？
 @ 動詞
 > 勸人不要做、使人不想做
-! 上次是樓梯濕了，旅館立牌子勸客人別走。
+! `dis-`＋courage（勇氣）。discourage 人 from 加 `-ing`：勸人不要做。
 
 ? **book** a room 是什麼意思？
 @ 動詞
@@ -26,9 +26,9 @@
 ! 後面接 room，book 就不是「書」。
 ```
 
-## 換新句子
+## 字義判斷
 
-```quiz 再遇到一次
+```quiz 字義複習
 ? My uncle is so **forgetful** that he often loses his umbrella.
 
 **forgetful** 是什麼意思？
@@ -62,29 +62,29 @@
 ! 又舊，又叫人別站上去，是怕它壞掉。
 ```
 
-## 讀書的時候
+## 句子結構和時態
 
-```quiz 讀書的時候
-? Mia 做閱讀測驗錯了一題。她看了正確答案，心想「原來如此」就結束了。哪一步最有幫助？
-- 再看一次正確答案
-- 把文章抄下來
-- 換一份考卷就好
-+ 找出自己哪一步想錯，隔天不看答案重做
-! 看懂解答不代表自己做得出來。找出錯在哪，隔天自己做一次才知道。
+```quiz 句子結構和時態
+? The boxes on the table ______ very heavy.
+- is
++ are
+- be
+- being
+! 主詞是 The boxes，on the table 只是修飾語，用複數動詞。
 
-? Kevin 讀到 I cannot **bear** the smell，把 bear 答成「熊」。他漏了哪一步？
-- 沒有把 bear 拆開
-+ 沒有把「熊」放回句子，看通不通
-- 沒有把 bear 多抄幾次
-- 沒有先查 smell 的意思
-! 「我不能熊這個味道」不通，就知道要換一個意思。這裡的 bear 是「忍受」。
+? We ______ each other since we were six.
+- know
+- knew
++ have known
+- are knowing
+! since 加過去時間，表示從那時到現在，用現在完成式。
 
-? Mia 忘了 careless 是「不小心的」，但她認得 care（小心）。明天再考之前，怎麼記最有用？
-- 記它是第幾題
-- 把 careless 抄十次
-- 記它的第一個字母
-+ 記成 care 加上 `-less`
-! 從認得的部分想，下次忘了還推得出來。
+? 哪一句是正確的句子？
+- The man lives next door is a doctor.
+- The man next door he is a doctor.
+- The man is lives next door a doctor.
++ The man living next door is a doctor.
+! 主要動詞是 is。living next door 用 `-ing` 修飾 The man。
 ```
 
 ## 公告

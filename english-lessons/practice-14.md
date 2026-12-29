@@ -4,24 +4,24 @@
 ---
 ## 第一天
 
-```quiz 只看字
+```quiz 單字複習
 ? **patience** 是什麼意思？
 @ 其他
 > 耐心
-! 教長輩用手機要有的。
+! 形容詞是 patient（有耐心的）。lose patience 是「失去耐心」。
 
 ? **shelter** 是什麼意思？
 @ 其他
 > 收容所、躲雨的地方
-! Ben 幫忙的地方。
+! 常見搭配：an animal shelter（動物收容所）。
 
 ? **bank** 除了「銀行」還有什麼意思？
 @ 其他
 > 河岸
-! 他們坐在河邊吃午餐。
+! the bank of the river 是「河岸」。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：手機雖然方便，卻也讓許多人忘記怎麼和家人好好說話。
 *
 > Although cell phones are convenient, they also make many people forget how to talk with their families.
@@ -59,37 +59,33 @@
 
 ## 拿真題試一次
 
-打開 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)的最後一頁，看英文作文的提示和三張圖。今天只列重點，明天寫。
+打開 [113 年試題](https://www.ceec.edu.tw/files/file_pool/1/0o051427482769341323/02-113%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E7%A7%91%E5%AE%9A%E7%A8%BF.pdf)的最後一頁，看英文作文的提示和三張圖。先看懂每段要回答的事，第二天寫全文。
 
-```quiz 113 年作文：列重點
-? 每一段要回答哪幾件事？各列兩三個重點，再看參考。
-*
-> 第一段：選哪一個問題、為什麼最想解決它。寫一件真的發生過的小事，比說「很困擾」清楚。
-> 第二段：機器人有什麼特質或能力、你和它怎麼分工。「分工」要寫到兩邊各做什麼，這是最容易漏掉的一點。
-> 
-> 例如選第二張圖（在意別人的看法）：發照片前改很多次；答錯一題想一整天。機器人有耐心、會問我問題；我每星期試一件新的小事。
-```
+| 段落 | 要回答的事 |
+|---|---|
+| 第一段 | 選哪一個問題；為什麼最想解決它。用一件發生過的小事說明 |
+| 第二段 | 機器人有什麼特質或能力；你和它怎麼分工，兩邊各做什麼都要寫 |
 
 ## 第二天
 
-```quiz 只看字
+```quiz 單字複習
 ? **vision** 是什麼意思？
 @ 其他
 > 視力
-! 看不清楚小字的老先生。
+! `vis`（看）＋`-ion`。
 
 ? **transport** 是什麼意思？
 @ 動詞
 > 運送
-! 裡面有 `port`，和 export 一樣。
+! `trans-`（轉移）＋`port`（運）。
 
 ? **changeable** 是什麼意思？
 @ 形容詞
 > 多變的、會變的
-! 要隨時帶傘的天氣。
+! change（改變）＋`-able`。
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：不管遇到什麼困難，他從來沒有放棄成為醫生的夢想。
 *
 > No matter what difficulties he faces, he has never given up his dream of becoming a doctor.
@@ -124,7 +120,7 @@
 ```
 
 ```quiz 113 年作文：寫全文
-? 照昨天的重點寫兩段，至少 120 個單詞。用計時器，三十分鐘。寫完再看參考。
+? 寫兩段，至少 120 個單詞，計時三十分鐘。寫完再核對參考。
 *
 > Of the three problems, the one I most want to solve is caring too much about what others think. Before I post a photo, I change it again and again. When I give a wrong answer in class, I think about it for the rest of the day, even though my classmates have already forgotten it. This habit makes me tired, and it has stopped me from trying new things, such as joining the school play.
 > 
@@ -152,24 +148,24 @@
 
 ## 第三天
 
-```quiz 只看字
+```quiz 單字複習
 ? **unlock** 是什麼意思？
 @ 動詞
 > 打開鎖
-! 她用小鑰匙做的事。
+! `un-`（相反）＋lock（鎖）。
 
 ? **content** 說心情的時候是什麼意思？
 @ 形容詞
 > 滿足的
-! 和家人過了累人的一天，心裡卻很好。
+! be content with 是「對……滿足」。
 
 ? **tough** 是什麼意思？
 @ 形容詞
 > 很難的、不容易的
-! 以為很簡單，結果寫不完的考試。
+! 常見搭配：a tough decision（困難的決定）。
 ```
 
-```quiz 找出要改的地方
+```quiz 改錯
 ? She want to be a doctor because she can help people. 哪裡一定要改？
 + want 要改成 wants
 - because 要改成 so
@@ -192,13 +188,13 @@
 ! Yesterday 是過去的時間。
 ```
 
-```quiz 改一改
+```quiz 改寫段落
 ? 把這段改好再寫一次：My family like to travel. Last summer we go to the mountain. It was very fun. We takes many photos.
 *
 > 範例：My family likes to travel. Last summer, we went to the mountains. It was a lot of fun, and we took many photos.
 ```
 
-```quiz 翻一句
+```quiz 中譯英
 ? 把這句翻成英文：如果每個人都願意多走幾步路，街上的車子就會少很多。
 *
 > If everyone is willing to walk a little more, there will be far fewer cars on the street.
@@ -214,7 +210,7 @@
 打開 [114 年試題](https://www.ceec.edu.tw/files/file_pool/1/0p056425554473267580/02-114%E5%AD%B8%E6%B8%AC%E8%8B%B1%E6%96%87%E8%A9%A6%E9%A1%8C.pdf)的最後一頁，看英文作文的提示和兩張圖。
 
 ```quiz 114 年作文
-? 先花五分鐘列重點，再寫兩段，至少 120 個單詞。一共三十分鐘。寫完再看參考。
+? 寫兩段，至少 120 個單詞，含列重點共三十分鐘。寫完再核對參考。
 *
 > When a typhoon day is announced, two very different scenes may appear. In some places, the rain is light, so people rush out to enjoy the extra holiday. Movie theaters are full, and long lines of young people wait to buy tickets and snacks. In other places, however, the storm is terrible. The streets are covered with water, and some people in raincoats still have to ride their scooters to work through the heavy rain.
 > 

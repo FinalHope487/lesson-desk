@@ -1,10 +1,10 @@
 ---
-例字：decision、dangerous、strengthen、friendly、generous、thicken、cautiously、unlock、disappear、replay、preschool、incorrect、honesty、useful、gentle、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
+例字：decision、dangerous、strengthen、friendly、generous、thicken、unlock、disappear、replay、preschool、incorrect、interrupt、prevent、underestimate、distract、import、vision、portable、visitor、report、timid、scarce、gradually、sharpen
 人名：Lisa、Kate、Tony、Amy
 ---
 ## 第一天
 
-```quiz 上一篇的字
+```quiz 單字複習
 ? **decision** 是什麼意思？
 @ 其他
 > 決定
@@ -28,7 +28,7 @@
 ? **generous** 是什麼意思？
 @ 形容詞
 > 大方的、慷慨的
-! 想那個說要免費帶蛋來的 Amy。
+! 常見搭配：a generous gift（大方的禮物）。
 
 ? **thicken** 是什麼意思？
 @ 動詞
@@ -36,7 +36,7 @@
 ! thick 加 `-en`。
 ```
 
-```quiz 新的字
+```quiz 字首和字義
 ? She **unlocked** the door with a small key.
 
 **unlocked** 是什麼意思？
@@ -81,42 +81,40 @@
 ! `in-` 是「不」，correct 是「正確的」。打不通是因為號碼錯了。
 ```
 
-```quiz 再看一次
-? The teacher praised the boy for his **honesty**.
+```quiz 字首和字根
+? The teacher asked us not to **interrupt** when others are speaking.
 
-**honesty** 在句子裡是哪一種字？
-+ 名詞
-- 動詞
-- 形容詞
-- 副詞
-! 前面是 his，是一樣他有的東西。
+**interrupt** 是什麼意思？
++ 打斷
+- 鼓掌
+- 幫忙
+- 模仿
+! `inter-`（在……之間）＋`rupt`（破），在別人說話中間切入，是「打斷」。
 
-? A good map is very **useful** on a long trip.
+? Heavy traffic **prevented** us from arriving on time.
 
-**useful** 在句子裡是哪一種字？
-- 名詞
-- 動詞
-+ 形容詞
-- 副詞
-! `-ful`，在 is very 後面說地圖怎麼樣。
+**prevented** 是什麼意思？
+- 提醒
+- 帶領
+- 允許
++ 使無法、阻止
+! `pre-`（事先）＋`vent`（來）。塞車使我們不能準時到。
 
-? Our dog looks big, but it is **gentle** with babies.
+? Please do not **underestimate** the weather in the mountains. It can change in minutes.
 
-**gentle** 是什麼意思？
-- 很兇的
-+ 溫和的
-- 很害怕的
-- 很好奇的
-! but 把「看起來很大」和後面對比：雖然大，對寶寶很溫和。
+**underestimate** 是什麼意思？
+- 預報
++ 低估
+- 喜歡
+- 拍攝
+! `under-`（不足）＋estimate（估計）。後一句說天氣變化很快，不能低估。
 
-? The floor was wet, so the waiter walked **cautiously** with the hot soup.
+? The noise outside **distracted** him from his homework.
 
-**cautiously** 是什麼意思？
-- 很快地
-- 開心地
-- 大聲地
-+ 小心地
-! 地板濕、端著熱湯，走路要小心。
+**distracted** 是什麼意思？
+@ 動詞
+> 使分心
+! `dis-`（分開）＋`tract`（拉），把注意力拉走。
 ```
 
 > **Swimming Pool**
@@ -179,11 +177,11 @@
 
 ## 第二天
 
-```quiz 第一天的字
+```quiz 單字複習
 ? **unlock** 是什麼意思？
 @ 動詞
 > 打開鎖、開鎖
-! lock 是「鎖」，`un-` 是相反。
+! `un-`（相反）＋lock（鎖）。
 
 ? **disappear** 是什麼意思？
 @ 動詞
@@ -201,7 +199,7 @@
 ! `in-` 是「不」。
 ```
 
-```quiz 換一批字
+```quiz 字根和字義
 ? Japan **imports** most of its oil from other countries.
 
 **imports** 是什麼意思？
@@ -246,7 +244,7 @@
 ! 看起來是 `re-`＋`port`，可是「天氣再運一次」不通。整句在講天氣，是氣象報告。
 ```
 
-```quiz 再遇到一次
+```quiz 字義複習
 ? The **timid** girl spoke so softly that no one could hear her.
 
 **timid** 是什麼意思？
