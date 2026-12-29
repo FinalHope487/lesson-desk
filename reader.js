@@ -173,6 +173,7 @@ function normalize(data, fileName) {
     annotations,
     leadIns,
     quizGroups: normalizeQuizGroups(data.quizGroups),
+    scoreGuide: new Map(Object.entries(data.scoreGuide ?? {}).filter(([, id]) => typeof id === "string")),
     savedAnnotations: new Map(annotations),
     savedAnnotationAliasConflicts: new Set(annotationAliasConflicts),
     savedAnswers: new Map(answers),
@@ -268,6 +269,8 @@ function normalizeQuizGroups(raw) {
     if (!group || !text(group.start) || !Array.isArray(group.questions)) return null;
     const questions = group.questions.map(question => {
       if (!question || !["choice", "essay", "fill", "reveal"].includes(question.type)) return null;
+      // points（配分）、kind（題型，頁尾統計用）只有學測混合題使用
+      const mixed = { points: Number.isFinite(question.points) && question.points > 0 ? question.points : 0, kind: text(question.kind) };
       // parts：題幹中穿插文字、填空格（blank）與作答區（area）時使用，依序渲染。
       const parts = (Array.isArray(question.parts) ? question.parts : []).map(part => {
         if (part?.blank) return { blank: { hint: text(part.blank.hint), unit: text(part.blank.unit) } };
@@ -286,7 +289,7 @@ function normalizeQuizGroups(raw) {
           answers, parts, explanation: text(question.explanation), guidance: text(question.guidance), hint: text(question.hint),
           trackCompletion: question.trackCompletion === true,
           tolerance: Number.isFinite(question.tolerance) && question.tolerance > 0 ? question.tolerance : 0,
-          reference: "", placeholder: "" };
+          reference: "", placeholder: "", ...mixed };
       }
       if (!text(question.prompt) && !parts.length) return null;
       const rawAnswers = (Array.isArray(question.answers) ? question.answers : []).map(text).filter(Boolean);
@@ -311,7 +314,12 @@ function normalizeQuizGroups(raw) {
         type: question.type, title: text(question.title), prompt: text(question.prompt), options,
         multiple: question.multiple === true, answers, parts, explanation: text(question.explanation),
         guidance: text(question.guidance), hint: text(question.hint), reference: text(question.reference), placeholder: text(question.placeholder),
-        trackCompletion: question.trackCompletion === true, short: question.type === "essay" ? text(question.short) : ""
+        trackCompletion: question.trackCompletion === true, short: question.type === "essay" ? text(question.short) : "",
+        // rubric：學生對照參考答案自己勾的給分點；paper：作圖題，畫在紙上，不放作答格
+        ...mixed, paper: question.type === "essay" && question.paper === true,
+        rubric: question.type !== "essay" ? [] : (Array.isArray(question.rubric) ? question.rubric : [])
+          .filter(item => item && text(item.text) && Number.isFinite(item.points) && item.points > 0)
+          .map(item => ({ text: text(item.text), points: item.points }))
       };
     }).filter(Boolean);
     // start：被取代範圍的第一個區塊文字；until（選填）：不被取代的第一個區塊開頭，用於沒有分隔線的題組；
@@ -1350,12 +1358,83 @@ function fillMatches(value, accepted, tolerance) {
   });
 }
 
+// 依配分算一題的得分。多選題照大考中心：n 個選項錯 k 個得 (n−2k)/n，最低 0 分，全部沒選也是 0 分。
+// 說明、計算、作圖題的分數是學生對照給分點自己勾的（ticked 是勾到的項次）。
+function earnedPoints(question, values, ticked = []) {
+  if (question.type === "essay") {
+    return question.rubric.reduce((sum, item, index) => sum + (ticked.includes(String(index)) ? item.points : 0), 0);
+  }
+  if (question.type === "fill") {
+    return question.points * values.filter((value, index) => fillMatches(value, question.answers[index], question.tolerance)).length / question.answers.length;
+  }
+  if (!values.length) return 0;
+  const wrong = question.options.filter(option => values.includes(option.value) !== question.answers.includes(option.value)).length;
+  if (!question.multiple) return wrong ? 0 : question.points;
+  return Math.max(0, question.points * (question.options.length - 2 * wrong) / question.options.length);
+}
+const pointText = value => String(+value.toFixed(1));
+
+// 給分點：寫到的才勾，勾選結果和作答一起保存
+function rubricList(question, name, doc, key, onChange) {
+  const field = element("fieldset", undefined, "quiz-rubric");
+  field.append(element("legend", "對照給分點，寫到的才勾"));
+  const ticked = new Set(doc.answers.get(key) ?? []);
+  question.rubric.forEach((item, index) => {
+    const row = element("label", undefined, "option");
+    const input = element("input");
+    input.type = "checkbox";
+    input.checked = ticked.has(String(index));
+    input.setAttribute("aria-label", `${name} 給分點 ${index + 1}`);
+    input.addEventListener("change", () => {
+      if (input.checked) ticked.add(String(index)); else ticked.delete(String(index));
+      updateAnswer(doc, key, [...ticked]);
+      onChange();
+    });
+    row.append(input, appendMarkdown(element("div"), `${item.text}（${pointText(item.points)} 分）`, true));
+    field.append(row);
+  });
+  return field;
+}
+
+// 頁尾的各題型得分：只算已送出的題組，得分比例最低的題型排在最前面
+function scoreSummary(doc) {
+  const totals = new Map();
+  for (const { gradedKey, questions } of doc.scored) {
+    if (!doc.answers.has(gradedKey)) continue;
+    for (const { question, key } of questions) {
+      const total = totals.get(question.kind) ?? { got: 0, full: 0 };
+      total.got += earnedPoints(question, doc.answers.get(key) ?? [], doc.answers.get(`${key}:rubric`));
+      total.full += question.points;
+      totals.set(question.kind, total);
+    }
+  }
+  return [...totals].filter(([kind]) => kind).sort(([, a], [, b]) => a.got / a.full - b.got / b.full);
+}
+
+function renderScoreSummary(doc) {
+  const section = $("score-summary");
+  if (!section) return;
+  const rows = scoreSummary(doc);
+  section.hidden = !rows.length;
+  section.replaceChildren();
+  if (!rows.length) return;
+  const link = kind => {
+    const lesson = library.get(doc.scoreGuide.get(kind));
+    return lesson ? `[${lesson.title}](#lesson=${lesson.id})` : "";
+  };
+  section.append(element("h2", "各題型得分"));
+  appendMarkdown(section, ["| 題型 | 得分 | 對應的方法 |", "|---|---|---|",
+    ...rows.map(([kind, { got, full }]) => `| ${kind} | ${pointText(got)} / ${pointText(full)} | ${link(kind)} |`)].join("\n"));
+}
+
 // 題組答案留在教材作答資料，隨「下載我的筆記與作答」一起匯出。
 // intro：單題題組緊接在已列入習題的題名之後時，沿用那個題名，不再加「第 1 題」
 function quizGroup(group, doc, anchorKey, exercises, intro) {
   const kinds = new Set(group.questions.map(question => question.type));
   const short = group.questions.every(question => question.short);
   const label = short ? "短答題" : kinds.size > 1 || kinds.has("reveal") ? "題組" : kinds.has("essay") ? "申論題" : kinds.has("fill") ? "填空題" : "選擇題";
+  const pointed = group.questions.some(question => question.points);
+  const gradedKey = `graded:${anchorKey}`;
   const form = element("form", undefined, "annotation-copy is-guide lead-in quiz-group");
   form.noValidate = true;
   form.setAttribute("aria-label", label);
@@ -1391,8 +1470,12 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
       return null;
     }
     doc.answerable?.add(responseKey);
-    const parts = ensureEssayAnswerArea(question);
-    if (parts.length) {
+    const parts = question.paper ? [] : ensureEssayAnswerArea(question);
+    if (question.paper) {
+      appendMarkdown(prompt, question.prompt);
+      item.append(prompt);
+      field = prompt;
+    } else if (parts.length) {
       // 題幹的已知條件只寫在 prompt、版面裡沒有時，要先畫出來
       const squash = text => text.replace(/\s+/g, "");
       if (question.prompt && !squash(parts.map(part => part.text ?? "").join("")).includes(squash(question.prompt))) {
@@ -1488,11 +1571,19 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
   const hasResponse = item => responseValues(item).some(value => value.trim());
   const syncSubmitState = () => {
     for (const item of items) updateAnswer(doc, item.responseKey, responseValues(item));
-    submit.disabled = !items.some(hasResponse);
+    submit.disabled = !items.some(item => item.question.paper || hasResponse(item));
   };
   syncSubmitState();
   const score = element("p", undefined, "quiz-score");
   score.setAttribute("role", "status");
+  if (pointed) doc.scored?.push({ gradedKey, questions: items.map(({ question, responseKey }) => ({ question, key: responseKey })) });
+  const showPoints = () => {
+    const got = items.reduce((sum, item) => sum + earnedPoints(item.question, responseValues(item), doc.answers.get(`${item.responseKey}:rubric`)), 0);
+    const full = items.reduce((sum, { question }) => sum + question.points, 0);
+    score.textContent = `本組得分：${pointText(got)} / ${pointText(full)} 分`;
+    renderScoreSummary(doc);
+  };
+  if (pointed && doc.answers.has(gradedKey)) showPoints();
   const actions = element("div", undefined, "quiz-actions");
   actions.append(submit, score);
   form.append(actions);
@@ -1500,8 +1591,13 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
   const edited = event => {
     syncSubmitState();
     if (event.target.closest(".quiz-completion")) return;
+    if (event.target.closest(".quiz-rubric")) return;
     items.find(item => item.node.contains(event.target))?.slot.replaceChildren();
     score.textContent = "";
+    if (pointed) {
+      updateAnswer(doc, gradedKey, []);
+      renderScoreSummary(doc);
+    }
   };
   form.addEventListener("input", edited);
   form.addEventListener("change", edited);
@@ -1509,9 +1605,17 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
     event.preventDefault();
     syncSubmitState();
     let graded = 0, correct = 0, keyed = 0;
-    for (const { question, field, inputs, slot } of items) {
+    if (pointed) updateAnswer(doc, gradedKey, ["done"]);
+    for (const { question, field, inputs, slot, responseKey, node } of items) {
       let panel;
-      if (question.type === "essay") {
+      if (question.rubric?.length) {
+        panel = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
+        panel.append(element("summary", "參考答案與給分點"),
+          appendMarkdown(element("div", undefined, "quiz-prompt"), [question.reference, question.explanation].filter(Boolean).join("\n\n")),
+          rubricList(question, node.dataset.title, doc, `${responseKey}:rubric`, showPoints));
+        // 還沒寫就先收著，免得只想對前面幾題時看到答案
+        panel.open = inputs.some(input => input.value.trim());
+      } else if (question.type === "essay") {
         if (inputs.some(input => input.value.trim())) {
           if (question.reference) {
             panel = element("details", undefined, "annotation-copy lead-in-answer quiz-feedback");
@@ -1531,6 +1635,8 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
           graded += group.scoreFillPerBlank ? filled : 1;
           correct += group.scoreFillPerBlank ? matches : Number(right);
           panel = right ? feedbackPanel("correct", "答對了", question.explanation)
+            : pointed ? feedbackPanel("incorrect", `正解：${question.parts.filter(part => part.blank)
+              .map((part, i) => [question.answers[i][0], part.blank.unit].filter(Boolean).join(" ")).join("、")}`, question.explanation)
             : feedbackPanel("incorrect", group.scoreFillPerBlank ? `答對 ${matches} / ${inputs.length} 格` : "再想一想",
               question.guidance || "答案還不完全正確，可以修改後重新提交。");
         }
@@ -1544,13 +1650,16 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
           const right = values.length === question.answers.length && values.every(value => question.answers.includes(value));
           if (right) correct++;
           panel = right ? feedbackPanel("correct", "答對了", question.explanation)
+            // 混合題照改考卷的方式：送出就給正解，頁尾的得分才反映第一次的作答
+            : pointed ? feedbackPanel("incorrect", `正解：${question.answers.join("")}，這題得 ${pointText(earnedPoints(question, values))} 分`, question.explanation)
             : feedbackPanel("incorrect", "再想一想", question.guidance || "答案還不完全正確，可以修改後重新提交。");
         }
       }
       const tips = question.short ? answerTips(inputs[0].value, question.short) : [];
       slot.replaceChildren(...tips.map(tip => feedbackPanel("", tip)), ...(panel ? [panel] : []));
     }
-    score.textContent = graded ? `本組得分：${correct} / ${keyed}` : keyed ? "尚未作答。" : "";
+    if (pointed) showPoints();
+    else score.textContent = graded ? `本組得分：${correct} / ${keyed}` : keyed ? "尚未作答。" : "";
   });
   return form;
 }
@@ -2098,14 +2207,15 @@ function render() {
   subtitle.hidden = true;
   $("welcome").hidden = Boolean(doc);
   document.title = doc ? `${doc.title}｜講義桌` : "講義桌";
-  // 英文教材和練習是照順序交錯排的，讀完要能直接走到練習
-  const course = doc?.subject === "英文" ? [...library.values()].filter(item => item.projectId === doc.projectId) : [];
+  // 自寫教材和練習是照順序交錯排的，讀完要能直接走到練習
+  const course = ["學測英文", "學測混合題"].includes(doc?.project) ? [...library.values()].filter(item => item.projectId === doc.projectId) : [];
   const next = course[course.indexOf(doc) + 1];
   $("next-lesson").hidden = !next;
   $("next-lesson").textContent = next ? `下一頁：${next.title}` : "";
   $("next-lesson").onclick = next ? () => openLesson(next) : null;
   if (!doc) return;
   doc.answerable = new Set();
+  doc.scored = [];
   const headings = [];
   const exercises = [];
   const pending = doc.questions.map((question, index) => ({ question, index }));
@@ -2136,6 +2246,13 @@ function render() {
       $("body").append(form);
     }
   }
+  if (doc.scored.length) {
+    const summary = element("section", undefined, "score-summary");
+    summary.id = "score-summary";
+    summary.setAttribute("aria-label", "各題型得分");
+    $("body").append(summary);
+    renderScoreSummary(doc);
+  }
   appendStrayNotes(doc);
   for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
     for (const heading of entries) {
@@ -2155,7 +2272,7 @@ function render() {
 function updateProgress(doc) {
   if (doc.id !== activeId || !doc.answerable) return;
   const done = [...doc.answerable]
-    .filter(key => doc.answers.has(key) || doc.answers.has(`${key}:completed`)).length;
+    .filter(key => [key, `${key}:completed`, `${key}:rubric`].some(name => doc.answers.has(name))).length;
   $("subtitle").textContent = doc.answerable.size ? `已作答 ${done} / ${doc.answerable.size} 題` : "";
   $("subtitle").hidden = !doc.answerable.size;
 }
@@ -2552,6 +2669,14 @@ function revealAnnotationTrigger(event) {
 }
 
 document.addEventListener("click", revealAnnotationTrigger);
+// 教材裡的站內連結：#lesson=教材 ID
+$("lesson").addEventListener("click", event => {
+  const link = event.target.closest?.('a[href^="#lesson="]');
+  const lesson = link && library.get(link.getAttribute("href").slice("#lesson=".length));
+  if (!lesson) return;
+  event.preventDefault();
+  openLesson(lesson);
+});
 $("cancel-note").addEventListener("click", () => $("annotation").close());
 $("annotation").addEventListener("close", () => {
   if ($("annotation").open || !annotationBlock) return;

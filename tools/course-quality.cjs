@@ -31,11 +31,11 @@ function readerRules(root) {
 }
 
 const publicFields = {
-  record: 'annotationAliases conversationId leadIns messages project projectId questions quizGroups restoredAssets source subject title',
+  record: 'annotationAliases conversationId leadIns messages project projectId questions quizGroups restoredAssets scoreGuide source subject title',
   message: 'id role text',
   group: 'count lead questions scoreFillPerBlank start until',
   legacy: 'answers correctOptions feedback options prompt source title tolerance type visibleCorrectOption visibleFeedback',
-  question: 'answers explanation guidance hint multiple options parts placeholder prompt reference short source title tolerance trackCompletion type',
+  question: 'answers explanation guidance hint kind multiple options paper parts placeholder points prompt reference rubric short source title tolerance trackCompletion type',
   option: 'label value',
   part: 'area blank text',
   area: 'hint', blank: 'hint unit',

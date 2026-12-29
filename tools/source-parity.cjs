@@ -547,7 +547,7 @@ async function audit({ lessons, captures = path.join(root, '.course-batch', 'ori
         if (record.source === 'authored') {
           // 本站自寫的教材沒有原頁：改驗原稿的選字與題目，再看畫面上題組齊不齊、有沒有露出記號
           try {
-            result.findings = require('./build-english-lessons.cjs').checkAuthored(id, record).map(text => ({ rule: 'authored', text }));
+            result.findings = require('./authored-lessons.cjs').checkAuthored(id, record).map(text => ({ rule: 'authored', text }));
             await page.evaluate(async lesson => { await openLesson(library.get(lesson)); }, id);
             const missing = await page.evaluate(lesson => {
               const shown = [...document.querySelectorAll('#body .quiz-item')].length;

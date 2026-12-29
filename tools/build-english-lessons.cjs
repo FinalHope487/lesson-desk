@@ -5,16 +5,13 @@
 // 這些教材沒有 ChatGPT 原頁可比對，完成判定（tools/source-parity.cjs）改用這裡的 checkLesson。
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
-const { wrap } = require('./apply-original-cards.cjs');
+const { projectIdOf, publish: publishProject, readMarks, uuid } = require('./authored-lessons.cjs');
 
 const root = path.resolve(__dirname, '..');
 const project = '學測英文';
 const subject = '英文';
-const sha256 = text => createHash('sha256').update(text).digest('hex');
-const projectId = `g-p-${sha256('lesson-desk/english').slice(0, 32)}`;
+const projectId = projectIdOf('english');
 // 篇目 ID 只由篇次決定：改內容不會換 ID，學生存在瀏覽器的作答與註解才接得上
-const uuid = name => sha256(name).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, '$1-$2-$3-$4-$5');
 const pageId = ({ kind, number }) => uuid(`lesson-desk/english/${kind}-${number}`);
 const lessonId = number => pageId({ kind: 'lesson', number });
 
@@ -70,23 +67,10 @@ function readPlan(text) {
 }
 
 function parseQuestion(text, title) {
-  const question = { options: [], blanks: [] };
-  let field;
-  const add = (name, value) => { question[name] = question[name] === undefined ? value : `${question[name]}\n${value}`; field = name; };
-  for (const line of text.split('\n')) {
-    const [, mark, rest] = /^([?+\-=>*!~@])(?: (.*))?$/.exec(line) ?? [];
-    const value = rest ?? '';
-    if (mark === '?') add('prompt', value);
-    else if (mark === '>') add('reference', value);
-    else if (mark === '!') add('explanation', value);
-    else if (mark === '~') add('guidance', value);
-    else if (mark === '*') question.write = true;
-    else if (mark === '@') question.short = value.trim();
-    else if (mark === '=') question.blanks.push(value.split('｜').map(item => item.trim()));
-    else if (mark) question.options.push({ right: mark === '+', label: value });
-    else if (field) question[field] += `\n${line}`;
-    else throw new Error(`題組「${title}」看不懂這一行：${line}`);
-  }
+  const question = readMarks(text, title);
+  question.write = question.flags.includes('*');
+  question.short = question.tags['@']?.[0];
+  question.blanks = question.answers.map(value => value.split('｜').map(item => item.trim()));
   if (!question.prompt) throw new Error(`題組「${title}」有題目沒有題幹`);
   const { prompt, reference, explanation, guidance } = question;
   // 用 > 寫的引文在這裡會被當成參考答案，選擇題和填空題不顯示它，引文就不見了
@@ -289,25 +273,7 @@ function checkAuthored(id, record) {
 }
 
 function publish(plan) {
-  const records = pages().map(page => buildRecord(page, plan));
-  for (const record of records) fs.writeFileSync(path.join(root, 'course-content', `${record.conversationId}.js`), wrap(record, '\n'));
-  const manifestFile = path.join(root, 'chatgpt-course-export-manifest.json');
-  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-  const entry = { name: project, projectId, kind: 'authored', subject, conversationIds: records.map(record => record.conversationId) };
-  const at = manifest.projects.findIndex(item => item.projectId === projectId);
-  if (at < 0) manifest.projects.push(entry); else manifest.projects[at] = entry;
-  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
-  const page = path.join(root, 'index.html');
-  const html = fs.readFileSync(page, 'utf8');
-  fs.writeFileSync(page, html.replace(/(<script id="course-catalog" type="application\/json">)([\s\S]*?)(<\/script>)/, (whole, open, json, close) => {
-    const catalog = JSON.parse(json);
-    catalog.projects = [...catalog.projects.filter(item => item.projectId !== projectId), { project, projectId, subject }];
-    catalog.conversations = [...catalog.conversations.filter(item => item.projectId !== projectId), ...records.map(record => ({
-      conversationId: record.conversationId, title: record.title, project, projectId, subject, version: sha256(JSON.stringify(record)).slice(0, 12) }))];
-    catalog.expected = catalog.conversations.length;
-    return open + JSON.stringify(catalog).replace(/</g, '\\u003c') + close;
-  }));
-  return records;
+  return publishProject(root, { project, projectId, subject, records: pages().map(page => buildRecord(page, plan)) });
 }
 
 function main(args) {

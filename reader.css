@@ -235,6 +235,10 @@ summary { cursor: pointer }
 .quiz-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: 1rem }
 .quiz-score { margin: 0; font-weight: 650; color: var(--accent-strong) }
 .quiz-score:empty { display: none }
+.quiz-group .quiz-rubric { margin-block: .5rem .35rem; padding-block-start: .35rem; border-block-start: 1px solid var(--line) }
+.quiz-rubric legend { float: inline-start; inline-size: 100%; padding: .2rem 0; font-weight: 650 }
+.quiz-rubric .option { clear: both }
+.score-summary { margin-block-start: 2rem }
 .note-edit { font-size: .85rem }
 .quiz fieldset { border: 0; padding: 0; margin: 0 0 .6rem; min-width: 0 }
 .quiz legend { font-weight: 700; padding: 0 0 .4rem }
