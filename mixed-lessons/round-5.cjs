@@ -29,7 +29,7 @@ const ray = svg(420, 270, (() => {
   const center = [210, 130], end = (angle, length, down) => [210 + length * Math.sin(angle * Math.PI / 180), 130 + (down ? 1 : -1) * length * Math.cos(angle * Math.PI / 180)];
   return [`<rect x="60" y="20" width="300" height="110" fill="${'#e3e6eb'}"/>`, line([[60, 130], [360, 130]], { width: 2 }), line([[210, 20], [210, 245]], { color: '#8a919c', dash: '6 5' }),
     arrow(end(-25, 105), center), arrow(center, end(25, 105), { color: colors[0], width: 2.6 }), arrow(center, end(42, 115, true), { color: colors[1], width: 2.6 }),
-    text(158, 52, 'I', { size: 15 }), text(268, 48, '反射', { color: colors[0], weight: 600 }), text(312, 205, '折射', { color: colors[1], weight: 600 }),
+    text(158, 52, 'I', { size: 15 }), text(284, 48, '反射', { color: colors[0], weight: 600 }), text(312, 205, '折射', { color: colors[1], weight: 600 }),
     text(68, 118, '慢波速介質', { anchor: 'start', size: 13 }), text(68, 150, '快波速介質', { anchor: 'start', size: 13 }), text(204, 260, '法線', { size: 13 })].join('');
 })());
 
