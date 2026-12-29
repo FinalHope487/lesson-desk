@@ -338,6 +338,16 @@
         "0b02f48c-77fb-503c-afa3-b9824fb82f04",
         "53c8a04a-e402-31af-c96a-c0c38609d9fc"
       ]
+    },
+    {
+      "name": "學測混合題",
+      "projectId": "g-p-14ae0f302b291918da2be1e946f6acd1",
+      "kind": "authored",
+      "subject": "自然",
+      "conversationIds": [
+        "6bc38ff6-dac3-001d-4fcb-451759fe687d",
+        "bd379ab1-db50-a993-1f36-b08be57e1353"
+      ]
     }
   ]
 }
