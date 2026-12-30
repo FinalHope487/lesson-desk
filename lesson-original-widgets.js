@@ -443,8 +443,18 @@
       }
     }
 
-    // 只改有變的地方，拖滑桿時焦點才不會掉
-    function patch(parentNode, nodes) {
+    // 夜空、暗室這類圖：第一個色塊鋪滿整張圖而且是深色，整張照原色畫
+    function darkStage(node) {
+      const rect = node.tag === "svg" && node.children.find(child => child.tag === "rect");
+      const [, , width, height] = String(rect && node.attrs.viewBox || "").split(/[\s,]+/);
+      const hex = rect && /^#(..)(..)(..)$/.exec(rect.attrs.fill);
+      return Boolean(hex && width && Number(rect.attrs.width) >= width && Number(rect.attrs.height) >= height &&
+        light(hex.slice(1).map(v => parseInt(v, 16))) < 0.05);
+    }
+
+    // 只改有變的地方，拖滑桿時焦點才不會掉。keep：在深色底的圖裡，不換色
+    function patch(parentNode, nodes, keep = false) {
+      const paint = keep ? values => values : toned;
       nodes.forEach((node, i) => {
         let dom = parentNode.childNodes[i];
         const sig = signature(node);
@@ -459,16 +469,16 @@
           return;
         }
         for (const name of dom.getAttributeNames()) if (!(name in node.attrs)) dom.removeAttribute(name);
-        for (const [name, value] of Object.entries(toned(node.attrs, node.tag))) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
+        for (const [name, value] of Object.entries(paint(node.attrs, node.tag))) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
         if (node.class) dom.setAttribute("class", node.class);
-        Object.assign(dom.style, toned(node.style || {}, node.tag));
+        Object.assign(dom.style, paint(node.style || {}, node.tag));
         if (node.on) {
           if (!dom.__on) for (const name of Object.keys(node.on)) dom.addEventListener(name, event => dom.__on[name](event));
           dom.__on = node.on;
         }
         if (node.math) return drawMath(dom, node.math);
         if (node.bind) { dom.__bind = node.bind; bindApp(dom); }
-        patch(dom, node.children);
+        patch(dom, node.children, keep || darkStage(node));
         for (const [name, value] of Object.entries(node.dom || {})) if (dom[name] !== value) dom[name] = value;
       });
       while (parentNode.childNodes.length > nodes.length) parentNode.lastChild.remove();

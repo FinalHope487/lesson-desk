@@ -123,3 +123,28 @@ test('內嵌小程式裡寫死顏色的字，深淺主題都看得清楚', async
     assert.ok((hi + .05) / (lo + .05) >= 4.5, `${theme} canvas ${[r, g, b]}`);
   }
 });
+
+// 夜空、暗室這類圖本來就畫在深色底上：換色會讓底變亮、星星變暗
+test('原本就是深色底的圖，深色主題照原色顯示', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.evaluate(() => {
+    const code = `DIL.render(__dil.jsx("svg", { viewBox: "0 0 320 116" },
+      __dil.jsx("rect", { width: "320", height: "116", rx: "8", fill: "#111827" }),
+      __dil.jsx("g", {}, __dil.jsx("circle", { cx: "80", cy: "47", r: "17", fill: "#fef3c7" })),
+      __dil.jsx("path", { d: "M0 0 L9 9", stroke: "#1d4ed8" }),
+      __dil.jsx("text", { x: "80", y: "88", fill: "#e5eaf1" }, "A 星")));`;
+    document.body.prepend(LessonOriginalWidgets.create({ code, constants: {} }, { title: '測試元件', pick: [''], replace: [] }, () => []));
+  });
+  await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+  const frame = await (await page.$('.lesson-original-widget iframe')).contentFrame();
+  const colors = () => frame.evaluate(() => ['rect', 'circle', 'text'].map(tag => getComputedStyle(document.querySelector(`#app ${tag}`)).fill)
+    .concat(getComputedStyle(document.querySelector('#app path')).stroke));
+  const before = await colors();
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await frame.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 3000 });
+  assert.deepEqual(await colors(), before);
+});
