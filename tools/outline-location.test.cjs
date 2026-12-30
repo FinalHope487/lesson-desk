@@ -109,3 +109,27 @@ for (const scheme of ['light', 'dark']) {
     assert.deepEqual(shown, { text: '理解檢查 3-2｜物質結構與性質', inside: true, marked: true });
   });
 }
+
+test('做完題後在同一節繼續讀內文，看得見的是亮起的小節', async t => {
+  const { page } = await reader(t, 1366, 768);
+  await page.evaluate(() => openLesson([...library.values()].find(item => item.id.startsWith('6b127d86'))));
+  await page.waitForTimeout(500);
+  // 每張題卡剛整張捲過去、但還在同一小節的位置
+  const checked = await page.evaluate(async () => {
+    const wait = () => new Promise(done => setTimeout(done, 120));
+    const hidden = [];
+    let count = 0;
+    for (const form of document.querySelectorAll('#body form.quiz-group')) {
+      window.scrollBy({ top: form.getBoundingClientRect().bottom - 60, behavior: 'instant' });
+      await wait();
+      const marked = [...document.querySelectorAll('#sections [aria-current="location"]')].at(-1);
+      if (document.getElementById(marked.hash.slice(1)).getBoundingClientRect().top > form.getBoundingClientRect().top) continue;
+      count++;
+      const box = marked.closest('.side-slot').getBoundingClientRect(), at = marked.getBoundingClientRect();
+      if (at.top < box.top - 1 || at.bottom > box.bottom + 1 || document.querySelector('#exercise-links li > a[aria-current]')) hidden.push(marked.textContent);
+    }
+    return { count, hidden };
+  });
+  assert.ok(checked.count > 0);
+  assert.deepEqual(checked.hidden, []);
+});

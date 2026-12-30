@@ -78,3 +78,21 @@ test('題卡標題和右側清單一致，舊作答照常出現', async t => {
   assert.deepEqual(await keys(), saved);
   assert.equal(await page.locator('#body .quiz-group input[type=radio]').first().isChecked(), true);
 });
+
+test('章節標題和底下的題卡用同一個編號；沒有主題的「第 n 題」歸給那一組', async t => {
+  const page = await reader(t);
+  const outline = title => page.evaluate(async title => {
+    await openLesson([...library.values()].find(item => item.title.includes(title)));
+    const texts = selector => [...document.querySelectorAll(selector)].map(node => node.textContent.trim());
+    return { heads: texts('#body h2, #body h3').filter(text => /^理解檢查/.test(text)), sections: texts('#sections a').filter(text => /^理解檢查/.test(text)), list: texts('#exercise-links li > a') };
+  }, title);
+  const plate = await outline('板塊構造');
+  assert.deepEqual(plate.heads.slice(0, 5), ['理解檢查 1', '理解檢查 1-1', '理解檢查 1-2', '理解檢查 2（多選）', '理解檢查 2']);
+  assert.deepEqual(plate.sections, ['理解檢查 1', '理解檢查 2（多選）', '理解檢查 3']);
+  assert.deepEqual(plate.list.slice(0, 6), ['理解檢查 1-1', '理解檢查 1-2', '理解檢查 2', '理解檢查 3-1', '理解檢查 3-2', '理解檢查 3-3']);
+  // 段落標題和它唯一的題卡同名時，清單只留一列；半形括號前保留空格
+  const circular = await outline('等速圓周運動');
+  assert.equal(new Set(circular.list).size, circular.list.length, circular.list.join('、'));
+  const [spaced] = await page.evaluate(() => exerciseTitles([{ text: '第 1 題｜旋轉物體 (中等)', section: 's', card: true }]));
+  assert.equal(spaced.card, '第 1 題｜旋轉物體 (中等)');
+});

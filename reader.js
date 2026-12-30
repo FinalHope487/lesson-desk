@@ -1913,6 +1913,9 @@ function markLocation(reveal) {
   let exercise = read("#exercise-links li > a").filter(item => passed(item.node)).at(-1);
   // 已經讀到後面的章節，前一節的習題就不算目前位置；捲到最底固定亮最後一題
   if (exercise && section && !(bottom && !locationPin) && section.node !== exercise.node && precedes(exercise.node, section.node)) exercise = undefined;
+  // 題卡已經整張捲過去，就是回到內文了
+  const card = exercise?.node.closest("form, .quiz-item");
+  if (card && !locationPin && !bottom && (card.closest("form") ?? card).getBoundingClientRect().bottom <= line) exercise = undefined;
   const chapter = read("#exercise-links summary a").find(item => chain.some(entry => entry.node === item.node));
   const marked = [...chain, chapter, exercise].filter(Boolean).map(item => item.link);
   for (const link of document.querySelectorAll('#sections a, #exercise-links a')) {
@@ -2020,7 +2023,7 @@ function splitNote(text) {
 
 function composedTitle(label, topic, note) {
   const list = !topic ? label : /^[（(]/.test(topic) ? label + topic : `${label}｜${topic}`;
-  return { card: list + note, list, topic };
+  return { card: list + (note.startsWith("(") ? ` ${note}` : note), list, topic };
 }
 
 function parseCheck(text) {
@@ -2071,9 +2074,9 @@ function exerciseTitles(entries) {
   const checks = entries.map(entry => {
     const near = previous?.section === entry.section ? previous : undefined;
     let check = parseCheck(entry.text.trim());
-    // 沒有題名的題卡接在段落標題「理解檢查」或同組前一題後面，就是那一組的題目
+    // 沒有主題的題卡接在段落標題「理解檢查」或同組前一題後面，就是那一組的題目
     let joined = false;
-    if (!check && entry.untitled && near && (!near.card || near.joined)) {
+    if (!check && (entry.untitled || /^第\s*\d+\s*題$/.test(entry.text.trim())) && near && (!near.card || near.joined)) {
       const ordinal = /第\s*(\d+)\s*題/.exec(entry.text);
       if (ordinal) {
         check = { kind: near.kind, group: near.group, number: Number(ordinal[1]), topic: "", note: "" };
@@ -2171,8 +2174,11 @@ function renderOutline(headings, exercises) {
   const chapters = headings.filter((heading, index) => !depths[index] && !parseCheck(heading.text) && !chapterName(heading.text))
     .map(heading => ({ heading, node: document.getElementById(heading.id) })).filter(item => item.node);
   const groups = new Map();
-  for (const exercise of exercises) {
+  for (const [index, exercise] of exercises.entries()) {
     const node = document.getElementById(exercise.id);
+    // 段落標題底下唯一的題卡和它同名：清單留標題那一列
+    const before = exercises[index - 1];
+    if (before?.text === exercise.text && !/^exercise-(?:item|quiz)-/.test(before.id)) continue;
     const chapter = chapters.filter(item => item.node === node || item.node.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)?.heading;
     let list = chapter ? groups.get(chapter) : $("exercise-links");
     if (!list) {
@@ -2202,7 +2208,11 @@ function restoreSourceTitles(root) {
 // 依畫面順序套用：回傳右側清單要用的文字
 function nameExercises(exercises, headings) {
   const marks = headings.map(heading => [heading, document.getElementById(heading.id)]).filter(([, node]) => node);
-  const entries = exercises.map(exercise => {
+  // 寫成「理解檢查 A」的章節標題也要編號，和底下的題卡才對得上
+  const listed = new Set(exercises.map(exercise => exercise.id));
+  const checks = marks.filter(([heading]) => !listed.has(heading.id) && parseCheck(heading.text)).map(([heading]) => ({ id: heading.id, text: heading.text }));
+  const entries = [...exercises, ...checks].filter(exercise => document.getElementById(exercise.id)).sort((a, b) =>
+    document.getElementById(a.id).compareDocumentPosition(document.getElementById(b.id)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).map(exercise => {
     const node = document.getElementById(exercise.id);
     const title = node?.querySelector("legend") ?? node;
     const section = marks.filter(([, mark]) => mark === node || mark.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)?.[0].id;
