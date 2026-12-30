@@ -484,7 +484,8 @@
     // 本頁切換主題：重畫一次換色，不重新載入框。小程式的框再轉一手
     const sendTheme = target => target.contentWindow && target.contentWindow.postMessage({ app: "theme", dark: dark() }, "*");
     addEventListener("message", event => {
-      if (event.source !== parent || event.data?.widget !== "theme") return;
+      // 主題沒變就不重畫
+      if (event.source !== parent || event.data?.widget !== "theme" || event.data.dark === dark()) return;
       document.documentElement.dataset.theme = event.data.dark ? "dark" : "light";
       update();
       for (const app of document.querySelectorAll("iframe.app")) sendTheme(app);

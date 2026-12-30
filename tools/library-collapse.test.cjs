@@ -105,6 +105,8 @@ test('手機寬度仍開抽屜、寬螢幕仍三欄，收合記錄不影響它�
   assert.equal(await page.evaluate(() => document.getElementById('navigation-dialog').open), true);
   assert.equal(await page.isVisible('#navigation-dialog #library-search'), true);
   await page.click('#close-navigation');
+  // close 事件晚一步才到：等清單搬回原位再往下
+  await page.waitForSelector('#library-slot #library-search', { state: 'attached' });
 
   await page.setViewportSize({ width: 1280, height: 800 });
   const wide = await layout(page);
