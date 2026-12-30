@@ -6,7 +6,7 @@ const library = new Map();
 const sourceLabel = { user: "原始提問", assistant: "教材回覆" };
 const catalogGroupState = new Map();
 const catalogProjects = [];
-const courseSubjects = new Map([["數學", "高中數學"], ["英文", "學測英文"], ["自然", "高中自然"], ["物理", "高中物理"], ["化學", "高中化學"], ["生物", "高中生物"], ["地球科學", "高中地球科學"]]);
+const courseSubjects = new Map([["數學", "高中數學"], ["英文", "學測英文"], ["自然", "高中自然"], ["物理", "高中物理"], ["化學", "高中化學"], ["生物", "高中生物"], ["地球科學", "高中地球科學"], ["國文", "學測國文"]]);
 const conversationIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 let activeId;
 let requestedLesson;
@@ -368,7 +368,8 @@ function normalizeQuestion(question) {
 
 function asMath(tex, block = false) {
   const wrapper = element(block ? "div" : "span", undefined, block ? "formula block" : "formula");
-  const source = tex.trim();
+  // 匯出殘留的 <escape> 外殼：只留裡面的字，否則整串標籤會顯示在畫面上
+  const source = tex.replace(/<escape>([\s\S]*?)<\/escape>/g, "$1").trim();
   // \text{…} 是純文字，整段當一個記號；\mathrm{…} 內仍是數學（H_2O、m/s^2），所以拆開逐一解析。
   const tokens = source.match(/\\(?:begin|end)\{[a-zA-Z*]+\}|\\text\{[^{}]*\}|\\[a-zA-Z]+|\\.|[^\s]/gu) ?? [];
   const symbols = { "\\Delta": "Δ", "\\theta": "θ", "\\alpha": "α", "\\beta": "β", "\\pi": "π",

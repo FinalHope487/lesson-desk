@@ -116,3 +116,12 @@ test('插了版面標記之後，元件仍插在原來的段落旁', async t => 
   assert.equal(after[at(second)].text, '上下排就好');
   assert.equal(after[at(second) + 1].text, '結尾段落。');
 });
+
+test('公式裡匯出殘留的 escape 標籤不顯示，窄欄不因此超出', async t => {
+  const page = await reader(t, 587);
+  const shown = await page.evaluate(() => {
+    const node = asMath('W<escape><</escape>0');
+    return node.textContent;
+  });
+  assert.equal(shown, 'W<0');
+});
