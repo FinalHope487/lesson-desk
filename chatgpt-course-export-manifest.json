@@ -355,6 +355,15 @@
         "d1754d4a-728a-7761-0d99-255a86f73476",
         "0b28b785-66dd-2475-bc3a-c370d0e6c92f"
       ]
+    },
+    {
+      "name": "學測國文（國綜）",
+      "projectId": "g-p-51c7621cab4e3c26cf190d5939d94aae",
+      "kind": "authored",
+      "subject": "國文",
+      "conversationIds": [
+        "e08d06c6-d0b1-5b47-9e88-deade92d0f55"
+      ]
     }
   ]
 }
