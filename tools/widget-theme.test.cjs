@@ -1,0 +1,125 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+// 寫死淺色的原頁元件：白卡、深色字、次要字、按鈕和自己的圖
+const code = `DIL.render(__dil.jsx(() => {
+  const [count, setCount] = DIL.useState(0);
+  return __dil.jsx("card", {},
+    __dil.jsx("text", { color: "default" }, "目前次數：" + count),
+    __dil.jsx("caption", {}, "次要說明"),
+    __dil.jsx("text", { color: "#d97706" }, "橘色強調字"),
+    __dil.jsx("button", { onClick: () => setCount(count + 1) }, "加一"),
+    __dil.jsx("button", { variant: "outline" }, "重設"),
+    __dil.jsx("svg", { viewBox: "0 0 100 40" },
+      __dil.jsx("rect", { x: "0", y: "0", width: "100", height: "40", fill: "#f8fafc", stroke: "#cbd5e1" }),
+      __dil.jsx("text", { x: "10", y: "25", fill: "#334155" }, "圖中文字")),
+    __dil.jsx("svg", { viewBox: "0 0 100 40" },
+      __dil.jsx("defs", {}, __dil.jsx("pattern", { id: "rock", width: "10", height: "10", patternUnits: "userSpaceOnUse" },
+        __dil.jsx("rect", { width: "10", height: "10", fill: "#9ca3af" }))),
+      __dil.jsx("rect", { x: "0", y: "0", width: "100", height: "40", fill: "url(#rock)" }),
+      // 外接矩形蓋到字、實際填色沒蓋到的三角形不算底色
+      __dil.jsx("polygon", { points: "0,40 100,40 100,0", fill: "#e2e8f0" }),
+      __dil.jsx("text", { id: "layer", x: "10", y: "25", fill: "#334155" }, "紋理上的字")));
+}, {}));`;
+
+// 框內每段文字和它背後底色的對比
+const measure = () => {
+  const rgb = value => value.match(/[\d.]+/g).map(Number);
+  const light = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  const back = node => {
+    for (; node; node = node.parentElement) {
+      const color = rgb(getComputedStyle(node).backgroundColor);
+      if (color[3] !== 0) return color;
+    }
+  };
+  const ratio = (a, b) => (Math.max(light(a), light(b)) + .05) / (Math.min(light(a), light(b)) + .05);
+  const texts = [...document.querySelectorAll('#app div, #app button')].filter(node => [...node.childNodes].some(child => child.nodeType === 3 && child.nodeValue.trim()));
+  const svg = ratio(rgb(getComputedStyle(document.querySelector('#app svg text')).fill), rgb(getComputedStyle(document.querySelector('#app svg rect')).fill));
+  // 紋理色塊的底色是紋理裡那塊 rect
+  const layer = ratio(rgb(getComputedStyle([...document.querySelectorAll('#app svg text')].at(-1)).fill), [156, 163, 175]);
+  return { page: light(back(document.body)), lowest: Math.min(svg, layer, ...texts.map(node => ratio(rgb(getComputedStyle(node).color), back(node)))),
+    card: rgb(getComputedStyle(document.querySelector('#app > div')).backgroundColor), text: document.querySelector('#app').textContent };
+};
+
+test('原頁元件跟著網站主題換色，切換時不重新載入、操作狀態保留', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.evaluate(code => {
+    const figure = LessonOriginalWidgets.create({ code, constants: {} }, { title: '測試元件', pick: ['>'], replace: [] }, () => []);
+    document.body.prepend(figure);
+  }, code);
+  await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+  const frame = await (await page.$('.lesson-original-widget iframe')).contentFrame();
+  await frame.getByRole('button', { name: '加一' }).click();
+  await frame.evaluate(() => { window.kept = true; });
+  const before = await frame.evaluate(measure);
+  assert.ok(before.page > .8 && before.lowest >= 4.5, JSON.stringify(before));
+
+  for (const dark of [true, false, true]) {
+    await page.evaluate(dark => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; }, dark);
+    await frame.waitForFunction(dark => document.documentElement.dataset.theme === (dark ? 'dark' : 'light'), dark, { timeout: 3000 });
+    const shown = await frame.evaluate(measure);
+    assert.ok(dark ? shown.page < .1 : shown.page > .8, JSON.stringify(shown));
+    assert.ok(shown.lowest >= 4.5, JSON.stringify(shown));
+    // 白卡換成網站的紙色（深色是藍黑），不是中性灰
+    (dark ? [23, 31, 46] : [255, 255, 255]).forEach((v, i) => assert.ok(Math.abs(shown.card[i] - v) <= 3, JSON.stringify(shown.card)));
+    assert.match(shown.text, /目前次數：1/);
+    assert.equal(await frame.evaluate(() => window.kept), true, '框沒有重新載入');
+  }
+  assert.equal(await page.getAttribute('.lesson-original-widget iframe', 'sandbox'), 'allow-scripts');
+});
+
+test('暗色時新載入的元件一開始就是暗色', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'dark' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.evaluate(code => document.body.prepend(LessonOriginalWidgets.create({ code, constants: {} }, { title: '測試元件', pick: ['>'], replace: [] }, () => [])), code);
+  await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+  const shown = await (await (await page.$('.lesson-original-widget iframe')).contentFrame()).evaluate(measure);
+  assert.ok(shown.page < .1 && shown.lowest >= 4.5, JSON.stringify(shown));
+});
+
+// 內嵌小程式是框裡的另一個框：寫死的淺字在兩種底色上也要看得清楚
+test('內嵌小程式裡寫死顏色的字，深淺主題都看得清楚', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.evaluate(() => {
+    const app = { title: '小程式', html: '<span style="color:#e49a32">磁場</span> <span style="color:#64748b">說明</span><canvas width="60" height="30"></canvas>' +
+      '<script>(function draw() { const g = document.querySelector("canvas").getContext("2d"); g.clearRect(0, 0, 60, 30); g.font = "28px sans-serif"; g.fillStyle = "#f59e0b"; g.fillText("\u2588\u2588", 0, 26); requestAnimationFrame(draw); })()</' + 'script>' };
+    const code = 'DIL.render(__dil.jsx("__chatgptClientDefinedWidget", { invocationId: "a" }));';
+    document.body.prepend(LessonOriginalWidgets.create({ code, constants: {}, apps: { a: app } }, { title: '測試元件', pick: [''], replace: [] }, () => []));
+  });
+  await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+  const outer = await (await page.$('.lesson-original-widget iframe')).contentFrame();
+  const app = await (await outer.waitForSelector('iframe.app')).contentFrame();
+  for (const [theme, paper] of [['light', [255, 255, 255]], ['dark', [23, 31, 46]], ['light', [255, 255, 255]]]) {
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    await app.waitForFunction(theme => (document.documentElement.dataset.theme || 'light') === theme, theme, { timeout: 3000 });
+    const lowest = await app.evaluate(paper => {
+      const light = rgb => rgb.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      return Math.min(...[...document.querySelectorAll('#root span')].map(node => {
+        const text = light(getComputedStyle(node).color.match(/[\d.]+/g).slice(0, 3).map(Number));
+        return (Math.max(text, light(paper)) + .05) / (Math.min(text, light(paper)) + .05);
+      }));
+    }, paper);
+    assert.ok(lowest >= 4.5, `${theme} ${lowest}`);
+    // canvas 上畫的字量不到樣式，直接取畫出來的點
+    await app.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const [r, g, b] = await app.evaluate(() => [...document.querySelector('canvas').getContext('2d').getImageData(8, 16, 1, 1).data]);
+    const luminance = rgb => rgb.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+    const [hi, lo] = [luminance([r, g, b]), luminance(paper)].sort((x, y) => y - x);
+    assert.ok((hi + .05) / (lo + .05) >= 4.5, `${theme} canvas ${[r, g, b]}`);
+  }
+});

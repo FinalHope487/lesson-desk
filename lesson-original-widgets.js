@@ -289,20 +289,39 @@
       const effects = [];
       globalThis.__bindings = {};
       globalThis.__effect = run => { effects.push(run); run(); };
+      // canvas 上的字改不到樣式：畫的當下對比不到 4.5 就換成黑或白，動畫下一格就跟上主題
+      const canvas = CanvasRenderingContext2D.prototype;
+      const fillText = canvas.fillText;
+      canvas.fillText = function (...args) {
+        const color = this.fillStyle;
+        const hex = typeof color === "string" && /^#(..)(..)(..)$/.exec(color);
+        if (hex) {
+          const text = light(hex.slice(1).map(v => parseInt(v, 16))), back = light(dark() ? [23, 31, 46] : [255, 255, 255]);
+          if ((Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05) < 4.5) this.fillStyle = dark() ? "#fff" : "#000";
+        }
+        fillText.apply(this, args);
+        this.fillStyle = color;
+      };
       addEventListener("message", event => {
-        if (event.source !== parent || event.data?.app !== "bind") return;
-        Object.assign(globalThis.__bindings, event.data.values);
-        effects.forEach(run => run());
+        if (event.source !== parent) return;
+        if (event.data?.app === "theme") document.documentElement.dataset.theme = event.data.dark ? "dark" : "light";
+        else if (event.data?.app === "bind") {
+          Object.assign(globalThis.__bindings, event.data.values);
+          effects.forEach(run => run());
+        } else return;
+        legible("#root *");
       });
       addEventListener("error", event => parent.postMessage({ app: "error", message: event.message }, "*"));
       addEventListener("load", () => {
+        legible("#root *");
         const send = () => parent.postMessage({ app: "height", height: document.getElementById("root").getBoundingClientRect().height }, "*");
         new ResizeObserver(send).observe(document.getElementById("root"));
         send();
       });
     }).toString();
     const appHtml = html => `<!doctype html><meta charset="utf-8"><style>:root{--viz-text:#15243a;--viz-muted:#526078;--viz-card:#fff;--viz-series-1:#2449a5;--viz-series-2:#b45309;--viz-series-3:#166534;--viz-series-4:#7e22ce}` +
-      `body{margin:0;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:#15243a}button{min-height:44px;min-width:44px;font:inherit;cursor:pointer}</style><script>(${appStart})()</` + `script><div id="root">${html}</div>`;
+      `:root[data-theme=dark]{color-scheme:dark;--viz-text:#e7edf8;--viz-muted:#aab7cd;--viz-card:#171f2e;--viz-series-1:#a9c1ff;--viz-series-2:#ffa56b;--viz-series-3:#5fd9bb;--viz-series-4:#d9a6ff}` +
+      `body{margin:0;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:var(--viz-text)}button{min-height:44px;min-width:44px;font:inherit;cursor:pointer}</style><script>const dark=${dark};const channels=${channels};const light=${light};const over=${over};${backdrop};${legible};(${appStart})()</` + `script><div id="root">${html}</div>`;
     const bindApp = dom => dom.contentWindow && dom.contentWindow.postMessage({ app: "bind", values: dom.__bind }, "*");
     addEventListener("message", event => {
       const app = event.data?.app && [...document.querySelectorAll("iframe.app")].find(item => item.contentWindow === event.source);
@@ -310,6 +329,7 @@
       if (event.data.app === "error") note(event.data.message);
       if (event.data.app === "height" && Number.isFinite(event.data.height)) {
         app.style.height = `${Math.min(Math.ceil(event.data.height), 2000)}px`;
+        sendTheme(app);
         bindApp(app);
       }
     });
@@ -335,6 +355,94 @@
       }
     });
 
+    // 原頁元件的顏色是照淺色底寫死的。暗色時在寫進畫面這一步依用途換色，元件自己的狀態不受影響
+    const dark = () => document.documentElement.dataset.theme === "dark";
+    function shade(color, role) {
+      let parts;
+      const hex = /^#([0-9a-f]{3,8})$/i.exec(color);
+      if (hex) {
+        const digits = hex[1].length < 6 ? [...hex[1]].map(c => c + c).join("") : hex[1];
+        parts = [0, 2, 4, 6].map(i => i < digits.length ? parseInt(digits.slice(i, i + 2), 16) : 255);
+      } else if (color === "white" || color === "black") parts = color === "white" ? [255, 255, 255, 255] : [0, 0, 0, 255];
+      else {
+        const list = color.match(/[\d.]+/g);
+        if (!list || list.length < 3) return color;
+        parts = [...list.slice(0, 3).map(Number), Math.round(Number(list[3] ?? 1) * 255)];
+      }
+      const [r, g, b] = parts.map(v => v / 255);
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let l = (max + min) / 2;
+      let sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+      const hue = !d ? 0 : 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+      // 字與線條：深的調亮，原本就淺的（色塊上的白字）不動。底色：淺的壓深，深色小圖形調成中間調
+      if (role === "text") { if (l >= 0.75) return color; l = Math.max(0.72, 1 - l * 0.6); }
+      else if (role === "border") { if (l < 0.6) return color; l = 0.32; sat *= 0.5; }
+      // 白與灰白的卡片底換成網站的深色紙色（#171f2e 的色相），不用中性灰
+      else if (l > 0.72 && d < 0.08) return `hsl(219 33% ${(13.5 + (1 - l) * 50).toFixed(1)}% / ${(parts[3] / 255).toFixed(3)})`;
+      else if (l > 0.72) { l = 0.13 + (1 - l) * 0.5; sat *= 0.6; }
+      else if (l < 0.35) l = 0.55;
+      else return color;
+      return `hsl(${hue.toFixed(0)} ${(sat * 100).toFixed(0)}% ${(l * 100).toFixed(0)}% / ${(parts[3] / 255).toFixed(3)})`;
+    }
+    const tone = (value, role) => dark() && typeof value === "string"
+      ? value.replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi, color => shade(color, role)) : value;
+    const roleOf = (name, tag) => /^(?:color)$/.test(name) || /^(?:fill|stroke)$/.test(name) && /^(?:text|tspan)$/.test(tag) ? "text"
+      : name === "stroke" ? "text" : /^border/.test(name) ? "border" : /^(?:background|backgroundColor|fill|stop-color)$/.test(name) ? "back" : null;
+    const toned = (values, tag) => Object.fromEntries(Object.entries(values).map(([name, value]) => {
+      const role = roleOf(name, tag);
+      return [name, role ? tone(value, role) : value];
+    }));
+
+    // 寫死的橘、青、藍字和色塊上的白字，有些對比不到 4.5：只把不到的改成黑或白
+    const channels = value => (value.match(/[\d.]+/g) || []).map(Number);
+    const light = color => color.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const over = (top, under, alpha) => under.map((v, i) => top[i] * alpha + v * (1 - alpha));
+    function backdrop(node) {
+      const layers = [];
+      for (; node; node = node.parentElement) {
+        const color = channels(getComputedStyle(node).backgroundColor);
+        if (color.length >= 3 && color[3] !== 0) layers.push(color);
+        if (color.length === 3) break;
+      }
+      // 內嵌小程式的框是透明的，底下是外框的紙色
+      return layers.reverse().reduce((under, color) => over(color, under, color[3] ?? 1), dark() ? [23, 31, 46] : [255, 255, 255]);
+    }
+    function legible(selector) {
+      for (const node of document.querySelectorAll(selector)) {
+        if (![...node.childNodes].some(child => child.nodeType === 3 && child.nodeValue.trim())) continue;
+        if (node.closest("math,.math,button:disabled,option")) continue;
+        const svg = node.namespaceURI === "http://www.w3.org/2000/svg";
+        const property = svg ? "fill" : "color";
+        // 先還原上次改的，顏色或主題變了才不會沿用舊答案
+        if (node.__own !== undefined) { node.style[property] = node.__own; delete node.__own; }
+        const text = channels(getComputedStyle(node)[property]);
+        if (text.length < 3) continue;
+        let under = backdrop(svg ? node.closest("svg").parentElement : node);
+        if (svg) {
+          const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+          // 畫在字前面、蓋住字中心的色塊就是它的底色
+          for (const shape of node.closest("svg").querySelectorAll("rect,circle,ellipse,polygon")) {
+            if (shape.closest("defs,marker") || !(shape.compareDocumentPosition(node) & 4)) continue;
+            // 用實際填色範圍判斷：斜的岩層外接矩形會蓋到隔壁的字
+            const matrix = shape.getScreenCTM();
+            if (!matrix || !shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix.inverse()))) continue;
+            const style = getComputedStyle(shape);
+            // 紋理填色讀不出顏色：用紋理裡墊底的那塊
+            const ref = /url\("?(#[^")]+)/.exec(style.fill);
+            const base = ref && shape.closest("svg").querySelector(`${ref[1]} rect`);
+            const color = ref && !base ? [] : channels(base ? getComputedStyle(base).fill : style.fill);
+            if (color.length >= 3) under = over(color, under, (color[3] ?? 1) * style.fillOpacity * style.opacity);
+          }
+        }
+        const back = light(under);
+        const shown = light(over(text, under, text[3] ?? 1));
+        if ((Math.max(shown, back) + 0.05) / (Math.min(shown, back) + 0.05) >= 4.5) continue;
+        node.__own = node.style[property];
+        node.style[property] = (back + 0.05) / 0.05 >= 1.05 / (back + 0.05) ? "#000" : "#fff";
+      }
+    }
+
     // 只改有變的地方，拖滑桿時焦點才不會掉
     function patch(parentNode, nodes) {
       nodes.forEach((node, i) => {
@@ -351,9 +459,9 @@
           return;
         }
         for (const name of dom.getAttributeNames()) if (!(name in node.attrs)) dom.removeAttribute(name);
-        for (const [name, value] of Object.entries(node.attrs)) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
+        for (const [name, value] of Object.entries(toned(node.attrs, node.tag))) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
         if (node.class) dom.setAttribute("class", node.class);
-        Object.assign(dom.style, node.style || {});
+        Object.assign(dom.style, toned(node.style || {}, node.tag));
         if (node.on) {
           if (!dom.__on) for (const name of Object.keys(node.on)) dom.addEventListener(name, event => dom.__on[name](event));
           dom.__on = node.on;
@@ -370,7 +478,17 @@
       const wanted = new Set(pick || []);
       const all = entries(root, "", []);
       patch(document.getElementById("app"), all.filter(entry => wanted.has(entry.at)).flatMap(entry => expand(entry.value, {}, entry.at)));
+      legible("#app *");
     }
+
+    // 本頁切換主題：重畫一次換色，不重新載入框。小程式的框再轉一手
+    const sendTheme = target => target.contentWindow && target.contentWindow.postMessage({ app: "theme", dark: dark() }, "*");
+    addEventListener("message", event => {
+      if (event.source !== parent || event.data?.widget !== "theme") return;
+      document.documentElement.dataset.theme = event.data.dark ? "dark" : "light";
+      update();
+      for (const app of document.querySelectorAll("iframe.app")) sendTheme(app);
+    });
 
     // 產生資料用：每個頂層元素各畫一次，回報文字與用到的控制項
     window.__describe = () => entries(root, "", []).map(entry => {
@@ -408,29 +526,38 @@
     new ResizeObserver(sendHeight).observe(document.getElementById("app"));
   }
 
-  const css = `html{color-scheme:light}body{margin:0;font:16px/1.75 system-ui,"Microsoft JhengHei",sans-serif;color:#15243a;background:#fff;overflow-wrap:anywhere}
+  const css = `html{color-scheme:light;--ink:#15243a;--muted:#526078;--line:#d9e0ea;--paper:#fff;--accent:#2449a5;--on-accent:#fff;--focus:#3a62c8}
+html[data-theme=dark]{color-scheme:dark;--ink:#e7edf8;--muted:#aab7cd;--line:#34445d;--paper:#171f2e;--accent:#a9c1ff;--on-accent:#111b30;--focus:#9dbaff}
+svg{color:var(--ink)}html[data-theme=dark] svg{fill:currentColor}body{margin:0;font:16px/1.75 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}
 #app{display:flex;flex-direction:column;gap:12px;padding:12px}
-h2,h3,h4{margin:4px 0 0;line-height:1.4}ul,ol{margin:0}hr{border:0;border-top:1px solid #d9e0ea;width:100%}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d9e0ea;padding:6px 10px;text-align:left}
+h2,h3,h4{margin:4px 0 0;line-height:1.4}ul,ol{margin:0}hr{border:0;border-top:1px solid var(--line);width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.grid.c1{grid-template-columns:1fr}.grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:520px){.grid.grid{grid-template-columns:1fr}}
-.btn{font:inherit;min-height:44px;padding:6px 16px;border-radius:9px;border:1px solid #2449a5;background:#2449a5;color:#fff;cursor:pointer;align-self:flex-start}
-.btn.outline{background:#fff;color:#2449a5}.btn.wide{align-self:stretch}.btn:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #3a62c8;outline-offset:2px}.segmented{display:flex;flex-wrap:wrap;gap:6px}
-input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{display:flex;justify-content:space-between;gap:8px;font-size:.85em;color:#526078}input[type=text],textarea,select{font:inherit;padding:8px;border:1px solid #d9e0ea;border-radius:8px;box-sizing:border-box;max-width:100%}
+.btn{font:inherit;min-height:44px;padding:6px 16px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;align-self:flex-start}
+.btn.outline{background:var(--paper);color:var(--accent)}.btn.wide{align-self:stretch}.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.segmented{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{display:flex;justify-content:space-between;gap:8px;font-size:.85em;color:var(--muted)}input[type=text],textarea,select{color:var(--ink);background:var(--paper);font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;max-width:100%}
 .choice{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:8px 0;min-height:44px;box-sizing:border-box}.choice input{width:18px;height:18px;margin-top:5px;flex:none}
 .press{font:inherit;color:inherit;background:none;border:0;padding:4px;min-width:24px;min-height:24px;cursor:pointer;text-align:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
-.missing{border:1px dashed #d9e0ea;color:#526078;border-radius:8px;padding:8px;font-size:.9em}.math{overflow-x:auto;overflow-y:hidden}iframe.app{width:100%;border:0;display:block}`;
+.missing{border:1px dashed var(--line);color:var(--muted);border-radius:8px;padding:8px;font-size:.9em}.math{overflow-x:auto;overflow-y:hidden}iframe.app{width:100%;border:0;display:block}`;
 
   const inline = text => text.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
   const ownSafe = /^function __dilSafe\(evaluate,failureValue\)\{try\{return evaluate\(\)\}catch\{return failureValue\}\}/;
 
-  function frameHtml(record, pick) {
-    return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+  function frameHtml(record, pick, theme) {
+    return `<!doctype html><html lang="zh-Hant"${theme === "dark" ? ' data-theme="dark"' : ""}><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="app"></div>
 <script>(${inline(frameRuntime.toString())})(${inline(JSON.stringify(pick))});window.__constants=${inline(JSON.stringify(record.constants))};window.__apps=${inline(JSON.stringify(record.apps ?? {}))};</script>
 <script>${inline(record.code.replace(ownSafe, ""))}</script></body></html>`;
+  }
+
+  const currentTheme = () => global.document.documentElement.dataset.theme;
+  const tellTheme = frame => frame.contentWindow?.postMessage({ widget: "theme", dark: currentTheme() === "dark" }, "*");
+  if (global.document && global.MutationObserver) {
+    new global.MutationObserver(() => global.document.querySelectorAll(".lesson-original-widget iframe").forEach(tellTheme))
+      .observe(global.document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   // 框內的 CSP 擋不住框自己換頁；子框能導到哪裡由本頁的 frame-src 決定（srcdoc 不受影響）
@@ -448,7 +575,7 @@ input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{displ
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     frame.title = slot.title;
-    frame.srcdoc = frameHtml(record, slot.pick);
+    frame.srcdoc = frameHtml(record, slot.pick, currentTheme());
     figure.append(frame);
     figure.settled = new Promise(resolve => {
       figure.finish = ok => {
@@ -476,7 +603,10 @@ input[type=range]{width:100%;min-height:44px}select{min-height:44px}.marks{displ
     if (data.widget === "broken") return frame.closest(".lesson-original-widget").broken?.();
     if (data.widget !== "math") {
       if (Number.isFinite(data.height) && data.height > 0) frame.style.height = `${Math.min(Math.ceil(data.height), 20000)}px`;
-      if (data.widget === "ready") frame.closest(".lesson-original-widget").finish(data.ok === true);
+      if (data.widget === "ready") {
+        tellTheme(frame);
+        frame.closest(".lesson-original-widget").finish(data.ok === true);
+      }
       return;
     }
     if (typeof data.tex !== "string" || data.tex.length > 4000) return;
