@@ -86,8 +86,8 @@ function checkLesson(page, source, figures = {}) {
     const at = `\n${lesson.text}`.indexOf(`\n## ${heading}\n`, from);
     if (at < 0) issues.push(`缺少「## ${heading}」，或順序不對`); else from = at;
   }
-  // 圍欄寫壞時整組題目連同答案會留在正文
-  if (lesson.text.includes('````')) issues.push('有題組的圍欄沒有對上，題目和答案會直接顯示在正文');
+  // 圍欄寫壞時整組題目連同答案會留在正文，或兩組被併成一組
+  if ((source.match(/`{3,}[ \t]*quiz/g) ?? []).length !== lesson.quizGroups.length || lesson.text.includes('````')) issues.push('有題組的圍欄沒有對上，題目和答案會直接顯示在正文');
   const starts = lesson.quizGroups.map(group => group.start);
   if (new Set(starts).size < starts.length) issues.push('題組名稱重複');
   const questions = lesson.quizGroups.flatMap(group => group.questions);
