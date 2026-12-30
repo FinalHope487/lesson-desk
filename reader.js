@@ -223,7 +223,13 @@ function normalizeAnnotationAliases(raw) {
     Object.hasOwn(sourceLabel, alias.role) && typeof alias.text === "string" && alias.text.trim() && alias.text.length <= 30000)
     // previous：教材改寫前的區塊文字；沒有代表文字沒變、只是位置換了
     .map(alias => ({ from: alias.from, to: alias.to, role: alias.role, text: alias.text,
-      ...(typeof alias.previous === "string" && alias.previous.length <= 30000 && { previous: alias.previous }) }))
+      ...(typeof alias.previous === "string" && alias.previous.length <= 30000 && { previous: alias.previous }),
+      // also：最早版與現行版之間的版本，由舊到新
+      ...(Array.isArray(alias.also) && { also: alias.also.slice(-100).filter(step => step &&
+        typeof step.from === "string" && step.from.length <= 512 && step.from !== alias.to &&
+        typeof step.previous === "string" && step.previous.length <= 30000 &&
+        parseAnnotationAnchor(step.from)?.occurrence === 1 && parseAnnotationAnchor(step.from).fingerprint === fingerprint(step.previous))
+        .map(step => ({ from: step.from, previous: step.previous })) }) }))
     .filter(alias => {
       const from = parseAnnotationAnchor(alias.from);
       const to = parseAnnotationAnchor(alias.to);
@@ -233,8 +239,10 @@ function normalizeAnnotationAliases(raw) {
     });
   const fromCounts = new Map();
   const toCounts = new Map();
+  const alsoCounts = new Map();
   for (const alias of candidates) {
     fromCounts.set(alias.from, (fromCounts.get(alias.from) ?? 0) + 1);
+    for (const { from } of alias.also ?? []) alsoCounts.set(from, (alsoCounts.get(from) ?? 0) + 1);
     toCounts.set(alias.to, (toCounts.get(alias.to) ?? 0) + 1);
   }
   const aliases = new Map();
@@ -244,6 +252,8 @@ function normalizeAnnotationAliases(raw) {
       rejected++;
       continue;
     }
+    // 中間版和別段共用時只捨棄那一個位置，不連累整筆
+    if (alias.also) alias.also = alias.also.filter(({ from }) => !fromCounts.has(from) && alsoCounts.get(from) === 1);
     aliases.set(alias.to, alias);
   }
   if (rejected) console.warn(`忽略 ${rejected} 筆格式不正確或有歧義的註記錨點別名`);
@@ -1765,10 +1775,17 @@ function indexAnnotationAnchors(messages) {
   return { byKey, uniqueParagraphs, fingerprintTexts };
 }
 
+// 段落改寫過幾次就有幾個舊位置，從最新的版本找起
 function annotationForBlock(doc, key, role, block) {
-  const current = doc.annotations.get(key);
   const alias = doc.annotationAliases?.get(key);
-  if (!alias || alias.role !== role || alias.text !== block.text) return current;
+  if (!alias) return doc.annotations.get(key);
+  for (const step of [...(alias.also ?? [])].reverse()) followAnnotation(doc, key, role, block, { ...alias, ...step });
+  return followAnnotation(doc, key, role, block, alias);
+}
+
+function followAnnotation(doc, key, role, block, alias) {
+  const current = doc.annotations.get(key);
+  if (alias.role !== role || alias.text !== block.text) return current;
   const rewritten = alias.previous !== undefined;
   if (!rewritten && block.kind !== "paragraph") return current;
   const from = parseAnnotationAnchor(alias.from);

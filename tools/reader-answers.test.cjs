@@ -208,6 +208,53 @@ test('教材文字改寫後，原本的段落註解跟到新段落', async t => 
   assert.match(shown, /舊註解/);
 });
 
+test('段落改寫過兩次，寫在最早版與中間版的註解都跟到新段落；兩版都有時顯示較新的', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const shown = await page.evaluate(() => {
+    const [first, middle, markdown] = ['## 你提供的範圍', '## 0.2 本章範圍', '## 本章範圍'];
+    const text = source => markdownBlocks(source)[0].text;
+    const key = source => `document:${fingerprint(text(source))}:1`;
+    const open = (name, notes) => {
+      const id = `test-reader-twice-${name}`;
+      localStorage.setItem(`lesson-desk-catalog-annotations:${id}`, JSON.stringify({ annotations: notes.map(([source, note]) =>
+        [key(source), { note, guide: '', side: 'right' }]) }));
+      const doc = normalizeCatalogLesson({ id, title: '改寫兩次', markdown, annotationAliases: [{ from: key(first), to: key(markdown),
+        role: 'assistant', previous: text(first), text: text(markdown), also: [{ from: key(middle), previous: text(middle) }] }] });
+      library.set(doc.id, doc);
+      select(doc.id);
+      return [document.querySelector('#body .annotation-copy')?.textContent ?? '', document.querySelectorAll('#body .stray-notes').length,
+        [...doc.annotations.values()].map(item => item.note)];
+    };
+    return [open('first', [[first, '最早版']]), open('middle', [[middle, '中間版']]), open('both', [[first, '最早版'], [middle, '中間版']])];
+  });
+  assert.match(shown[0][0], /最早版/);
+  assert.match(shown[1][0], /中間版/);
+  assert.match(shown[2][0], /中間版/);
+  assert.deepEqual(shown.map(item => item[1]), [0, 0, 0]);
+  // 較舊那則不顯示，但留在資料裡
+  assert.deepEqual(shown[2][2].sort(), ['中間版', '最早版'].sort());
+});
+
+test('兩個段落用過同一段舊文字：只有共用的位置歸後來那段，其他舊註解照常跟到；中間版很多也不整筆失效', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const { page } = await fresh(browser);
+  const result = await page.evaluate(() => {
+    const at = text => `m:${fingerprint(text)}:1`;
+    const step = text => ({ from: at(text), previous: text });
+    const alias = (first, text, ...also) => ({ ...step(first), to: at(text), role: 'assistant', text, also: also.map(step) });
+    const read = raw => [...normalizeAnnotationAliases(raw).values()].map(item => [item.previous, item.also.map(entry => entry.previous), item.text]);
+    const many = Array.from({ length: 25 }, (_, i) => `版本 ${i}`);
+    return [read([alias('甲', '丙', '乙', '乙二'), alias('乙', '戊')]), read([alias('甲', '丙', '乙'), alias('丁', '戊', '乙')]), read([alias('甲', '丙', ...many)])[0]?.[1].at(-1)];
+  });
+  assert.deepEqual(result[0], [['甲', ['乙二'], '丙'], ['乙', [], '戊']]);
+  // 分不出是哪一段的就都不用
+  assert.deepEqual(result[1], [['甲', [], '丙'], ['丁', [], '戊']]);
+  assert.equal(result[2], '版本 24');
+});
+
 test('觸控裝置不替段落保留按鈕欄，點段落才出現帶字的註解按鈕', async t => {
   const browser = await chromium.launch();
   t.after(() => browser.close());

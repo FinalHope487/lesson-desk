@@ -131,6 +131,23 @@ test('段落改寫後，前導題和舊註解一起跟到新位置', () => {
   followAnchors(record, [{ from: 'm:old:1', to: 'm:new:1', role: 'assistant', previous: '**舊**', text: '舊' }]);
   assert.deepEqual(record.leadIns, { 'm:new:1': { question: '題' }, 'm:keep:1': { answer: '答' } });
   assert.equal(record.annotationAliases[0].to, 'm:new:1');
+  // 再改一次：中間那一版也要留著，看過它的學生註解才跟得到
+  followAnchors(record, [{ from: 'm:new:1', to: 'm:newer:1', role: 'assistant', previous: '新', text: '更新' }]);
+  assert.deepEqual(record.annotationAliases, [{ from: 'm:old:1', to: 'm:newer:1', role: 'assistant', previous: '**舊**', text: '更新',
+    also: [{ from: 'm:new:1', previous: '新' }] }]);
+  // 舊資料有指向自己的別名：同一個位置記兩次會整筆被 Reader 拒收
+  const self = { annotationAliases: [{ from: 'm:a:1', to: 'm:a:1', role: 'assistant', previous: 'A', text: 'A' }] };
+  followAnchors(self, [{ from: 'm:a:1', to: 'm:b:1', role: 'assistant', previous: 'A', text: 'B' }]);
+  assert.deepEqual(self.annotationAliases, [{ from: 'm:a:1', to: 'm:b:1', role: 'assistant', previous: 'A', text: 'B' }]);
+  // 改回舊版再改：同一個位置只留最新一次，否則整筆被拒收；改回最早版時，別名改由中間版指回來
+  const chain = (...texts) => {
+    const record = {};
+    for (let i = 1; i < texts.length; i++) followAnchors(record, [{ from: `m:${texts[i - 1]}:1`, to: `m:${texts[i]}:1`, role: 'assistant', previous: texts[i - 1], text: texts[i] }]);
+    return record.annotationAliases.map(alias => [[alias, ...(alias.also ?? [])].map(step => step.previous).join(''), alias.text]);
+  };
+  assert.deepEqual(chain('a', 'b', 'c', 'b', 'd'), [['acb', 'd']]);
+  assert.deepEqual(chain('a', 'b', 'a'), [['b', 'a']]);
+  assert.deepEqual(chain('a', 'b', 'a', 'c'), [['ba', 'c']]);
 });
 
 test('題目要照原頁寫：濃縮題幹、改寫選項、公式重複貼上都抓得到；編號與補上的常數不算', () => {

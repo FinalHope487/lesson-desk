@@ -225,7 +225,7 @@ async function quizShifts(page, groups, oldText, newText) {
 }
 
 // 新別名併入舊別名：Reader 只認一跳，舊別名若已指向這次被改的段落（A→B，現在 B→C），改成 A→C，
-// 讓還沒看過 B 版本的學生註解直接跟到 C。Reader 只接受兩端都是第一次出現的段落。
+// 並把 B 記進 also：沒看過 B 和看過 B 的學生，註解都跟到 C。Reader 只接受兩端都是第一次出現的段落。
 // 段落改過或搬走時，舊註解（annotationAliases）和掛在上面的前導題（leadIns）一起跟到新位置
 function followAnchors(record, pairs) {
   if (!pairs.length) return;
@@ -243,10 +243,17 @@ function followAnchors(record, pairs) {
 function mergeAliases(existing = [], pairs) {
   const result = existing.map(alias => ({ ...alias }));
   for (const pair of pairs) {
-    if (!/:1$/.test(pair.from) || !/:1$/.test(pair.to)) continue;
-    const chained = result.find(alias => alias.to === pair.from);
-    if (chained) Object.assign(chained, { to: pair.to, text: pair.text, previous: chained.previous ?? chained.text });
-    else result.push(pair);
+    if (pair.from === pair.to || !/:1$/.test(pair.from) || !/:1$/.test(pair.to)) continue;
+    const at = result.findIndex(alias => alias.to === pair.from);
+    if (at < 0) { result.push(pair); continue; }
+    const chained = result[at];
+    // 同一個位置只留最新一次；改回舊版時，舊版就是現行版，不必再指
+    const steps = [chained, ...(chained.also ?? []), pair]
+      .map(step => ({ from: step.from, previous: step.previous ?? step.text }))
+      .filter((step, i, all) => step.from !== pair.to && all.findLastIndex(other => other.from === step.from) === i);
+    if (!steps.length) { result.splice(at, 1); continue; }
+    const [first, ...also] = steps;
+    result[at] = { from: first.from, to: pair.to, role: chained.role, previous: first.previous, text: pair.text, ...(also.length && { also }) };
   }
   return result;
 }
