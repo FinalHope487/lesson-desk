@@ -148,3 +148,41 @@ test('原本就是深色底的圖，深色主題照原色顯示', async t => {
   await frame.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 3000 });
   assert.deepEqual(await colors(), before);
 });
+
+test('調整過對比後，元件自己換色或切換主題，都用新的顏色', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  const add = async () => {
+    await page.evaluate(() => {
+      const code = `DIL.render(__dil.jsx(() => {
+        const [at, setAt] = DIL.useState(0);
+        return __dil.jsx("card", {}, __dil.jsx("text", { color: ["#f59e0b", "#166534", "#b91c1c"][at] }, "狀態"),
+          __dil.jsx("button", { onClick: () => setAt((at + 1) % 3) }, "換"));
+      }, {}));`;
+      document.body.prepend(LessonOriginalWidgets.create({ code, constants: {} }, { title: '測試元件', pick: ['>'], replace: [] }, () => []));
+    });
+    await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+    return (await page.$('.lesson-original-widget iframe')).contentFrame();
+  };
+  const color = frame => frame.evaluate(() => getComputedStyle([...document.querySelectorAll('#app *')].find(node => node.childNodes.length === 1 && node.textContent === '狀態')).color);
+  const theme = async (frame, name) => {
+    await page.evaluate(name => { document.documentElement.dataset.theme = name; }, name);
+    await frame.waitForFunction(name => (document.documentElement.dataset.theme || 'light') === name, name, { timeout: 3000 });
+  };
+  const frame = await add();
+  const light = await color(frame);
+  await theme(frame, 'dark');
+  const dark = await color(frame);
+  await theme(frame, 'light');
+  assert.equal(await color(frame), light);
+  await frame.getByRole('button', { name: '換' }).click();
+  assert.equal(await color(frame), 'rgb(22, 101, 52)');
+  await frame.getByRole('button', { name: '換' }).click();
+  assert.equal(await color(frame), 'rgb(185, 28, 28)');
+  // 切換過來的顏色和一開始就是深色時一樣
+  await page.evaluate(() => { document.querySelector('.lesson-original-widget').remove(); document.documentElement.dataset.theme = 'dark'; });
+  assert.equal(await color(await add()), dark);
+});

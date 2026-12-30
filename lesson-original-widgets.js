@@ -321,7 +321,7 @@
     }).toString();
     const appHtml = html => `<!doctype html><meta charset="utf-8"><style>:root{--viz-text:#15243a;--viz-muted:#526078;--viz-card:#fff;--viz-series-1:#2449a5;--viz-series-2:#b45309;--viz-series-3:#166534;--viz-series-4:#7e22ce}` +
       `:root[data-theme=dark]{color-scheme:dark;--viz-text:#e7edf8;--viz-muted:#aab7cd;--viz-card:#171f2e;--viz-series-1:#a9c1ff;--viz-series-2:#ffa56b;--viz-series-3:#5fd9bb;--viz-series-4:#d9a6ff}` +
-      `body{margin:0;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:var(--viz-text)}button{min-height:44px;min-width:44px;font:inherit;cursor:pointer}</style><script>const dark=${dark};const channels=${channels};const light=${light};const over=${over};${backdrop};${legible};(${appStart})()</` + `script><div id="root">${html}</div>`;
+      `body{margin:0;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;color:var(--viz-text)}button{min-height:44px;min-width:44px;font:inherit;cursor:pointer}</style><script>const dark=${dark};const channels=${channels};const light=${light};const over=${over};${backdrop};${undoLegible};${legible};(${appStart})()</` + `script><div id="root">${html}</div>`;
     const bindApp = dom => dom.contentWindow && dom.contentWindow.postMessage({ app: "bind", values: dom.__bind }, "*");
     addEventListener("message", event => {
       const app = event.data?.app && [...document.querySelectorAll("iframe.app")].find(item => item.contentWindow === event.source);
@@ -408,6 +408,13 @@
       // 內嵌小程式的框是透明的，底下是外框的紙色
       return layers.reverse().reduce((under, color) => over(color, under, color[3] ?? 1), dark() ? [23, 31, 46] : [255, 255, 255]);
     }
+    // 撤銷上次的對比修正。元件自己後來改過顏色的，就留它的新顏色
+    function undoLegible(node) {
+      if (!node.__fixed) return;
+      const { property, own, set } = node.__fixed;
+      if (node.style[property] === set) node.style[property] = own;
+      delete node.__fixed;
+    }
     function legible(selector) {
       for (const node of document.querySelectorAll(selector)) {
         if (![...node.childNodes].some(child => child.nodeType === 3 && child.nodeValue.trim())) continue;
@@ -415,7 +422,7 @@
         const svg = node.namespaceURI === "http://www.w3.org/2000/svg";
         const property = svg ? "fill" : "color";
         // 先還原上次改的，顏色或主題變了才不會沿用舊答案
-        if (node.__own !== undefined) { node.style[property] = node.__own; delete node.__own; }
+        undoLegible(node);
         const text = channels(getComputedStyle(node)[property]);
         if (text.length < 3) continue;
         let under = backdrop(svg ? node.closest("svg").parentElement : node);
@@ -438,8 +445,9 @@
         const back = light(under);
         const shown = light(over(text, under, text[3] ?? 1));
         if ((Math.max(shown, back) + 0.05) / (Math.min(shown, back) + 0.05) >= 4.5) continue;
-        node.__own = node.style[property];
+        const own = node.style[property];
         node.style[property] = (back + 0.05) / 0.05 >= 1.05 / (back + 0.05) ? "#000" : "#fff";
+        node.__fixed = { property, own, set: node.style[property] };
       }
     }
 
@@ -471,6 +479,7 @@
         for (const name of dom.getAttributeNames()) if (!(name in node.attrs)) dom.removeAttribute(name);
         for (const [name, value] of Object.entries(paint(node.attrs, node.tag))) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
         if (node.class) dom.setAttribute("class", node.class);
+        undoLegible(dom);
         Object.assign(dom.style, paint(node.style || {}, node.tag));
         if (node.on) {
           if (!dom.__on) for (const name of Object.keys(node.on)) dom.addEventListener(name, event => dom.__on[name](event));
