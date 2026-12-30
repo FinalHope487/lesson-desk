@@ -1882,6 +1882,80 @@ function revealedRow(block, key, note, leadIn) {
 }
 
 // 教材改版後，註解原本所在的段落可能已經改寫或移除。內容集中列在文末，仍可閱讀、編輯和刪除。
+// 右側清單跟著閱讀位置亮起。點連結跳轉後先認那一項（靠近底部時捲不到頂），讀者自己一捲就回到看位置
+let locationPin;
+let locationShown = "";
+let locationQueued = false;
+
+function markLocation(reveal) {
+  locationQueued = false;
+  if (locationPin) {
+    locationPin.top ??= window.scrollY;
+    if (Math.abs(window.scrollY - locationPin.top) > 2 || !locationPin.node.isConnected) locationPin = undefined;
+  }
+  const nav = document.querySelector(".compact-navigation");
+  // 用高度不用位置：抽屜開著時正文鎖住捲動，固定列會暫時跟著跑掉
+  const line = nav.offsetHeight + 96;
+  const bottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const precedes = (a, b) => a === b || a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const passed = node => locationPin ? precedes(node, locationPin.node) : bottom || node.getBoundingClientRect().top <= line;
+  const read = selector => [...document.querySelectorAll(selector)]
+    .map(link => ({ link, node: document.getElementById(link.getAttribute("href").slice(1)) })).filter(item => item.node);
+  const sections = read("#sections a");
+  const section = sections.filter(item => passed(item.node)).at(-1);
+  const depth = item => Number(/depth-(\d)/.exec(item.link.parentElement.className)?.[1] ?? 0);
+  const chain = [];
+  if (section) {
+    chain.push(section);
+    for (let index = sections.indexOf(section) - 1; index >= 0; index--) {
+      if (depth(sections[index]) < depth(chain[0])) chain.unshift(sections[index]);
+    }
+  }
+  let exercise = read("#exercise-links li > a").filter(item => passed(item.node)).at(-1);
+  // 已經讀到後面的章節，前一節的習題就不算目前位置；捲到最底固定亮最後一題
+  if (exercise && section && !(bottom && !locationPin) && section.node !== exercise.node && precedes(exercise.node, section.node)) exercise = undefined;
+  const chapter = read("#exercise-links summary a").find(item => chain.some(entry => entry.node === item.node));
+  const marked = [...chain, chapter, exercise].filter(Boolean).map(item => item.link);
+  for (const link of document.querySelectorAll('#sections a, #exercise-links a')) {
+    if (marked.includes(link)) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+  const shown = marked.map(link => link.getAttribute("href")).join(" ");
+  if (!reveal && shown === locationShown) return;
+  locationShown = shown;
+  // 只捲清單自己的框：scrollIntoView 會連正文一起帶走
+  for (const link of [section?.link, exercise?.link ?? chapter?.link]) {
+    if (!link?.getClientRects().length) continue;
+    const box = link.closest(".navigation-content, .side-slot");
+    if (!box) continue;
+    const [item, frame] = [link.getBoundingClientRect(), box.getBoundingClientRect()];
+    if (item.top < frame.top) box.scrollTop -= frame.top - item.top + 24;
+    else if (item.bottom > frame.bottom) box.scrollTop += item.bottom - frame.bottom + 24;
+  }
+}
+
+function queueLocation() {
+  if (locationQueued) return;
+  locationQueued = true;
+  window.requestAnimationFrame(() => markLocation());
+}
+
+function setupLocation() {
+  window.addEventListener("scroll", queueLocation, { passive: true });
+  window.addEventListener("resize", queueLocation);
+  // 元件載入、展開解析都會改變高度
+  new ResizeObserver(queueLocation).observe($("body"));
+  const release = () => { if (locationPin) { locationPin = undefined; queueLocation(); } };
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(type, release, { passive: true });
+  document.addEventListener("click", event => {
+    const link = event.target.closest("#sections a, #exercise-links a");
+    const node = link && document.getElementById(link.getAttribute("href").slice(1));
+    if (!node) return;
+    locationPin = { node };
+    queueLocation();
+  }, true);
+}
+
 function appendStrayNotes(doc) {
   const placed = new Set([...$("body").querySelectorAll("[data-anchor]")].map(node => node.dataset.anchor));
   // 新舊兩則註解搶同一段時，畫面只顯示新的；舊的留在備份檔裡，不算找不到段落
@@ -2049,12 +2123,17 @@ function retitle(node, from, to, topic) {
 const numberedChapter = /^\d+[-－]\d+(?!\d)/;
 const cjkSection = /^[一二三四五六七八九十]+、/;
 function headingDepths(headings) {
-  const top = Math.min(...headings.map(heading => heading.level));
+  const levels = headings.map(heading => heading.level);
+  let top = Math.min(...levels);
+  // 全篇只有一個、底下另有好幾個的最上層標題不是章（匯出殘留的假標題也是這樣）
+  const deeper = levels.filter(level => level > top);
+  if (levels.length - deeper.length === 1 && deeper.length > 1) top = Math.min(...deeper);
   const mixed = headings.some(heading => heading.level === top && numberedChapter.test(heading.text)) &&
     headings.some(heading => heading.level === top && cjkSection.test(heading.text));
   let chapter = false;
   let section = false;
   return headings.map(heading => {
+    if (heading.level < top) return 1;
     const depth = heading.level - top;
     if (!mixed) return depth;
     if (!depth) {
@@ -2083,7 +2162,8 @@ function renderOutline(headings, exercises) {
   const depths = headingDepths(headings);
   const sections = $("sections");
   headings.forEach((heading, index) => {
-    if (heading.level <= 3) sections.append(outlineRow(heading, depths[index]));
+    // 第一個最上層標題之前的小標沒有可以掛的章，不縮排
+    if (heading.level <= 3) sections.append(outlineRow(heading, index < depths.indexOf(0) ? 0 : depths[index]));
   });
   // 段落檢查本身寫成標題時不算章節
   const chapters = headings.filter((heading, index) => !depths[index] && !parseCheck(heading.text) && !chapterName(heading.text))
@@ -2552,6 +2632,8 @@ function render() {
   renderExamNote(doc, headings);
   nameExercises(exercises, headings);
   renderOutline(headings, exercises);
+  locationPin = undefined;
+  queueLocation();
   $("show-outline").disabled = !$("sections").children.length && !$("exercise-links").children.length;
   updateProgress(doc);
 }
@@ -2651,6 +2733,7 @@ function setupNavigation() {
       $("navigation-content").append(panel);
       trigger.setAttribute("aria-expanded", "true");
       dialog.showModal();
+      if (name === "outline") markLocation(true);
     });
   }
   $("close-navigation").addEventListener("click", () => dialog.close());
@@ -3170,6 +3253,7 @@ $("library-search").addEventListener("compositionend", renderLibrary);
 
 setupTheme();
 setupNavigation();
+setupLocation();
 render();
 const catalog = $("course-catalog");
 if (catalog) loadCourseCatalog(catalog);

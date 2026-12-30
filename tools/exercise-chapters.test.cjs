@@ -52,3 +52,9 @@ test('沒有章節的教材維持一串；第一個章節之前的習題放最�
   const rows = await exercises(await reader(t, '8. 練習'));
   assert.ok(rows.length > 10 && typeof rows[0] === 'string' && typeof rows.at(-1) !== 'string', JSON.stringify(rows.slice(-3)));
 });
+
+test('孤立的假標題不把後面的習題吃成一組', async t => {
+  const rows = await exercises(await reader(t, '7. 物理光學：干涉與繞射'));
+  const chapters = rows.filter(row => typeof row !== 'string').map(row => row.chapter);
+  assert.ok(chapters.length > 1 && !chapters.includes('mm'), JSON.stringify(chapters));
+});

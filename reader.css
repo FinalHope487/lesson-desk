@@ -96,6 +96,7 @@ button:disabled { cursor: default; opacity: .65 }
 .contents ol { border-inline-start: 1px solid var(--line) }
 .contents a { display: flex; align-items: baseline; gap: .3em; padding: .32rem .65rem; color: var(--muted); text-decoration: none; line-height: 1.45 }
 .contents a:hover { color: var(--accent); text-decoration: underline }
+.contents a[aria-current="location"], .contents .chapter summary a[aria-current="location"] { color: var(--accent-strong); font-weight: 750; background: var(--wash); border-radius: 4px; box-shadow: inset 3px 0 0 var(--accent) }
 .contents .depth-1 { padding-inline-start: .8rem; font-size: .84rem }
 .contents .depth-2 { padding-inline-start: 1.6rem; font-size: .82rem }
 .contents .chapter summary { display: list-item; cursor: pointer; margin: .3rem 0 0; padding-inline-start: .2rem; font-size: .86rem; font-weight: 700; color: var(--ink) }
