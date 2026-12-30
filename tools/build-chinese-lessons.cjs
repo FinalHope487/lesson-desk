@@ -1,4 +1,5 @@
-// 把 chinese-lessons/ 的 lesson-*.md 做成網站教材「學測國文（國綜）」，並檢查題目。
+// 把 chinese-lessons/ 的原稿做成網站教材，並檢查題目：
+// lesson-*.md 是「學測國文（國綜）」，writing-*.md 是「學測國文（國寫）」。
 // 用法：node tools/build-chinese-lessons.cjs [--check]
 //   不帶參數：檢查全過才寫 course-content/、清單與 index.html 的目錄。
 //   --check：只檢查，不寫檔。
@@ -10,13 +11,17 @@ const { checkWording } = require('./build-english-lessons.cjs');
 
 const root = path.resolve(__dirname, '..');
 const folder = path.join(root, 'chinese-lessons');
-const project = '學測國文（國綜）', subject = '國文', projectId = projectIdOf('chinese');
-const pageId = ({ number }) => uuid(`lesson-desk/chinese/lesson-${number}`);
+const subject = '國文';
+const books = {
+  lesson: { project: '學測國文（國綜）', projectId: projectIdOf('chinese'), last: '沒看過的短文', least: 12 },
+  writing: { project: '學測國文（國寫）', projectId: projectIdOf('chinese-writing'), last: '沒看過的題目', least: 8 }, // 寫作題花時間，題數較少
+};
+const pageId = ({ number, book = 'lesson' }) => uuid(`lesson-desk/chinese/${book}-${number}`);
 const read = name => fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n');
 const pages = () => fs.readdirSync(folder).flatMap(name => {
-  const digits = /^lesson-(\d{2})\.md$/.exec(name)?.[1];
-  return digits ? [{ name, number: Number(digits) }] : [];
-}).sort((a, b) => a.number - b.number);
+  const [, book, digits] = /^(lesson|writing)-(\d{2})\.md$/.exec(name) ?? [];
+  return book ? [{ name, book, number: Number(digits) }] : [];
+}).sort((a, b) => a.book.localeCompare(b.book) || a.number - b.number);
 // 同名的 .cjs 放這一篇的圖
 const loadFigures = page => {
   const file = path.join(folder, page.name.replace(/\.md$/, '.cjs'));
@@ -75,6 +80,7 @@ function parseLesson(source, figures = {}) {
 
 const length = text => [...text.replace(/\s/g, '')].length;
 function checkLesson(page, source, figures = {}) {
+  const { last, least } = books[page.book ?? 'lesson'];
   let lesson;
   try { lesson = parseLesson(source, figures); } catch (error) { return [error.message]; }
   const issues = [...lesson.issues, ...checkWording(source)];
@@ -82,7 +88,7 @@ function checkLesson(page, source, figures = {}) {
   for (const name of Object.keys(figures)) if (!source.includes(`![${name}]`)) issues.push(`圖沒有用到：${name}`);
   // 篇章的固定結構，照第 23 單元
   let from = 0;
-  for (const heading of ['重點整理', '解題步驟', '例題詳解', '易錯處', '複習', '基本練習', '沒看過的短文']) {
+  for (const heading of ['重點整理', '解題步驟', '例題詳解', '易錯處', '複習', '基本練習', last]) {
     const at = `\n${lesson.text}`.indexOf(`\n## ${heading}\n`, from);
     if (at < 0) issues.push(`缺少「## ${heading}」，或順序不對`); else from = at;
   }
@@ -95,14 +101,14 @@ function checkLesson(page, source, figures = {}) {
   questions.filter(item => item.title.startsWith('第 ')).forEach((item, index) => {
     if (!new RegExp(`^第 ${index + 1} 題(?!\\d)`).test(item.title)) issues.push(`題號不接續：${item.title}`);
   });
-  if (questions.length < 12 || questions.length > 20) issues.push(`題目 ${questions.length} 題，要 12～20 題`);
+  if (questions.length < least || questions.length > 20) issues.push(`題目 ${questions.length} 題，要 ${least}～20 題`);
   for (const item of questions) {
     if (item.type === 'essay') {
       if (!item.placeholder || !item.hint) issues.push(`簡答要有作答格提示（#）和引導（~）：${item.title}`);
       // 「參考寫法（35 字）」要和實際字數、題目的字數上限相符
-      const [, stated, answer] = /^\*\*參考寫法（(\d+) 字）\*\*\n\n(.+)/.exec(item.reference) ?? [];
-      const limit = Number(/(\d+) 字以內/.exec(item.prompt)?.[1]);
-      if (!stated || !limit) issues.push(`簡答要寫「N 字以內」和「**參考寫法（N 字）**」：${item.title}`);
+      const [, stated, answer] = /^\*\*參考寫法（(\d+) 字）\*\*\n\n([\s\S]+?)(?=\n\n\*\*自己核對\*\*|$)/.exec(item.reference) ?? [];
+      const limit = /文長不限/.test(item.prompt) ? Infinity : Number(/(\d+) 字以內/.exec(item.prompt)?.[1]);
+      if (!stated || !limit) issues.push(`簡答要寫「N 字以內」（或「文長不限」）和「**參考寫法（N 字）**」：${item.title}`);
       else if (length(answer) !== Number(stated) || length(answer) > limit) issues.push(`${item.title}的參考寫法實際 ${length(answer)} 字，寫 ${stated} 字，上限 ${limit} 字`);
       continue;
     }
@@ -126,7 +132,8 @@ function checkLesson(page, source, figures = {}) {
 
 function buildRecord(page) {
   const { title, text, quizGroups } = parseLesson(read(page.name), loadFigures(page));
-  return { conversationId: pageId(page), project, title, messages: [{ id: uuid(`lesson-desk/chinese/lesson-${page.number}/body`), role: 'assistant', text }],
+  const { project, projectId } = books[page.book];
+  return { conversationId: pageId(page), project, title, messages: [{ id: uuid(`lesson-desk/chinese/${page.book}-${page.number}/body`), role: 'assistant', text }],
     subject, projectId, source: 'authored', quizGroups };
 }
 
@@ -148,7 +155,11 @@ function main(args) {
     for (const issue of issues) console.log(`  ${issue}`);
   }
   if (failed) { process.exitCode = 1; return; }
-  if (!args.includes('--check')) console.log(`已寫入 ${publish(root, { project, projectId, subject, records: pages().map(buildRecord) }).length} 篇`);
+  if (args.includes('--check')) return;
+  for (const [book, { project, projectId }] of Object.entries(books)) {
+    const records = pages().filter(page => page.book === book).map(buildRecord);
+    if (records.length) console.log(`${project}：已寫入 ${publish(root, { project, projectId, subject, records }).length} 篇`);
+  }
 }
 
 module.exports = { buildRecord, checkAuthored, checkLesson, pageId, pages, parseLesson };

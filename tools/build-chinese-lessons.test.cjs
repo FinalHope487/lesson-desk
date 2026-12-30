@@ -15,7 +15,8 @@ const twelve = change => Array.from({ length: 12 }, (_, index) => choice(index +
 const check = source => checkLesson({ name: 'lesson-09.md', number: 9 }, source).join('\n');
 
 test('網站上的國文教材和原稿一致，而且通過檢查', () => {
-  assert.ok(pages().length >= 5);
+  assert.ok(pages().length >= 11);
+  assert.equal(new Set(pages().map(pageId)).size, pages().length);
   for (const page of pages()) {
     const id = pageId(page);
     assert.deepEqual(checkAuthored(id, readLesson(path.join(root, 'course-content', `${id}.js`)).record), []);
@@ -50,5 +51,9 @@ test('題號、詳解、多選標示、答案分布與簡答字數不合格會�
   assert.match(check(lesson(twelve()).replace('\n\n@ 第 7 題', '\n\`\`\`\` \n\n\`\`\`\`quiz 後半\n\n@ 第 7 題')), /圍欄沒有對上/);
   assert.match(check(lesson(twelve(), [`${essay(5, '一二三四五')}\n! 詳解`])), /簡答題不能有「!」/);
   assert.match(check(lesson([`${choice(1, 0)}\n= 答案`])), /選擇題不能有「=」/);
+  const long = '一二三\n\n四五';
+  assert.equal(check(lesson(twelve(), [essay(5, `${long}\n\n**自己核對**\n\n- 甲`)])), '');
+  assert.match(check(lesson(twelve(), [essay(3, `${long}\n\n**自己核對**\n\n- 甲`)])), /實際 5 字，寫 3 字/);
+  assert.equal(check(lesson(twelve(), [essay(5, long).replace('用 20 字以內回答', '文長不限')])), '');
   assert.match(check(lesson(twelve()).replace('## 易錯處', '## 其他')), /缺少「## 易錯處」/);
 });
