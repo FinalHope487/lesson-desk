@@ -1,4 +1,4 @@
-// 本站自寫教材（學測英文、學測混合題）共用的部分：編號、題目行首記號、寫進網站、完成判定的分派。
+// 本站自寫教材（學測英文、學測混合題、學測國文）共用的部分：編號、題目行首記號、寫進網站、完成判定的分派。
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -59,7 +59,7 @@ function publish(root, { project, projectId, subject, records }) {
 }
 
 // 完成判定用：交給寫這一科的產生程式檢查原稿，並確認網站上的就是這份原稿
-const builders = { 學測英文: './build-english-lessons.cjs', 學測混合題: './build-mixed-lessons.cjs' };
+const builders = { 學測英文: './build-english-lessons.cjs', 學測混合題: './build-mixed-lessons.cjs', '學測國文（國綜）': './build-chinese-lessons.cjs' };
 function checkAuthored(id, record) {
   return builders[record.project] ? require(builders[record.project]).checkAuthored(id, record) : [`沒有負責「${record.project}」的產生程式`];
 }
