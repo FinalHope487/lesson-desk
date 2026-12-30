@@ -1489,7 +1489,7 @@ function quizGroup(group, doc, anchorKey, exercises, intro) {
     const title = intro ? undefined : inline(element("h3"), question.title || `第 ${index + 1} 題`);
     if (title) {
       title.id = `exercise-item-${exercises.length + 1}`;
-      exercises.push({ id: title.id, text: titleText });
+      exercises.push({ id: title.id, text: titleText, untitled: !question.title });
       item.append(title);
     }
     const name = intro?.text ?? titleText;
@@ -1931,6 +1931,139 @@ function restoreQuizGroups(doc) {
   return [];
 }
 
+// 習題標題只改顯示：教材裡的題名有很多寫法，題卡和右側清單統一成同一種。
+// 段落檢查「理解檢查 2-1｜主題」（整組只有一題就不寫題號），章末題「第 5 題｜主題」。
+const checkTitle = /^(觀念理解檢查|綜合理解檢查|理解檢查|觀念檢查|概念檢查|概念測驗)\s*([A-Z](?![A-Za-z])|[一二三四五六七八九十]+|[①-⑳]|\d+)?(.*)$/s;
+const chapterTitle = /^(?:(?:章末(?:習題|試題|練習)?|填空)?\s*第|習題|題目|題)\s*([0-9０-９]+)\s*題?(.*)$/s;
+// 題型、難度、配分：題卡上保留，右側清單省略
+const titleNote = /\s*[（(][^（()）]*(?:單選|多選|簡答|問答|申論|填空|計算|基礎|中等|中偏難|進階|挑戰|應選|\d+\s*分)[^（()）]*[）)]\s*$/;
+const titleSeparator = /^\s*[｜|:：・·]\s*/;
+
+function splitNote(text) {
+  const note = titleNote.exec(text)?.[0] ?? "";
+  return [text.slice(0, text.length - note.length).trim(), note.trim()];
+}
+
+function composedTitle(label, topic, note) {
+  const list = !topic ? label : /^[（(]/.test(topic) ? label + topic : `${label}｜${topic}`;
+  return { card: list + note, list, topic };
+}
+
+function parseCheck(text) {
+  const match = checkTitle.exec(text);
+  if (!match) return;
+  const [, kind, label] = match;
+  let rest = match[3];
+  let number;
+  const bare = /^\s*(?:[・·]|[-－])\s*(\d+)/.exec(rest) ?? (/^[A-Z]$/.test(label ?? "") ? /^\s*(\d+)\s*$/.exec(rest) : null);
+  if (bare) {
+    number = Number(bare[1]);
+    rest = rest.slice(bare[0].length);
+  }
+  // 「理解檢查題目的做法」這類句子不是標題
+  if (rest.trim() && !/^\s*[｜|:：・·（(＋+]/.test(rest)) return;
+  rest = rest.replace(titleSeparator, "");
+  const tail = /(?:^|\s*[・·]\s*|^第\s*)(\d+)\s*題?\s*$/.exec(rest);
+  if (number === undefined && tail && /^(?:第\s*\d+\s*題|.*[・·]\s*\d+)\s*$/.test(rest)) {
+    number = Number(tail[1]);
+    rest = rest.slice(0, tail.index).replace(/第$/, "");
+  }
+  const [topic, note] = splitNote(rest.trim());
+  const cjk = "一二三四五六七八九十";
+  const group = !label ? undefined : /^\d+$/.test(label) ? Number(label) : /^[①-⑳]$/.test(label) ? label.charCodeAt(0) - 0x245f : /^[A-Z]$/.test(label) ? label.charCodeAt(0) - 64
+    : label.length === 1 ? cjk.indexOf(label) + 1 : 10 + cjk.indexOf(label.at(-1)) + 1;
+  return { kind, group, number, topic, note };
+}
+
+function chapterName(text) {
+  if (/^\d{2,3}\s*年/.test(text)) {
+    const list = text.replace(/\s*[（(][^（()）]*\d+\s*分[^（()）]*[）)]\s*$/, "");
+    return { card: text, list, topic: list };
+  }
+  const typed = /^(單選題|多選題|填空題|計算題|申論題)\s*[·・｜]\s*第\s*(\d+)\s*題$/.exec(text);
+  if (typed) return composedTitle(`第 ${typed[2]} 題`, "", `（${typed[1]}）`);
+  const match = /^\d+$/.test(text) ? [text, text, ""] : chapterTitle.exec(text);
+  // 「第 1～5 題」之類不是單一題號
+  if (!match || match[2].trim() && !/^\s*[｜|:：・·.（(]/.test(match[2])) return;
+  const [topic, note] = splitNote(match[2].replace(/^\s*[｜|:：・·.]\s*/, "").trim());
+  return composedTitle(`第 ${Number(match[1].normalize("NFKC"))} 題`, topic, note);
+}
+
+// entries 依畫面順序：{ text, section: 所在章節, card: 是題卡（不是段落標題）, untitled: 原本沒有題名 }
+// 回傳每一項的 { card, list, topic }；不認得的寫法回 undefined，照原樣顯示
+function exerciseTitles(entries) {
+  const last = new Map();
+  let previous;
+  const checks = entries.map(entry => {
+    const near = previous?.section === entry.section ? previous : undefined;
+    let check = parseCheck(entry.text.trim());
+    // 沒有題名的題卡接在段落標題「理解檢查」或同組前一題後面，就是那一組的題目
+    let joined = false;
+    if (!check && entry.untitled && near && (!near.card || near.joined)) {
+      const ordinal = /第\s*(\d+)\s*題/.exec(entry.text);
+      if (ordinal) {
+        check = { kind: near.kind, group: near.group, number: Number(ordinal[1]), topic: "", note: "" };
+        joined = true;
+      }
+    }
+    if (check && check.group === undefined) {
+      const follows = previous?.kind === check.kind && (check.number > 1 || near && (check.number !== undefined || !near.card));
+      check.group = follows ? previous.group : (last.get(check.kind) ?? 0) + 1;
+    }
+    previous = check && { ...check, section: entry.section, card: entry.card, joined };
+    if (check) last.set(check.kind, check.group);
+    return check && { ...check, card: entry.card };
+  });
+  const sizes = new Map();
+  for (const check of checks) {
+    if (!check?.card) continue;
+    const key = `${check.kind} ${check.group}`;
+    sizes.set(key, Math.max(sizes.get(key) ?? 0, check.number ?? 1));
+  }
+  return entries.map((entry, index) => {
+    const check = checks[index];
+    if (!check) return chapterName(entry.text.trim());
+    const key = `${check.kind} ${check.group}`;
+    const number = check.number === undefined || sizes.get(key) === 1 && check.number === 1 ? "" : `-${check.number}`;
+    return composedTitle(`${check.kind} ${check.group}${number}`, check.topic, check.note);
+  });
+}
+
+// 把畫面上的題名換掉。只改頭尾的文字節點，中間主題裡的公式與粗體保留
+function retitle(node, from, to, topic) {
+  if (!node || node.textContent.trim() !== from.trim() || from.trim() === to) return;
+  const texts = [];
+  const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode);
+  const at = topic ? from.indexOf(topic) : -1;
+  const next = topic ? to.indexOf(topic) : -1;
+  const before = from.slice(0, at), after = from.slice(at + topic.length);
+  const [first, final] = [texts[0], texts.at(-1)];
+  if (at >= 0 && next >= 0 && first.data.startsWith(before) && final.data.endsWith(after)) {
+    final.data = final.data.slice(0, final.data.length - after.length) + to.slice(next + topic.length);
+    first.data = to.slice(0, next) + first.data.slice(before.length);
+  } else node.textContent = to;
+}
+
+// 依畫面順序套用：回傳右側清單要用的文字
+function nameExercises(exercises, headings) {
+  const marks = headings.map(heading => [heading, document.getElementById(heading.id)]).filter(([, node]) => node);
+  const entries = exercises.map(exercise => {
+    const node = document.getElementById(exercise.id);
+    const title = node?.querySelector("legend") ?? node;
+    const section = marks.filter(([, mark]) => mark === node || mark.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)?.[0].id;
+    return { exercise, title, section, text: exercise.text, card: /^exercise-(?:item|quiz)-/.test(exercise.id), untitled: exercise.untitled };
+  });
+  exerciseTitles(entries).forEach((named, index) => {
+    if (!named) return;
+    const { exercise, title } = entries[index];
+    retitle(title, exercise.text, named.card, named.topic);
+    const heading = headings.find(item => item.id === exercise.id);
+    if (heading) heading.text = named.card;
+    exercise.text = named.list;
+  });
+}
+
 function renderMessage(message, doc, parent, pending, headings, exercises, blocks, explicitSlots) {
   const blockCounts = new Map();
   const chapterGaps = message.role === "assistant"
@@ -2097,7 +2230,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
         const [item] = pending.splice(slot, 1);
         const form = quiz(item.question, doc, item.index);
         form.id = "exercise-quiz-" + (item.index + 1);
-        exercises.push({ id: form.id, text: item.question.title || "第 " + (item.index + 1) + " 題" });
+        exercises.push({ id: form.id, text: item.question.title || "第 " + (item.index + 1) + " 題", untitled: !item.question.title });
         parent.append(form);
         continue;
       }
@@ -2350,6 +2483,7 @@ function render() {
   }
   appendStrayNotes(doc);
   renderExamNote(doc, headings);
+  nameExercises(exercises, headings);
   for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
     for (const heading of entries) {
       const row = element("li", undefined, heading.level === 3 ? "subsection" : "");
