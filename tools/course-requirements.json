@@ -56,8 +56,9 @@
       {
         "kind": "table",
         "columns": [
-          "課綱編碼",
-          "學習內容"
+          "類型",
+          "例子",
+          "特徵"
         ]
       }
     ],
@@ -89,8 +90,9 @@
       {
         "kind": "table",
         "columns": [
-          "項目",
-          "核對結果與處理方式"
+          "類型",
+          "特徵",
+          "例子"
         ]
       }
     ],
@@ -115,8 +117,9 @@
       {
         "kind": "table",
         "columns": [
-          "項目",
-          "結果"
+          "名稱",
+          "表示方式",
+          "意義"
         ]
       }
     ],
@@ -149,18 +152,14 @@
       {
         "kind": "table",
         "columns": [
-          "課綱條目",
-          "主要內容",
-          "對照結果"
+          "一階導數",
+          "函數的變化"
         ]
       }
     ],
     "widgets": [
       "newtonMethod",
       "rectangleOptimization"
-    ],
-    "links": [
-      "https://guidelines.ms.cshs.tc.edu.tw/108/%E6%95%B8%E5%AD%B8%E9%A0%98%E5%9F%9F/%E5%AD%B8%E7%BF%92%E5%85%A7%E5%AE%B9"
     ],
     "blocks": {
       "svg": 8
@@ -213,8 +212,8 @@
       {
         "kind": "table",
         "columns": [
-          "項目",
-          "核對結果"
+          "已知變化率",
+          "定積分求得"
         ]
       }
     ],

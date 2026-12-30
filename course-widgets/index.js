@@ -14,7 +14,7 @@ globalThis.lessonWidgetIndex = {
   "6b12784a-32b8-83ee-a451-3a09be8ffbde": "0b6814546abd",
   "6b1278f2-cf50-83ec-a288-44fd8c8c2108": "3964d166c332",
   "6b12790a-251c-83ec-8662-a76a033a388f": "9fea01e83d8b",
-  "6b127989-9e54-83ee-844a-c12ccc55b8f6": "fe833cc82c75",
+  "6b127989-9e54-83ee-844a-c12ccc55b8f6": "47806f58ed3d",
   "6b1279a0-9ae4-83ee-bbcc-f3774de752f8": "519bc55a25e6",
   "6b1279e3-cdfc-83ee-b022-ca0ffd808ff2": "b28160fb721d",
   "6b127a57-cbbc-83ee-9b0e-f349e747f876": "7122dac87451",
@@ -45,6 +45,6 @@ globalThis.lessonWidgetIndex = {
   "6b12fe12-348c-83e8-9481-7b379c266f77": "93c891e2b0e8",
   "6b12ff03-b260-83ee-8930-3517b830c7d0": "05b6a7df64ad",
   "6b12fff4-afb8-83e8-90e9-0b8f8235922f": "85fbefb7b22a",
-  "6b130069-eeb4-83ee-938b-161396b571e9": "0f466b7168b1",
+  "6b130069-eeb4-83ee-938b-161396b571e9": "42431fe01c65",
   "6b1300ec-eb64-83ee-9c0b-3fce05badcb2": "560764aa41a3"
 };

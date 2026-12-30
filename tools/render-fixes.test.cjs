@@ -173,7 +173,7 @@ test('波動篇章末題卡蓋掉整份原頁考卷', () => withReader(async pag
   await open(page, '6b12ef1b');
   const result = await page.evaluate(() => {
     const text = document.getElementById('body').textContent;
-    return ['觀念綜合測驗', '[填答欄位', '[作答欄位', '本章公式與範圍的最終說明'].map(word => text.includes(word));
+    return ['觀念綜合測驗', '[填答欄位', '[作答欄位', '申論題為額外練習，不計入前述百分制測驗'].map(word => text.includes(word));
   });
   assert.deepEqual(result, [false, false, false, true]);
 }));
