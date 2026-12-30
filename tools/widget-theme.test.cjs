@@ -186,3 +186,37 @@ test('調整過對比後，元件自己換色或切換主題，都用新的顏�
   await page.evaluate(() => { document.querySelector('.lesson-original-widget').remove(); document.documentElement.dataset.theme = 'dark'; });
   assert.equal(await color(await add()), dark);
 });
+
+test('切換主題後內嵌小程式不縮框；畫在 path 色塊上的字也看得清楚', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  await page.route(/^https?:/, route => route.abort());
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.evaluate(() => {
+    const app = { title: '小程式', html: '<div style="height:320px">內容</div><canvas width="40" height="20"></canvas><script>const paint = () => { const g = document.querySelector("canvas").getContext("2d"); g.clearRect(0, 0, 40, 20); g.fillStyle = "#334155"; g.font = "24px sans-serif"; g.fillText("\u2588\u2588", 0, 20); }; __effect(paint);</' + 'script>' };
+    const code = `DIL.render(__dil.jsx("card", {}, __dil.jsx("__chatgptClientDefinedWidget", { invocationId: "a" }),
+      __dil.jsx("svg", { viewBox: "0 0 100 40" }, __dil.jsx("path", { d: "M0 0 H100 V40 H0 Z", fill: "#87966a" }), __dil.jsx("text", { x: "10", y: "25", fill: "#1d4ed8" }, "冷高壓"))));`;
+    document.body.prepend(LessonOriginalWidgets.create({ code, constants: {}, apps: { a: app } }, { title: '測試元件', pick: [''], replace: [] }, () => []));
+  });
+  await page.waitForSelector('.lesson-original-widget[data-state="ready"]');
+  const outer = await (await page.$('.lesson-original-widget iframe')).contentFrame();
+  const height = () => outer.evaluate(() => document.querySelector('iframe.app').getBoundingClientRect().height);
+  await outer.waitForFunction(() => document.querySelector('iframe.app').getBoundingClientRect().height > 300, null, { timeout: 3000 });
+  const app = await (await outer.waitForSelector('iframe.app')).contentFrame();
+  for (const theme of ['dark', 'light', 'dark']) {
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    await app.waitForFunction(theme => (document.documentElement.dataset.theme || 'light') === theme, theme, { timeout: 3000 });
+    await page.waitForTimeout(200);
+    assert.ok(await height() > 300, `${theme} ${await height()}`);
+    // 不會自己重畫的 canvas 也跟著換
+    const pixel = await app.evaluate(() => [...document.querySelector('canvas').getContext('2d').getImageData(6, 12, 1, 1).data].slice(0, 3));
+    assert.equal(pixel[0] > 200, theme === 'dark', `${theme} ${pixel}`);
+    const ratio = await outer.evaluate(() => {
+      const light = rgb => rgb.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      const [a, b] = ['text', 'path'].map(tag => light(getComputedStyle(document.querySelector(`#app svg ${tag}`)).fill.match(/[\d.]+/g).slice(0, 3).map(Number)));
+      return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    });
+    assert.ok(ratio >= 4.5, `${theme} ${ratio}`);
+  }
+});

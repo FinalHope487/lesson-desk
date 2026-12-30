@@ -429,7 +429,7 @@
         if (svg) {
           const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
           // 畫在字前面、蓋住字中心的色塊就是它的底色
-          for (const shape of node.closest("svg").querySelectorAll("rect,circle,ellipse,polygon")) {
+          for (const shape of node.closest("svg").querySelectorAll("rect,circle,ellipse,polygon,path")) {
             if (shape.closest("defs,marker") || !(shape.compareDocumentPosition(node) & 4)) continue;
             // 用實際填色範圍判斷：斜的岩層外接矩形會蓋到隔壁的字
             const matrix = shape.getScreenCTM();
@@ -476,7 +476,8 @@
           if (dom.nodeValue !== node.text) dom.nodeValue = node.text;
           return;
         }
-        for (const name of dom.getAttributeNames()) if (!(name in node.attrs)) dom.removeAttribute(name);
+        // 小程式的框高是它自己回報的，重畫不能清掉
+        for (const name of dom.getAttributeNames()) if (!(name in node.attrs) && !(node.bind && name === "style")) dom.removeAttribute(name);
         for (const [name, value] of Object.entries(paint(node.attrs, node.tag))) if (dom.getAttribute(name) !== value) dom.setAttribute(name, value);
         if (node.class) dom.setAttribute("class", node.class);
         undoLegible(dom);
@@ -506,8 +507,9 @@
       // 主題沒變就不重畫
       if (event.source !== parent || event.data?.widget !== "theme" || event.data.dark === dark()) return;
       document.documentElement.dataset.theme = event.data.dark ? "dark" : "light";
-      update();
+      // 先告訴小程式新主題，update 送出的資料會讓它用新顏色重畫
       for (const app of document.querySelectorAll("iframe.app")) sendTheme(app);
+      update();
     });
 
     // 產生資料用：每個頂層元素各畫一次，回報文字與用到的控制項
