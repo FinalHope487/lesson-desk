@@ -51,7 +51,7 @@ test('章末題改成「第 n 題｜主題」，清單省略題型與配分，�
   ].map(text => ({ text, section: 's', card: true })));
   assert.deepEqual(titles.map(title => title ? [title.card, title.list] : null), [
     ['第 1 題｜物質組成', '第 1 題｜物質組成'], ['第 2 題', '第 2 題'], ['第 3 題｜加減法的不確定度', '第 3 題｜加減法的不確定度'],
-    ['第 1 題｜由重複單元反推單體（單選）', '第 1 題｜由重複單元反推單體'], ['第 5 題｜相對運動與追及', '第 5 題｜相對運動與追及'],
+    ['第 1 題｜由重複單元反推單體（單選）', '第 1 題｜由重複單元反推單體'], ['填空第 5 題｜相對運動與追及', '填空第 5 題｜相對運動與追及'],
     ['第 1 題', '第 1 題'], ['第 9 題｜師說', '第 9 題｜師說'], ['第 1 題（10 分）', '第 1 題'], ['第 2 題（多選題）', '第 2 題'], ['第 3 題', '第 3 題'],
     ['115 年第 56 題（單選，2 分）', '115 年第 56 題'], ['114 年第 1～5 題 1', '114 年第 1～5 題 1'], null, ['第 4 題（含準確度）', '第 4 題（含準確度）'],
   ]);
@@ -95,4 +95,10 @@ test('章節標題和底下的題卡用同一個編號；沒有主題的「第 n
   assert.equal(new Set(circular.list).size, circular.list.length, circular.list.join('、'));
   const [spaced] = await page.evaluate(() => exerciseTitles([{ text: '第 1 題｜旋轉物體 (中等)', section: 's', card: true }]));
   assert.equal(spaced.card, '第 1 題｜旋轉物體 (中等)');
+});
+
+test('填空和選擇同題號分得出來；中文數字題號也統一', async t => {
+  const page = await reader(t);
+  assert.deepEqual(await named(page, [card('第1題｜位移'), card('填空第1題｜位移'), card('第一題｜能量守恆'), card('第十二題'), card('第一題之後的說明')]),
+    ['第 1 題｜位移', '填空第 1 題｜位移', '第 1 題｜能量守恆', '第 12 題', '第一題之後的說明']);
 });

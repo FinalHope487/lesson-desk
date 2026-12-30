@@ -118,3 +118,25 @@ test('手機寬度仍開抽屜、寬螢幕仍三欄，收合記錄不影響它�
   await page.waitForFunction(() => document.activeElement.id === 'show-library');
   assert.equal((await layout(page)).listed, false);
 });
+
+test('正在讀的長段落跨過頂端時收合，讀到的地方留在原處', async t => {
+  const { page } = await open(t, 520);
+  await page.evaluate(() => openLesson([...library.values()].find(item => item.id.startsWith('6af8b3dc'))));
+  await page.waitForTimeout(500);
+  // 每個夠高的段落都停在一半的位置試一次
+  const count = await page.evaluate(() => (window.tall = [...document.querySelectorAll('#body .block-content')].filter(item => item.getBoundingClientRect().height > 250)).length);
+  assert.ok(count > 2, String(count));
+  for (let index = 0; index < Math.min(count, 8); index++) {
+    const place = () => page.evaluate(index => {
+      const box = window.tall[index].getBoundingClientRect();
+      return (document.querySelector('.compact-navigation').getBoundingClientRect().bottom - box.top) / box.height;
+    }, index);
+    await page.evaluate(index => { const box = window.tall[index].getBoundingClientRect(); window.scrollBy({ top: box.top + box.height / 2 - 60, behavior: 'instant' }); }, index);
+    await page.waitForTimeout(150);
+    const before = await place();
+    await page.click('#show-library');
+    await page.waitForTimeout(700);
+    const after = await place();
+    assert.ok(Math.abs(after - before) < .06, `${index}：${before} → ${after}`);
+  }
+});

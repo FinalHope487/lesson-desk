@@ -1914,7 +1914,7 @@ function markLocation(reveal) {
   // 已經讀到後面的章節，前一節的習題就不算目前位置；捲到最底固定亮最後一題
   if (exercise && section && !(bottom && !locationPin) && section.node !== exercise.node && precedes(exercise.node, section.node)) exercise = undefined;
   // 題卡已經整張捲過去，就是回到內文了
-  const card = exercise?.node.closest("form, .quiz-item");
+  const card = (document.getElementById(exercise?.link.dataset.card) ?? exercise?.node)?.closest("form, .quiz-item");
   if (card && !locationPin && !bottom && (card.closest("form") ?? card).getBoundingClientRect().bottom <= line) exercise = undefined;
   const chapter = read("#exercise-links summary a").find(item => chain.some(entry => entry.node === item.node));
   const marked = [...chain, chapter, exercise].filter(Boolean).map(item => item.link);
@@ -2011,7 +2011,7 @@ function restoreQuizGroups(doc) {
 // 習題標題只改顯示：教材裡的題名有很多寫法，題卡和右側清單統一成同一種。
 // 段落檢查「理解檢查 2-1｜主題」（整組只有一題就不寫題號），章末題「第 5 題｜主題」。
 const checkTitle = /^(觀念理解檢查|綜合理解檢查|理解檢查|觀念檢查|概念檢查|概念測驗)\s*([A-Z](?![A-Za-z])|[一二三四五六七八九十]+|[①-⑳]|\d+)?(.*)$/s;
-const chapterTitle = /^(?:(?:章末(?:習題|試題|練習)?|填空)?\s*第|習題|題目|題)\s*([0-9０-９]+)\s*題?(.*)$/s;
+const chapterTitle = /^(?:(?:章末(?:習題|試題|練習)?|(填空))?\s*第|習題|題目|題)\s*([0-9０-９]+|[一二三四五六七八九十]+(?=\s*題))\s*題?(.*)$/s;
 // 題型、難度、配分：題卡上保留，右側清單省略
 const titleNote = /\s*[（(][^（()）]*(?:單選|多選|簡答|問答|申論|填空|計算|基礎|中等|中偏難|進階|挑戰|應選|\d+\s*分)[^（()）]*[）)]\s*$/;
 const titleSeparator = /^\s*[｜|:：・·]\s*/;
@@ -2024,6 +2024,12 @@ function splitNote(text) {
 function composedTitle(label, topic, note) {
   const list = !topic ? label : /^[（(]/.test(topic) ? label + topic : `${label}｜${topic}`;
   return { card: list + (note.startsWith("(") ? ` ${note}` : note), list, topic };
+}
+
+function cjkNumber(text) {
+  const digits = "一二三四五六七八九";
+  const [tens, ones] = text.includes("十") ? text.split("十") : ["", text];
+  return (text.includes("十") ? (digits.indexOf(tens) + 1 || 1) * 10 : 0) + digits.indexOf(ones || " ") + 1;
 }
 
 function parseCheck(text) {
@@ -2046,9 +2052,7 @@ function parseCheck(text) {
     rest = rest.slice(0, tail.index).replace(/第$/, "");
   }
   const [topic, note] = splitNote(rest.trim());
-  const cjk = "一二三四五六七八九十";
-  const group = !label ? undefined : /^\d+$/.test(label) ? Number(label) : /^[①-⑳]$/.test(label) ? label.charCodeAt(0) - 0x245f : /^[A-Z]$/.test(label) ? label.charCodeAt(0) - 64
-    : label.length === 1 ? cjk.indexOf(label) + 1 : 10 + cjk.indexOf(label.at(-1)) + 1;
+  const group = !label ? undefined : /^\d+$/.test(label) ? Number(label) : /^[①-⑳]$/.test(label) ? label.charCodeAt(0) - 0x245f : /^[A-Z]$/.test(label) ? label.charCodeAt(0) - 64 : cjkNumber(label);
   return { kind, group, number, topic, note };
 }
 
@@ -2059,11 +2063,13 @@ function chapterName(text) {
   }
   const typed = /^(單選題|多選題|填空題|計算題|申論題)\s*[·・｜]\s*第\s*(\d+)\s*題$/.exec(text);
   if (typed) return composedTitle(`第 ${typed[2]} 題`, "", `（${typed[1]}）`);
-  const match = /^\d+$/.test(text) ? [text, text, ""] : chapterTitle.exec(text);
+  const match = /^\d+$/.test(text) ? [text, "", text, ""] : chapterTitle.exec(text);
   // 「第 1～5 題」之類不是單一題號
-  if (!match || match[2].trim() && !/^\s*[｜|:：・·.（(]/.test(match[2])) return;
-  const [topic, note] = splitNote(match[2].replace(/^\s*[｜|:：・·.]\s*/, "").trim());
-  return composedTitle(`第 ${Number(match[1].normalize("NFKC"))} 題`, topic, note);
+  if (!match || match[3].trim() && !/^\s*[｜|:：・·.（(]/.test(match[3])) return;
+  const [topic, note] = splitNote(match[3].replace(/^\s*[｜|:：・·.]\s*/, "").trim());
+  const digits = match[2].normalize("NFKC");
+  // 填空題和選擇題各自從 1 編號，留著「填空」才分得出來
+  return composedTitle(`${match[1] ?? ""}第 ${/^\d/.test(digits) ? Number(digits) : cjkNumber(digits)} 題`, topic, note);
 }
 
 // entries 依畫面順序：{ text, section: 所在章節, card: 是題卡（不是段落標題）, untitled: 原本沒有題名 }
@@ -2178,7 +2184,11 @@ function renderOutline(headings, exercises) {
     const node = document.getElementById(exercise.id);
     // 段落標題底下唯一的題卡和它同名：清單留標題那一列
     const before = exercises[index - 1];
-    if (before?.text === exercise.text && !/^exercise-(?:item|quiz)-/.test(before.id)) continue;
+    if (before?.text === exercise.text && !/^exercise-(?:item|quiz)-/.test(before.id)) {
+      // 記住題卡，捲過去時才知道題目結束了
+      document.querySelector(`#exercise-links a[href="#${before.id}"]`).dataset.card = exercise.id;
+      continue;
+    }
     const chapter = chapters.filter(item => item.node === node || item.node.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)?.heading;
     let list = chapter ? groups.get(chapter) : $("exercise-links");
     if (!list) {
@@ -2701,14 +2711,18 @@ function setupNavigation() {
   function keepPosition(change) {
     const edge = document.querySelector(".compact-navigation").getBoundingClientRect().bottom;
     const blocks = [...$("body").querySelectorAll(".block-content, h2, h3, figure")];
-    const anchor = window.scrollY > 0 && (blocks.find(node => node.getBoundingClientRect().top >= edge)
+    const anchor = window.scrollY > 0 && (blocks.find(node => node.getBoundingClientRect().bottom > edge)
       ?? blocks.findLast(node => node.getBoundingClientRect().height > 0));
     if (!anchor) return change();
-    const before = anchor.getBoundingClientRect().top;
+    // 段落跨過頂端時，留住讀到的比例；整段在下面就留住它的上緣
+    const box = anchor.getBoundingClientRect();
+    const read = Math.min(1, Math.max(0, (edge - box.top) / box.height));
+    const spot = () => { const now = anchor.getBoundingClientRect(); return now.top + read * now.height; };
+    const before = spot();
     const root = document.documentElement;
     root.style.overflowAnchor = "none";
     change();
-    const settle = () => window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+    const settle = () => window.scrollBy({ top: spot() - before, behavior: "instant" });
     settle();
     // 元件框晚一點才回報新高度
     const observer = new ResizeObserver(settle);

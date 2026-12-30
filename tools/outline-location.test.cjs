@@ -110,9 +110,10 @@ for (const scheme of ['light', 'dark']) {
   });
 }
 
-test('做完題後在同一節繼續讀內文，看得見的是亮起的小節', async t => {
+// 第二篇的段落標題和唯一的題卡同名，清單只有標題那一列
+for (const lessonId of ['6b127d86', '6afd56e7']) test(`${lessonId}：做完題後在同一節繼續讀內文，看得見的是亮起的小節`, async t => {
   const { page } = await reader(t, 1366, 768);
-  await page.evaluate(() => openLesson([...library.values()].find(item => item.id.startsWith('6b127d86'))));
+  await page.evaluate(id => openLesson([...library.values()].find(item => item.id.startsWith(id))), lessonId);
   await page.waitForTimeout(500);
   // 每張題卡剛整張捲過去、但還在同一小節的位置
   const checked = await page.evaluate(async () => {
