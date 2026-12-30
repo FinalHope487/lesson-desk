@@ -24,7 +24,8 @@ const norm = text => String(text ?? '').normalize('NFKC').toLowerCase().replace(
 // 在瀏覽器裡執行，兩邊共用：依畫面順序抽出結構項目。reader=false 時 root 是原頁 HTML（沒有版面，不能查可見性）。
 async function extract(rootNode, reader, annotate = false) {
   const items = [];
-  const clean = value => value.replace(/\s+/g, ' ').trim();
+  // 原頁公式裡有匯出殘留的 <escape> 外殼，Reader 只顯示裡面的字
+  const clean = value => value.replace(/<escape>([\s\S]*?)<\/escape>/g, '$1').replace(/\s+/g, ' ').trim();
   const noise = 'annotation, annotation-xml, .katex-html, script, style, title, desc, .sr-only, .annotation-trigger, [data-d-component=favicon]';
   const textOf = el => {
     const copy = el.cloneNode(true);
@@ -578,7 +579,8 @@ async function audit({ lessons, captures = path.join(root, '.course-batch', 'ori
             document.querySelectorAll('#body details').forEach(details => { details.open = true; });
           }, id);
           await page.waitForFunction(() => !document.querySelector('#body .lesson-original-widget:not([data-state])'), null, { timeout: 15000 }).catch(() => {});
-          const view = await page.evaluate(() => __extract(document.getElementById('body'), true));
+          // 習題標題在畫面上統一過寫法，和原頁比的是原標題
+          const view = await page.evaluate(() => { restoreSourceTitles(document.getElementById('body')); return __extract(document.getElementById('body'), true); });
           // 題組的起點對不到段落時 Reader 不會報錯，題卡只是不見
           const lostGroups = await page.evaluate(lesson => {
             const doc = library.get(lesson), texts = new Set(doc.messages.flatMap(message => markdownBlocks(message.text).map(block => block.text.trim())));

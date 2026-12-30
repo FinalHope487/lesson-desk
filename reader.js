@@ -2106,6 +2106,8 @@ function exerciseTitles(entries) {
 // 把畫面上的題名換掉。只改頭尾的文字節點，中間主題裡的公式與粗體保留
 function retitle(node, from, to, topic) {
   if (!node || node.textContent.trim() !== from.trim() || from.trim() === to) return;
+  node.dataset.renamed = "";
+  node.sourceTitle = [...node.childNodes].map(child => child.cloneNode(true));
   const texts = [];
   const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode);
@@ -2190,6 +2192,11 @@ function renderOutline(headings, exercises) {
     list.append(outlineRow(exercise));
   }
   for (const list of [sections, $("exercise-links")]) list.parentElement.hidden = !list.children.length;
+}
+
+// 和原頁比對時拿原標題比
+function restoreSourceTitles(root) {
+  for (const node of root.querySelectorAll("[data-renamed]")) node.replaceChildren(...node.sourceTitle);
 }
 
 // 依畫面順序套用：回傳右側清單要用的文字
