@@ -15,7 +15,7 @@ const twelve = change => Array.from({ length: 12 }, (_, index) => choice(index +
 const check = source => checkLesson({ name: 'lesson-09.md', number: 9 }, source).join('\n');
 
 test('網站上的國文教材和原稿一致，而且通過檢查', () => {
-  assert.ok(pages().length >= 11);
+  assert.ok(pages().length >= 23);
   assert.equal(new Set(pages().map(pageId)).size, pages().length);
   for (const page of pages()) {
     const id = pageId(page);
