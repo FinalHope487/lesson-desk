@@ -32,7 +32,8 @@ test('第 23 單元的編號不變，學生的作答與註解才接得上', () =
 
 test('一個單元分成幾頁時，每頁有自己的編號', () => {
   assert.deepEqual(['lesson-05.md', 'lesson-20-1.md', 'lesson-20-1.cjs', 'guide.md'].flatMap(pageOf).map(page => page.number), [5, '20-1']);
-  assert.equal(checkLesson({ name: 'lesson-20-1.md', number: '20-1' }, lesson(twelve()).replace('# 9.', '# 20-1.')).join(), '');
+  assert.equal(checkLesson({ name: 'lesson-20-1.md', number: '20-1' }, lesson(twelve()).replace('# 9. 測試', '# 20. 測試（1）：甲')).join(), '');
+  assert.match(checkLesson({ name: 'lesson-20-2.md', number: '20-2' }, lesson(twelve()).replace('# 9. 測試', '# 20. 測試（1）：甲')).join(), /第一行要是「# 20\. 標題（2）」/);
 });
 
 test('詳解可以列點、題幹可以引文，不會被當成選項或答案', () => {

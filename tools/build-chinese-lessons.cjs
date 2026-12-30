@@ -18,7 +18,7 @@ const books = {
 };
 const pageId = ({ number, book = 'lesson' }) => uuid(`lesson-desk/chinese/${book}-${number}`);
 const read = name => fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n');
-// lesson-20-1.md 是第 20 單元的第 1 頁，編號寫成「20-1」
+// lesson-20-1.md 是第 20 單元的第 1 頁；網站標題的編號一律是整數，所以標題寫「20. …（1）…」
 const pageOf = name => {
   const [, book, digits, part] = /^(lesson|writing)-(\d{2})(?:-(\d))?\.md$/.exec(name) ?? [];
   return book ? [{ name, book, number: part ? `${Number(digits)}-${part}` : Number(digits) }] : [];
@@ -86,7 +86,8 @@ function checkLesson(page, source, figures = {}) {
   let lesson;
   try { lesson = parseLesson(source, figures); } catch (error) { return [error.message]; }
   const issues = [...lesson.issues, ...checkWording(source)];
-  if (!lesson.title.startsWith(`${page.number}. `)) issues.push(`第一行要是「# ${page.number}. 標題」`);
+  const [unit, part] = String(page.number).split('-');
+  if (!lesson.title.startsWith(`${unit}. `) || (part && !lesson.title.includes(`（${part}）`))) issues.push(`第一行要是「# ${unit}. 標題${part ? `（${part}）` : ''}」`);
   for (const name of Object.keys(figures)) if (!source.includes(`![${name}]`)) issues.push(`圖沒有用到：${name}`);
   // 篇章的固定結構，照第 23 單元
   let from = 0;
