@@ -2375,13 +2375,80 @@ function updateProgress(doc) {
 function setupNavigation() {
   const viewport = window.matchMedia("(max-width: 68rem)");
   const dialog = $("navigation-dialog");
+  const drawer = window.matchMedia("(max-width: 32rem)");
+  const libraryKey = "lesson-desk-library";
+  let collapsed = false;
+  try {
+    collapsed = window.localStorage.getItem(libraryKey) === "collapsed";
+  } catch (error) {
+    console.warn("無法讀取左側清單偏好", error);
+  }
   let opened;
   let jumpTarget;
+
+  // 視窗縮窄藏起清單時，瀏覽器會先把焦點丟給 body，所以要記得它原本在哪
+  let focused;
+  document.addEventListener("focusin", event => { focused = event.target; });
+
+  // 「☰ 教材」在手機寬度開抽屜，中寬度收合左側清單：屬性跟著它當下的用途走
+  function syncLibrary() {
+    const trigger = $("show-library");
+    document.documentElement.dataset.library = collapsed ? "collapsed" : "open";
+    if (drawer.matches) trigger.setAttribute("aria-haspopup", "dialog");
+    else trigger.removeAttribute("aria-haspopup");
+    trigger.setAttribute("aria-controls", drawer.matches ? "navigation-dialog" : "library-slot");
+    trigger.setAttribute("aria-expanded", String(drawer.matches ? opened?.trigger === trigger : !collapsed));
+    // 收起來的清單裡不能留著焦點
+    const holder = document.activeElement === document.body ? focused : document.activeElement;
+    if (collapsed && viewport.matches && !drawer.matches && $("library-slot").contains(holder)) {
+      trigger.focus({ preventScroll: true });
+    }
+  }
+
+  // 正文變寬會重新換行：讓畫面最上面那一段留在原處。iPad Safari 沒有捲動錨定，要自己捲
+  function keepPosition(change) {
+    const edge = document.querySelector(".compact-navigation").getBoundingClientRect().bottom;
+    const blocks = [...$("body").querySelectorAll(".block-content, h2, h3, figure")];
+    const anchor = window.scrollY > 0 && (blocks.find(node => node.getBoundingClientRect().top >= edge)
+      ?? blocks.findLast(node => node.getBoundingClientRect().height > 0));
+    if (!anchor) return change();
+    const before = anchor.getBoundingClientRect().top;
+    const root = document.documentElement;
+    root.style.overflowAnchor = "none";
+    change();
+    const settle = () => window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+    settle();
+    // 元件框晚一點才回報新高度
+    const observer = new ResizeObserver(settle);
+    observer.observe($("body"));
+    const stop = () => {
+      observer.disconnect();
+      root.style.overflowAnchor = "";
+      for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) window.removeEventListener(type, stop);
+      window.clearTimeout(timer);
+    };
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(type, stop, { passive: true });
+    const timer = window.setTimeout(stop, 600);
+  }
+
+  function toggleLibrary() {
+    keepPosition(() => {
+      collapsed = !collapsed;
+      syncLibrary();
+    });
+    try {
+      window.localStorage.setItem(libraryKey, collapsed ? "collapsed" : "open");
+    } catch (error) {
+      console.warn("無法保存左側清單偏好", error);
+    }
+  }
+
   for (const [name, title] of [["library", "教材"], ["outline", "目錄與習題"]]) {
     const trigger = $("show-" + name);
     const home = $(name + "-slot");
     trigger.addEventListener("click", () => {
       if (!viewport.matches || dialog.open || opened) return;
+      if (name === "library" && !drawer.matches) return toggleLibrary();
       const panel = home.querySelector("nav");
       opened = { trigger, home, panel };
       jumpTarget = undefined;
@@ -2417,7 +2484,14 @@ function setupNavigation() {
   });
   viewport.addEventListener("change", () => {
     if (!viewport.matches && dialog.open) dialog.close();
+    syncLibrary();
   });
+  drawer.addEventListener("change", () => {
+    // 手機抽屜裡的教材清單在中寬度有自己的位置
+    if (!drawer.matches && dialog.open && opened?.trigger === $("show-library")) dialog.close();
+    syncLibrary();
+  });
+  syncLibrary();
 }
 
 function select(id) {

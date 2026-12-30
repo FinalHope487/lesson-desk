@@ -296,16 +296,16 @@ body:has(.navigation-dialog[open]) { overflow-y: hidden }
   .workspace { grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr); max-width: 70rem }
   #library-slot { display: block }
   #outline-slot { display: none }
-  .compact-navigation { position: sticky; inset-block-start: 0; z-index: 2; display: flex; justify-content: flex-end; gap: .5rem; padding: .35rem clamp(.85rem, 3.3vw, 3rem); background: var(--paper); border-block-end: 1px solid var(--line) }
-  #show-library { display: none }
+  .compact-navigation { position: sticky; inset-block-start: 0; z-index: 2; display: flex; justify-content: space-between; gap: .5rem; padding: .35rem clamp(.85rem, 3.3vw, 3rem); background: var(--paper); border-block-end: 1px solid var(--line) }
+  /* 中寬度：左側清單就地收合，手機寬度的同一顆鈕改開抽屜 */
+  :root[data-library="collapsed"] .workspace { grid-template-columns: minmax(0, 1fr) }
+  :root[data-library="collapsed"] #library-slot { display: none }
   .compact-navigation button { min-block-size: 44px; font-size: .88rem; font-weight: 650; white-space: nowrap }
   #body [id] { scroll-margin-block-start: 4.25rem }
 }
 @media (max-width: 32rem) {
   .workspace { grid-template-columns: minmax(0, 1fr); max-width: 55rem }
   #library-slot { display: none }
-  .compact-navigation { justify-content: space-between }
-  #show-library { display: inline-flex }
   .top button, .library button { min-height: 44px }
   .cover::after { right: -58% }
 }
