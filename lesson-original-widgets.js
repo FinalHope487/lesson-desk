@@ -166,7 +166,7 @@
         // 只畫帶有意思的圖示，裝飾圖示省略
         case "icon": return [{ text: { "arrow-right": "→", "arrow-down": "↓", "arrow-up": "↑", "arrow-left": "←", "move-horizontal": "↔",
           "chevron-right": "›", "chevron-left": "‹", "chevron-up": "▴", "chevron-down": "▾", "rotate-ccw": "↺", "refresh-cw": "↻",
-          "check-circle": "✓", "x-circle": "✗", "alert-circle": "!", "minus-circle": "−" }[props.name] || "" }];
+          "check-circle": "✓", "x-circle": "✗", "alert-circle": "!", "minus-circle": "−", "minus": "−", "plus": "+", "circle-check": "✓" }[props.name] || "" }];
         case "math": {
           const tex = String(props.value ?? "");
           return [h(props.block ? "div" : "span", {}, [], { class: "math", math: { tex, block: !!props.block } })];

@@ -58,3 +58,27 @@ test('孤立的假標題不把後面的習題吃成一組', async t => {
   const chapters = rows.filter(row => typeof row !== 'string').map(row => row.chapter);
   assert.ok(chapters.length > 1 && !chapters.includes('mm'), JSON.stringify(chapters));
 });
+
+test('圖裡的文字不當成章：習題歸在有編號的那一章', async t => {
+  const page = await reader(t, '4. 磁力與帶電粒子的運動');
+  const chapters = async () => (await exercises(page)).map(row => row.chapter);
+  assert.deepEqual(await chapters(), ['二、載流導線受到的磁力', '三、平行載流導線的交互作用', '四、電動機的原理', '五、帶電粒子在磁場中的受力', '九、章末綜合習題']);
+  const open = title => page.evaluate(title => openLesson([...library.values()].find(item => item.title === title)), title);
+  for (const [title, stray, chapter] of [['6. 電磁波', '%', '四、電磁波的偏振'], ['3. 聯立方程式與矩陣', '2 × 4', '四、矩陣的基本運算'],
+    ['2. 細胞的能量與代謝', '葡萄糖等有機物', '2-2 ATP：細胞的直接能量來源'], ['8. 酸、酯與油脂', '乙酸乙酯', '三、酯：羧酸與醇形成的重要化合物'],
+    ['6. 主族金屬元素', '鋁 Al', '七、鋁及其重要化合物']]) {
+    await open(title);
+    const names = await chapters();
+    assert.ok(names.includes(chapter) && !names.includes(stray), `${title} ${JSON.stringify(names)}`);
+  }
+  // 另一套編號的真章節照舊
+  await open('4. 條件機率、獨立事件與貝氏定理');
+  assert.ok((await chapters()).includes('第二部分｜條件機率'));
+});
+
+test('「理解檢查 1」底下唯一的「習題 1」只列一次', async t => {
+  const page = await reader(t, '4. 平面運動與向量');
+  const names = await page.evaluate(() => [...document.querySelectorAll('#exercise-links li > a')].map(a => a.textContent));
+  assert.deepEqual(names.filter((name, index) => names[index - 1] === name), []);
+  assert.equal(names.filter(name => name.startsWith('理解檢查')).length, 3, JSON.stringify(names));
+});

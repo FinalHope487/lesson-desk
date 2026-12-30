@@ -220,3 +220,22 @@ test('切換主題後內嵌小程式不縮框；畫在 path 色塊上的字也�
     assert.ok(ratio >= 4.5, `${theme} ${ratio}`);
   }
 });
+
+test('加減按鈕看得到「−」「＋」', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  await page.goto(pathToFileURL(path.resolve(__dirname, '..', 'index.html')).href);
+  await page.waitForSelector('#library li', { state: 'attached' });
+  await page.evaluate(() => openLesson([...library.values()].find(item => item.id.startsWith('6b12ef1c'))));
+  await assert.doesNotReject(async () => {
+    for (let tries = 0; tries < 40; tries++) {
+      for (const frame of page.frames().slice(1)) {
+        const names = await frame.evaluate(() => [...document.querySelectorAll('button')].map(button => button.textContent.trim())).catch(() => []);
+        if (names.filter(name => name === '−').length >= 2 && names.filter(name => name === '+').length >= 2) return;
+      }
+      await page.waitForTimeout(250);
+    }
+    throw new Error('找不到加減按鈕的符號');
+  });
+});

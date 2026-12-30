@@ -2082,10 +2082,12 @@ function exerciseTitles(entries) {
     let check = parseCheck(entry.text.trim());
     // 沒有主題的題卡接在段落標題「理解檢查」或同組前一題後面，就是那一組的題目
     let joined = false;
-    if (!check && (entry.untitled || /^第\s*\d+\s*題$/.test(entry.text.trim())) && near && (!near.card || near.joined)) {
-      const ordinal = /第\s*(\d+)\s*題/.exec(entry.text);
+    if (!check && (entry.untitled || /^(?:第\s*\d+\s*題|習題\s*\d+)$/.test(entry.text.trim())) && near && (!near.card || near.joined)) {
+      const ordinal = /(?:第|習題)\s*(\d+)/.exec(entry.text);
       if (ordinal) {
-        check = { kind: near.kind, group: near.group, number: Number(ordinal[1]), topic: "", note: "" };
+        // 「習題 2」是全篇連續編號，放進「理解檢查 2」要從 1 重新算
+        const number = !/習題/.test(entry.text) ? Number(ordinal[1]) : near.joined ? near.number + 1 : 1;
+        check = { kind: near.kind, group: near.group, number, topic: "", note: "" };
         joined = true;
       }
     }
@@ -2133,7 +2135,31 @@ function retitle(node, from, to, topic) {
 // 章節的上下層。教材裡「3-1 …」和底下的「一、…」常常是同一個 Markdown 層級，要看編號才分得出來
 const numberedChapter = /^\d+[-－]\d+(?!\d)/;
 const cjkSection = /^[一二三四五六七八九十]+、/;
+// 主要章節的編號寫法。同一層混著沒編號的短標題時，用它分辨真的章名和圖裡的文字
+const chapterNumbers = [numberedChapter, cjkSection, /^第\s*[一二三四五六七八九十\d]+\s*(?:部分|[章節])/, /^\d+[.．]\s*(?!\d)/, /^\d+[.．]\d(?!\d)/];
+// 不是章的兩種標題：夾在編號章節之間、完全沒有編號的（圖裡的「T₀（不變）」「2 × 4」「%」）；
+// 層級比目前這一章低的（「12. 本章綜合習題」底下的「第一部分」）
+function strayHeadings(headings) {
+  for (const level of [...new Set(headings.map(heading => heading.level))].sort((a, b) => a - b)) {
+    const scheme = chapterNumbers.find(pattern => headings.filter(heading => heading.level === level && pattern.test(heading.text)).length >= 3);
+    if (!scheme) continue;
+    const numbered = headings.map(heading => heading.level <= level && scheme.test(heading.text));
+    const [first, last] = [numbered.indexOf(true), numbered.lastIndexOf(true)];
+    let chapter;
+    return { level, stray: headings.map((heading, index) => {
+      if (numbered[index]) chapter = heading;
+      if (!chapter || numbered[index] || heading.level > level) return false;
+      return heading.level > chapter.level || index > first && index < last && !chapterNumbers.some(pattern => pattern.test(heading.text));
+    }) };
+  }
+}
 function headingDepths(headings) {
+  const outline = strayHeadings(headings);
+  if (outline?.stray.includes(true)) {
+    const depths = headingDepths(headings.filter((_, index) => !outline.stray[index])
+      .map(heading => ({ ...heading, level: Math.max(heading.level, outline.level) })));
+    return headings.map((_, index) => outline.stray[index] ? 1 : depths.shift());
+  }
   const levels = headings.map(heading => heading.level);
   let top = Math.min(...levels);
   // 全篇只有一個、底下另有好幾個的最上層標題不是章（匯出殘留的假標題也是這樣）
