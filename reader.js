@@ -2045,6 +2045,73 @@ function retitle(node, from, to, topic) {
   } else node.textContent = to;
 }
 
+// 章節的上下層。教材裡「3-1 …」和底下的「一、…」常常是同一個 Markdown 層級，要看編號才分得出來
+const numberedChapter = /^\d+[-－]\d+(?!\d)/;
+const cjkSection = /^[一二三四五六七八九十]+、/;
+function headingDepths(headings) {
+  const top = Math.min(...headings.map(heading => heading.level));
+  const mixed = headings.some(heading => heading.level === top && numberedChapter.test(heading.text)) &&
+    headings.some(heading => heading.level === top && cjkSection.test(heading.text));
+  let chapter = false;
+  let section = false;
+  return headings.map(heading => {
+    const depth = heading.level - top;
+    if (!mixed) return depth;
+    if (!depth) {
+      if (chapter && cjkSection.test(heading.text)) {
+        section = true;
+        return 1;
+      }
+      chapter = numberedChapter.test(heading.text);
+      section = false;
+      return 0;
+    }
+    return depth + (section ? 1 : 0);
+  });
+}
+
+function outlineRow(entry, depth = 0) {
+  const row = element("li", undefined, depth ? `depth-${Math.min(depth, 2)}` : "");
+  const link = navLabel(element("a"), entry.text);
+  link.href = `#${entry.id}`;
+  row.append(link);
+  return row;
+}
+
+// 右側清單：教材章節縮排顯示上下層；習題依最上層章節分組，章名可跳轉、可收合
+function renderOutline(headings, exercises) {
+  const depths = headingDepths(headings);
+  const sections = $("sections");
+  headings.forEach((heading, index) => {
+    if (heading.level <= 3) sections.append(outlineRow(heading, depths[index]));
+  });
+  // 段落檢查本身寫成標題時不算章節
+  const chapters = headings.filter((heading, index) => !depths[index] && !parseCheck(heading.text) && !chapterName(heading.text))
+    .map(heading => ({ heading, node: document.getElementById(heading.id) })).filter(item => item.node);
+  const groups = new Map();
+  for (const exercise of exercises) {
+    const node = document.getElementById(exercise.id);
+    const chapter = chapters.filter(item => item.node === node || item.node.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1)?.heading;
+    let list = chapter ? groups.get(chapter) : $("exercise-links");
+    if (!list) {
+      const details = element("details");
+      details.open = true;
+      const summary = element("summary");
+      const link = navLabel(element("a"), chapter.text);
+      link.href = `#${chapter.id}`;
+      summary.append(link);
+      list = element("ol");
+      details.append(summary, list);
+      const row = element("li", undefined, "chapter");
+      row.append(details);
+      $("exercise-links").append(row);
+      groups.set(chapter, list);
+    }
+    list.append(outlineRow(exercise));
+  }
+  for (const list of [sections, $("exercise-links")]) list.parentElement.hidden = !list.children.length;
+}
+
 // 依畫面順序套用：回傳右側清單要用的文字
 function nameExercises(exercises, headings) {
   const marks = headings.map(heading => [heading, document.getElementById(heading.id)]).filter(([, node]) => node);
@@ -2484,16 +2551,7 @@ function render() {
   appendStrayNotes(doc);
   renderExamNote(doc, headings);
   nameExercises(exercises, headings);
-  for (const [list, entries] of [[ $("sections"), headings.filter(item => item.level <= 3) ], [ $("exercise-links"), exercises ]]) {
-    for (const heading of entries) {
-      const row = element("li", undefined, heading.level === 3 ? "subsection" : "");
-      const link = navLabel(element("a"), heading.text);
-    link.href = `#${heading.id}`;
-      row.append(link);
-      list.append(row);
-    }
-    list.parentElement.hidden = !entries.length;
-  }
+  renderOutline(headings, exercises);
   $("show-outline").disabled = !$("sections").children.length && !$("exercise-links").children.length;
   updateProgress(doc);
 }

@@ -61,7 +61,7 @@ test('題卡標題和右側清單一致，舊作答照常出現', async t => {
   const page = await reader(t);
   const open = () => page.evaluate(() => openLesson([...library.values()].find(item => item.title === '3. 化學鍵與物質結構')));
   await open();
-  const shown = await page.evaluate(() => [...document.querySelectorAll('#exercise-links a')].map(link => {
+  const shown = await page.evaluate(() => [...document.querySelectorAll('#exercise-links li > a')].map(link => {
     const node = document.getElementById(link.hash.slice(1));
     return [link.textContent, (node.querySelector('legend') ?? node).textContent];
   }));

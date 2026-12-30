@@ -750,7 +750,7 @@ async function auditLesson({ id, raw, checkMedia, source, verified = {} }) {
   for (const [index, formula] of [...body.querySelectorAll(".math-fallback")].entries()) {
     issue("formula-fallback", { occurrence: index + 1, anchor: formula.closest("[data-anchor]")?.dataset.anchor });
   }
-  for (const [index, link] of [...document.querySelectorAll("#exercise-links a")].entries()) {
+  for (const [index, link] of [...document.querySelectorAll("#exercise-links li > a")].entries()) {
     const target = document.getElementById(link.hash.slice(1));
     if (!target || checkMedia && (!target.textContent.trim() || !target.getClientRects().length)) issue("exercise-navigation", { link: index + 1 });
     else if (checkMedia && !target.closest(".quiz-item, form.quiz")) count("staticExerciseLinks");
