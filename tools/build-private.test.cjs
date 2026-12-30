@@ -7,16 +7,17 @@ const {spawnSync}=require('node:child_process');
 const builder=path.join(__dirname,'..','build-course-library.js');
 const id='00000000-0000-4000-8000-000000000001';
 const projectId='g-p-'+'b'.repeat(32);
-const assets=['reader.css','katex.min.js','marked.umd.js','lesson-markdown.js','lesson-visualization.js','lesson-legacy-widgets.js','reader.js'];
+const assets=['reader.css','katex.min.js','marked.umd.js','lesson-markdown.js','lesson-visualization.js','lesson-legacy-widgets.js','exam-notes.js','reader.js'];
+const tags=assets.map(n=>n.endsWith('.css')?`<link href="${n}">`:`<script src="${n}"></script>`).join('\n');
+const publicPage='PUBLIC\n<link rel="icon" href="favicon.svg">\n<a href="python/index.html">Python</a>\n'+tags+'\n<script id="course-catalog" type="application/json">{"conversations":[]}</script>\n';
 const write=(file,text)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,text);};
 
 function site() {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'private-build-'));
   fs.copyFileSync(builder,path.join(dir,'build-course-library.js'));
   for(const name of assets) write(path.join(dir,name),'// '+name);
-  const tags=assets.map(n=>n.endsWith('.css')?`<link href="${n}">`:`<script src="${n}"></script>`).join('\n');
   write(path.join(dir,'.course-local','index.template.html'),tags+'\n<!-- course-catalog -->\n');
-  write(path.join(dir,'index.html'),'PUBLIC');
+  write(path.join(dir,'index.html'),publicPage);
   const manifest={projects:[{name:'私有物理',projectId,kind:'subject',conversationIds:[id]}]};
   write(path.join(dir,'local-handouts','chatgpt-course-export-manifest.json'),JSON.stringify(manifest));
   write(path.join(dir,'local-handouts','course-exports','數學',`私有物理 [${projectId}]`,`${id}.json`),
@@ -56,7 +57,7 @@ test('公開候選在隔離目錄內可正常建置，從外層誤叫同一支�
   const correct=run(candidate,'--pages');
   assert.equal(correct.status,0,correct.stderr);
   assert.ok(fs.existsSync(path.join(candidate,'course-content',`${id}.js`)));
-  assert.equal(fs.readFileSync(path.join(parent,'index.html'),'utf8'),'PUBLIC');
+  assert.equal(fs.readFileSync(path.join(parent,'index.html'),'utf8'),publicPage);
 });
 
 // 隔離候選：一篇已發布（內容比匯出檔新）、一篇只有匯出檔的新講義。
@@ -204,7 +205,7 @@ test('--private 只寫入 local-handouts，不動根目錄的發布檔與報告'
   const expected=manifest.projects.flatMap(project=>project.conversationIds).length;
   assert.deepEqual(report,{expected,matched:expected,missing:[]});
   assert.match(fs.readFileSync(path.join(out,'library.html'),'utf8'),/私有講義/);
-  assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),'PUBLIC');
+  assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),publicPage);
   for(const leaked of ['course-library.html','course-content','reports']) {
     assert.equal(fs.existsSync(path.join(dir,leaked)),false,leaked+' 不應出現在根目錄');
   }
@@ -225,15 +226,27 @@ test('既有 --local 仍寫入根目錄報告與 course-library.html，不產生
   const r=run(dir,'--local');
   assert.equal(r.status,0,r.stderr);
   assert.ok(fs.existsSync(path.join(dir,'reports','course-library-report.json')));
-  assert.equal(fs.readFileSync(path.join(dir,'course-library.html'),'utf8'),'PUBLIC');
+  assert.equal(fs.readFileSync(path.join(dir,'course-library.html'),'utf8'),publicPage);
   assert.ok(fs.existsSync(path.join(dir,'.course-local','course-library-export.html')));
   assert.equal(fs.existsSync(path.join(dir,'local-handouts','library.html')),false);
 });
 
-test('必修四科專案依名稱分到對應科目',()=>{
+test('--private 用現行發布頁當樣板，樣板過期也不影響，站內連結指回上層',()=>{
   const dir=site();
-  const names=['必修生物','必修地球科學','必修物理','必修化學'];
-  const subjects=['生物','地球科學','物理','化學'];
+  write(path.join(dir,'.course-local','index.template.html'),'過期樣板');
+  const r=run(dir,'--private');
+  assert.equal(r.status,0,r.stderr);
+  const html=fs.readFileSync(path.join(dir,'local-handouts','library.html'),'utf8');
+  assert.match(html,/^PUBLIC/);
+  assert.match(html,/href="\.\.\/python\/index\.html"/);
+  assert.match(html,/href="\.\.\/favicon\.svg"/);
+  for(const [,name] of html.matchAll(/src="([^"?]+)/g)) assert.ok(fs.existsSync(path.join(dir,'local-handouts',name)),name+' 沒有跟著複製');
+});
+
+test('必修四科依專案名稱分科，自寫教材用清單指定的科目',()=>{
+  const dir=site();
+  const names=['必修生物','必修地球科學','必修物理','必修化學','學測國文（國綜）'];
+  const subjects=['生物','地球科學','物理','化學','國文'];
   const local=path.join(dir,'local-handouts');
   fs.rmSync(path.join(local,'course-exports'),{recursive:true,force:true});
   const projects=names.map((name,i)=>{
@@ -241,7 +254,7 @@ test('必修四科專案依名稱分到對應科目',()=>{
     const pid='g-p-'+String(i+1).repeat(32);
     write(path.join(local,'course-exports',subjects[i],`${name} [${pid}]`,`${cid}.json`),
       JSON.stringify({conversationId:cid,title:name+'講義',messages:[{id:'m1',role:'assistant',text:'內容'}]}));
-    return {name,projectId:pid,kind:'subject',conversationIds:[cid]};
+    return {name,projectId:pid,conversationIds:[cid],...(subjects[i]==='國文'?{kind:'authored',subject:'國文'}:{kind:'subject'})};
   });
   write(path.join(local,'chatgpt-course-export-manifest.json'),JSON.stringify({projects}));
   const r=run(dir,'--private');

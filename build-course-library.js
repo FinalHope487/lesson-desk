@@ -30,7 +30,7 @@ const privateSite = {
 };
 const catalogMarker = '<!-- course-catalog -->';
 const catalogScript = /<script id="course-catalog" type="application\/json">[\s\S]*?<\/script>/g;
-const readerAsset = /((?:href|src)=")(?:github-pages-release\/)?(reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|lesson-original-widgets|course-widgets\/index|reader)\.js)(\?[^"]*)?"/g;
+const readerAsset = /((?:href|src)=")(?:github-pages-release\/)?(reader\.css|(?:katex\.min|marked\.umd|lesson-markdown|lesson-visualization|lesson-legacy-widgets|lesson-original-widgets|course-widgets\/index|exam-notes|reader)\.js)(\?[^"]*)?"/g;
 const exportEntry = /^(?:[\w.-]+\/)*(?:conversations(?:[-_]\d+)?\.json|conversations\/\d+\.json)$/i;
 const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
@@ -134,11 +134,14 @@ function listedLessons(page) {
 function publish(targets, matches = new Map(), page = output, site = publicSite, updates = new Set()) {
   const isRelease = page === releasePage;
   const pageDirectory = path.dirname(page);
-  const template = fs.readFileSync(isRelease ? releasePage : localTemplate, 'utf8');
-  if (isRelease && [...template.matchAll(catalogScript)].length !== 1) {
+  // 私有站和發布頁共用同一份頁面，Reader 改版時不會落後；連到上層檔案的路徑另外改寫。
+  const usesReleasePage = isRelease || site === privateSite;
+  let template = fs.readFileSync(usesReleasePage ? releasePage : localTemplate, 'utf8');
+  if (site === privateSite) template = template.replace(/href="(?=(?:python\/|favicon\.svg))/g, 'href="../');
+  if (usesReleasePage && [...template.matchAll(catalogScript)].length !== 1) {
     throw new Error('發布頁找不到唯一的課程目錄');
   }
-  const source = isRelease ? template.replace(catalogScript, catalogMarker) : template;
+  const source = usesReleasePage ? template.replace(catalogScript, catalogMarker) : template;
   if (source.split(catalogMarker).length !== 2) throw new Error('找不到唯一的課程資料插入點');
   const assetVersions = new Map();
   for (const [, , name, query] of source.matchAll(readerAsset)) {
