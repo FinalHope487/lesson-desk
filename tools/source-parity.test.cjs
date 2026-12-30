@@ -201,3 +201,11 @@ test('目錄裡每篇教材都有現在這個版本的比對通過紀錄', () =>
     '這些教材改過之後還沒有重新比對。執行 node tools/finish-lesson.cjs <前8碼>…');
   assert.deepEqual(Object.keys(record).filter(id => !conversations.some(item => item.conversationId === id)), []);
 });
+
+test('網站把原頁並排列排成一排時，每張卡要逐字對得上原頁的列或欄', () => {
+  const { compare } = require('./source-parity.cjs');
+  const original = { items: [], groups: [], rows: ['高莖75%', '矮莖25%'] };
+  const rules = groups => compare(original, { items: [], groups, questions: [] }, []).map(item => item.rule);
+  assert.deepEqual(rules([['高莖 75%', '矮莖 25%']]), []);
+  assert.deepEqual(rules([['高莖 75%', '矮莖 30%']]), ['wrong-cards']);
+});

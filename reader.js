@@ -1810,6 +1810,46 @@ function annotationForBlock(doc, key, role, block) {
 }
 
 const cardMarkers = new Set(["lesson-cards", "lesson-card", "lesson-cards-end"]);
+
+// 版面標記的內容：排法（rows 欄對齊、flow 一排短詞；不寫就是卡片格）、這一列各欄的段數（1+2）、長條百分比（bar=45）
+function cardSpec(source) {
+  const lines = source.split("\n");
+  const bar = lines.map(line => /^bar=(\d+(?:\.\d+)?)$/.exec(line)?.[1]).find(value => value !== undefined);
+  return {
+    variant: lines.find(line => line === "rows" || line === "flow"),
+    sizes: lines.find(line => /^\d+(?:\+\d+)+$/.test(line))?.split("+").map(Number),
+    bar: bar === undefined ? undefined : Math.min(100, Number(bar))
+  };
+}
+
+// rows 的一列：每一欄一格，回傳「第幾個區塊以前放哪一格」
+function rowCells(card, grid, spec, start, blocks) {
+  let next = start;
+  while (next < blocks.length && !(blocks[next].kind === "code" && cardMarkers.has(blocks[next].language))) next++;
+  const sizes = spec.sizes ?? Array.from({ length: next - start }, () => 1);
+  const cells = [];
+  let until = start;
+  for (const size of sizes) {
+    const node = element("div", undefined, "lesson-cell");
+    until += size;
+    cells.push({ node, until });
+    card.append(node);
+    if (spec.bar === undefined || cells.length !== 1) continue;
+    const bar = element("span", undefined, "lesson-bar");
+    bar.setAttribute("aria-hidden", "true");
+    const fill = element("span");
+    fill.style.width = `${spec.bar}%`;
+    bar.append(fill);
+    card.append(bar);
+  }
+  const tracks = card.childElementCount;
+  if (tracks > Number(grid.dataset.tracks ?? 0)) {
+    grid.dataset.tracks = tracks;
+    grid.style.setProperty("--tracks", spec.bar === undefined
+      ? "auto ".repeat(tracks - 1) + (tracks > 3 ? "minmax(0, 1fr)" : "minmax(5rem, 1fr)") : "auto minmax(3rem, 1fr) auto");
+  }
+  return cells;
+}
 // ChatGPT 介面的按鈕字樣與匯出留下的空項目，不是教材內容；舊註解掛在上面時仍會露出
 const uiResidue = /^(?:-|\[按鈕：(?:提供回饋|重新載入回覆)\])$/;
 
@@ -1899,7 +1939,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       doc.quizGroups.some(group => !group.lead && group.start === block.text.trim())));
   let exerciseLevel;
   // 原頁的多欄卡片：```lesson-cards 開一組、```lesson-card 換下一張、```lesson-cards-end 收尾；卡片內的段落照常可註解
-  let cardGrid;
+  let cardGrid, cardVariant, cells;
   const outerParent = parent;
   // 有 lead 的題組：起點只記下來，正文照常畫，到 at 才放題卡
   let deferred;
@@ -1909,6 +1949,7 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
     const occurrence = (blockCounts.get(print) ?? 0) + 1;
     blockCounts.set(print, occurrence);
     const key = `${message.id ?? message.role}:${print}:${occurrence}`;
+    if (cells) parent = (cells.find(cell => index < cell.until) ?? cells.at(-1)).node;
     // 元件換掉 index 到 end 的段落：元件不佔任何段落錨點；有註解的段落照常顯示原文，註解才找得回來
     const replaceThrough = (end, covered) => {
       for (let next = index; next <= end; next++) {
@@ -1958,16 +1999,20 @@ function renderMessage(message, doc, parent, pending, headings, exercises, block
       }
     }
     if (block.kind === "code" && cardMarkers.has(block.language)) {
+      const spec = cardSpec(block.text);
       if (block.language === "lesson-cards") {
-        cardGrid = element("div", undefined, "lesson-cards");
+        cardVariant = spec.variant;
+        cardGrid = element("div", undefined, cardVariant ? `lesson-cards lesson-${cardVariant}` : "lesson-cards");
         outerParent.append(cardGrid);
       }
+      cells = undefined;
       if (block.language === "lesson-cards-end" || !cardGrid) {
         parent = outerParent;
         cardGrid = undefined;
       } else {
         parent = element("div", undefined, "lesson-card");
         cardGrid.append(parent);
+        if (cardVariant === "rows") cells = rowCells(parent, cardGrid, spec, index + 1, blocks);
       }
       continue;
     }

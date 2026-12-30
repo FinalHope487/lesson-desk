@@ -133,6 +133,27 @@ main:has(#body[hidden]) .cover { border: 1px solid var(--line); border-radius: 1
 .lesson-card { min-width: 0; padding: .35rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper) }
 .lesson-card > :first-child p:first-child { font-weight: 600 }
 .lesson-card figure, .lesson-card svg { max-width: 100%; height: auto }
+/* 原頁左右並排的列（長條圖、步驟清單、數值對照）：每列一張卡，欄位跨列對齊 */
+.lesson-rows { grid-template-columns: var(--tracks); gap: 0 .9rem; padding: .1rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper) }
+.lesson-rows > .lesson-card { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; padding: 0; border: 0; border-radius: 0; background: none }
+.lesson-rows > .lesson-card + .lesson-card { border-top: 1px solid var(--line) }
+.lesson-cell { min-width: 0; overflow-wrap: anywhere }
+.lesson-cell:only-child { grid-column: 1 / -1 }
+.lesson-bar { align-self: center; block-size: .8rem; overflow: hidden; border-radius: 4px; background: var(--wash) }
+.lesson-bar > span { display: block; block-size: 100%; background: var(--accent) }
+/* 流程與並列短詞：依序排成一排，放不下才換行 */
+.lesson-flow { display: flex; flex-wrap: wrap; gap: .5rem }
+.lesson-flow > .lesson-card { flex: 0 1 auto; padding: 0 .8rem; text-align: center }
+/* 一格裡有好幾段（步驟的標題與說明）：佔滿剩下的寬度，靠左讀 */
+.lesson-flow > .lesson-card:has(> :nth-child(2)) { flex: 1 1 12rem; text-align: start }
+.lesson-rows p, .lesson-flow p { margin-block: .4rem }
+/* 窄欄裡的註解不能擠成一字一行 */
+.lesson-rows .annotation-copy, .lesson-flow .annotation-copy { min-inline-size: min(12rem, 42vw) }
+/* 窄欄裡不替註解鈕保留一欄，滑過去才疊在右上角 */
+@media not all and (pointer: coarse) {
+  .lesson-rows .block-content, .lesson-flow .block-content { position: relative; grid-template-columns: minmax(0, 1fr); margin-inline-end: 0 }
+  .lesson-rows .annotation-trigger, .lesson-flow .annotation-trigger { position: absolute; inset-block-start: -.6rem; inset-inline-end: -.6rem; margin: 0 }
+}
 .table-wrap, pre, .formula.block { max-width: 100%; overflow-x: auto }
 /* 捲動條隱藏，改用淡出邊緣提示還有內容（reader.js markOverflow 依捲動位置加 class） */
 .table-wrap, pre, .formula.block { scrollbar-width: none }

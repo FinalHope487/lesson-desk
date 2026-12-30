@@ -169,7 +169,10 @@ async function extract(rootNode, reader, annotate = false) {
       .filter(grid => !grid.parentElement.closest('[data-d-component=grid]') && ![...regions.keys()].some(region => region.contains(grid) || region === grid))
       .map(grid => [...grid.children].map(textOf)).filter(cards => cards.length > 1);
   const questions = reader ? [...rootNode.querySelectorAll('.quiz-item')].filter(shown).map(textOf) : [];
-  return { items, groups, questions };
+  // 原頁左右並排的列：整列與各欄的文字，網站的列、流程版面要逐字對得上其中之一
+  const rows = reader ? [] : [...rootNode.querySelectorAll('[data-d-component=row], [data-d-direction=row]')]
+    .flatMap(row => [textOf(row), ...[...row.children].map(textOf)]);
+  return { items, groups, rows, questions };
 }
 
 // —— 以下是純函式：輸入兩邊的結構項目，輸出差異 ——
@@ -393,8 +396,9 @@ function compare(original, page, frames = []) {
 
   // 7. 分欄卡片：畫面上的每張卡都要是原頁的一張卡
   const sourceCards = original.groups.flat().map(norm);
+  const sourceRows = new Set((original.rows ?? []).map(norm));
   page.groups.forEach(group => {
-    const wrong = group.map(norm).filter(card => card && !sourceCards.includes(card) && !sourceCards.some(entry => entry.includes(card) && card.length > entry.length * 0.8 || card.includes(entry) && entry.length > card.length * 0.8));
+    const wrong = group.map(norm).filter(card => card && !sourceRows.has(card) && !sourceCards.includes(card) && !sourceCards.some(entry => entry.includes(card) && card.length > entry.length * 0.8 || card.includes(entry) && entry.length > card.length * 0.8));
     if (group.length < 2 || wrong.length) add('wrong-cards', group.join(' ▏ '));
   });
   for (const item of page.items.filter(entry => entry.y === 'notice')) add('reader-notice', item.text);

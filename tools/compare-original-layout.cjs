@@ -77,7 +77,30 @@ function features(html) {
     .filter(el => !el.closest('[data-d-component=badge], [data-d-component=svg]'))
     .filter(el => !el.closest('[data-d-component=box], [data-d-component=card]')?.querySelector('button, input, select, [role=slider]'))
     .map(text);
-  return { grids, tables, figures, texts };
+  return { grids, tables, figures, texts, rows: rowGroups() };
+
+  // 左右並排的版面（grid、row）：長條圖、步驟清單、流程、數字卡。一組是同一個容器裡相鄰的幾列，
+  // 每列是「各欄的文字」；bar 是那一列長條的百分比。只有一欄的列是上下排，不算。
+  function rowGroups() {
+    const layout = '[data-d-component=row],[data-d-direction=row],[data-d-component=grid]';
+    const skip = 'table,[data-d-component=table],[data-d-component=svg],svg';
+    const leaf = '[data-d-component=text],[data-d-component=title],[data-d-component=caption],[data-d-component=badge]';
+    const leaves = el => (el.matches(leaf) ? [el] : [...el.querySelectorAll(leaf)])
+      .filter(item => !item.parentElement.closest(leaf)).map(text).filter(Boolean);
+    const groups = [];
+    let last;
+    for (const el of root.querySelectorAll(layout)) {
+      if (el.parentElement.closest(`${layout},${skip}`) || el.closest(skip)) continue;
+      const cells = [...el.children].map(leaves).filter(cell => cell.length);
+      if (!cells.length) continue;
+      const bars = [...el.querySelectorAll('[style]')].filter(item => item.style.width.endsWith('%') && item.style.backgroundColor);
+      const row = { cells, bar: bars.length === 1 ? parseFloat(bars[0].style.width) : null };
+      if (last && el.previousElementSibling === last.element) last.rows.push(row);
+      else groups.push(last = { rows: [row] });
+      last.element = el;
+    }
+    return groups.map(item => item.rows).filter(rows => rows.some(row => row.cells.length > 1));
+  }
 }
 
 // 原頁文字元件在教材任何欄位（正文、題組、互動元件）都找不到的。
