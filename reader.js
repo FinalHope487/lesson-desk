@@ -1881,7 +1881,6 @@ function revealedRow(block, key, note, leadIn) {
   return row;
 }
 
-// 教材改版後，註解原本所在的段落可能已經改寫或移除。內容集中列在文末，仍可閱讀、編輯和刪除。
 // 右側清單跟著閱讀位置亮起。點連結跳轉後先認那一項（靠近底部時捲不到頂），讀者自己一捲就回到看位置
 let locationPin;
 let locationShown = "";
@@ -1923,8 +1922,8 @@ function markLocation(reveal) {
   const shown = marked.map(link => link.getAttribute("href")).join(" ");
   if (!reveal && shown === locationShown) return;
   locationShown = shown;
-  // 只捲清單自己的框：scrollIntoView 會連正文一起帶走
-  for (const link of [section?.link, exercise?.link ?? chapter?.link]) {
+  // 只捲清單自己的框：scrollIntoView 會連正文一起帶走。兩份清單共用一個框，正在做題就看習題，否則看小節
+  for (const link of [section?.link, exercise?.link]) {
     if (!link?.getClientRects().length) continue;
     const box = link.closest(".navigation-content, .side-slot");
     if (!box) continue;
@@ -1956,6 +1955,7 @@ function setupLocation() {
   }, true);
 }
 
+// 教材改版後，註解原本所在的段落可能已經改寫或移除。內容集中列在文末，仍可閱讀、編輯和刪除。
 function appendStrayNotes(doc) {
   const placed = new Set([...$("body").querySelectorAll("[data-anchor]")].map(node => node.dataset.anchor));
   // 新舊兩則註解搶同一段時，畫面只顯示新的；舊的留在備份檔裡，不算找不到段落

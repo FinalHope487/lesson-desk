@@ -40,6 +40,12 @@ test('捲動時目前的章節與習題亮起，清單自己捲到看得見，�
   await scrollTo(page, '二、原子為什麼');
   assert.deepEqual(await current(page), { sections: ['3-1 價電子與化學鍵的形成', '二、原子為什麼形成化學鍵？'], 'exercise-links': ['3-1 價電子與化學鍵的形成'] });
 
+  // 還沒讀到習題時，看得見的要是亮起的小節，不是上面習題區的章名
+  for (const name of ['二、原子為什麼', '三、八隅體規則', '例題三：甲烷']) {
+    await scrollTo(page, name);
+    assert.equal(await visible(page, 'sections'), true, name);
+  }
+
   await page.focus('#theme-toggle');
   await scrollTo(page, '理解檢查 2-2');
   const top = await page.evaluate(() => window.scrollY);
