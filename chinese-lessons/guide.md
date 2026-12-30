@@ -8,6 +8,10 @@ node tools/build-chinese-lessons.cjs           # 檢查全過才寫進網站
 node --test tools/build-chinese-lessons.test.cjs
 ```
 
+## 來源
+
+先讀 [`docs/sources.md`](../docs/sources.md)：每種資訊查哪裡、查不到怎麼辦。動筆前確認在學測範圍內，每個單元把查證紀錄寫進 `checks/<原稿檔名>.md`。第 2、12、16、22 單元在這份規範之前寫成，還沒逐項查證。
+
 ## 範圍與順序
 
 - 單元名稱、編號與「涵蓋內容」以 user 在 ChatGPT 查核的〈查詢學測國文範圍〉為準：國綜 28 單元、國寫 6 單元。確定有錯才改，不確定就不動。

@@ -72,6 +72,10 @@
 - 補回原頁的靜態示意圖：`node tools/restore-original-figures.cjs .course-batch/original-pages`（先乾跑，加 `--write` 才寫入；需私有擷取檔）。寫入後更新 `index.html` 版本號。
 - 嵌回原頁實驗、圖與檢核清單：`node tools/build-original-widgets.cjs <對話ID前8碼>...`（需私有的 `.course-batch/original-pages`；和可作答題組重疊的格子自動略過；`--check` 只列出放得進去的元件、不寫檔）；元件索引與 `index.html` 的版本號由它一起更新。
 
+## 教材內容
+
+- 教材裡的事實一律照 [`docs/sources.md`](sources.md) 查證，範圍以學測考試說明為準。模型的記憶不算來源。
+
 ## 發布
 
 - GitHub Pages 設定：在儲存庫的 Settings → Pages，選擇 Deploy from a branch，來源設為 `main` 的 `/(root)`，再儲存。`index.html` 內含公開教材資料。
