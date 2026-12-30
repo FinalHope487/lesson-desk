@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { checkAuthored, checkLesson, pageId, pages, parseLesson } = require('./build-chinese-lessons.cjs');
+const { checkAuthored, checkLesson, pageId, pageOf, pages, parseLesson } = require('./build-chinese-lessons.cjs');
 const { readLesson } = require('./apply-original-cards.cjs');
 const { checkRelease } = require('./course-quality.cjs');
 
@@ -28,6 +28,11 @@ test('第 23 單元的編號不變，學生的作答與註解才接得上', () =
   const { record } = readLesson(path.join(root, 'course-content', 'e08d06c6-d0b1-5b47-9e88-deade92d0f55.js'));
   assert.equal(pageId({ number: 23 }), record.conversationId);
   assert.equal(record.messages[0].id, '89e74939-2051-a0f0-4ba0-8e44f53470ad');
+});
+
+test('一個單元分成幾頁時，每頁有自己的編號', () => {
+  assert.deepEqual(['lesson-05.md', 'lesson-20-1.md', 'lesson-20-1.cjs', 'guide.md'].flatMap(pageOf).map(page => page.number), [5, '20-1']);
+  assert.equal(checkLesson({ name: 'lesson-20-1.md', number: '20-1' }, lesson(twelve()).replace('# 9.', '# 20-1.')).join(), '');
 });
 
 test('詳解可以列點、題幹可以引文，不會被當成選項或答案', () => {

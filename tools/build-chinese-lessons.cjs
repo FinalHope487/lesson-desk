@@ -18,10 +18,12 @@ const books = {
 };
 const pageId = ({ number, book = 'lesson' }) => uuid(`lesson-desk/chinese/${book}-${number}`);
 const read = name => fs.readFileSync(path.join(folder, name), 'utf8').replace(/\r\n/g, '\n');
-const pages = () => fs.readdirSync(folder).flatMap(name => {
-  const [, book, digits] = /^(lesson|writing)-(\d{2})\.md$/.exec(name) ?? [];
-  return book ? [{ name, book, number: Number(digits) }] : [];
-}).sort((a, b) => a.book.localeCompare(b.book) || a.number - b.number);
+// lesson-20-1.md 是第 20 單元的第 1 頁，編號寫成「20-1」
+const pageOf = name => {
+  const [, book, digits, part] = /^(lesson|writing)-(\d{2})(?:-(\d))?\.md$/.exec(name) ?? [];
+  return book ? [{ name, book, number: part ? `${Number(digits)}-${part}` : Number(digits) }] : [];
+};
+const pages = () => fs.readdirSync(folder).sort().flatMap(pageOf);
 // 同名的 .cjs 放這一篇的圖
 const loadFigures = page => {
   const file = path.join(folder, page.name.replace(/\.md$/, '.cjs'));
@@ -162,7 +164,7 @@ function main(args) {
   }
 }
 
-module.exports = { buildRecord, checkAuthored, checkLesson, pageId, pages, parseLesson };
+module.exports = { buildRecord, checkAuthored, checkLesson, pageId, pageOf, pages, parseLesson };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
