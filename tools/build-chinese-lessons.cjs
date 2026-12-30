@@ -45,6 +45,9 @@ function parseQuestion(text, group) {
   for (const key of Object.values(fields)) if (raw[key] !== undefined) raw[key] = raw[key].trim();
   const { title, prompt, reference, placeholder, explanation, guidance } = raw;
   if (!title || !prompt) throw new Error(`題組「${group}」有題目缺少標題（@）或題幹（?）：${text.slice(0, 40)}`);
+  // 用不到的欄位直接報錯，不默默丟掉
+  const extra = raw.options.length ? { '=': reference, '#': placeholder } : { '!': explanation };
+  for (const [mark, value] of Object.entries(extra)) if (value !== undefined) throw new Error(`題組「${group}」的${raw.options.length ? '選擇題' : '簡答題'}不能有「${mark}」：${title}`);
   if (raw.options.length) {
     const letters = 'ABCDE';
     const answers = raw.options.flatMap((option, index) => option.right ? [letters[index]] : []);
@@ -83,6 +86,8 @@ function checkLesson(page, source, figures = {}) {
     const at = `\n${lesson.text}`.indexOf(`\n## ${heading}\n`, from);
     if (at < 0) issues.push(`缺少「## ${heading}」，或順序不對`); else from = at;
   }
+  // 圍欄寫壞時整組題目連同答案會留在正文
+  if (lesson.text.includes('````')) issues.push('有題組的圍欄沒有對上，題目和答案會直接顯示在正文');
   const starts = lesson.quizGroups.map(group => group.start);
   if (new Set(starts).size < starts.length) issues.push('題組名稱重複');
   const questions = lesson.quizGroups.flatMap(group => group.questions);

@@ -32,7 +32,9 @@ module.exports = { figures: {
   loans: bars({ y: { min: 0, max: 10000, step: 2000, label: '借閱冊數（冊）' }, items: [
     { label: '112 年總數', value: loans[112].total }, { label: '113 年總數', value: loans[113].total }] }),
   riders: chart({ x: { min: 1, max: 6, step: 1, label: '月份' }, y: { min: 300, max: 700, step: 100, minor: 50, label: '平均每日搭乘人次' },
-    series: [{ points: riders.map((value, index) => [index + 1, value]), dots: true }] }),
+    series: [{ points: riders.map((value, index) => [index + 1, value]), dots: true }],
+    // 相鄰兩月的差只有 10 人次之分，目測不準，直接標出數值
+    extra: ({ sx, sy }) => riders.map((value, index) => text(sx(index + 1) + (index === 5 ? -4 : 0), sy(value) - 10, value, { size: 13, weight: 600 })).join('') }),
   printing: flow(['用膠泥刻字，用火燒硬', '在鐵板上鋪松脂、蠟和紙灰', '甲', '用火烘烤，使藥料稍微熔化', '乙', '印刷；用完再加熱，取下活字']),
   rooms: bars({ y: { min: 28, max: 32, step: 1, label: '下午兩點平均室溫（℃）' }, items: [
     { label: '有爬藤', value: rooms.vine }, { label: '沒有爬藤', value: rooms.bare }] }),

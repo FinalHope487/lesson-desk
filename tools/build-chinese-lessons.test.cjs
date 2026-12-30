@@ -45,5 +45,8 @@ test('題號、詳解、多選標示、答案分布與簡答字數不合格會�
   assert.equal(check(lesson(twelve(), [essay(5, '一二三四五')])), '');
   assert.match(check(lesson(twelve(), [essay(6, '一二三四五')])), /實際 5 字，寫 6 字/);
   assert.match(check(lesson(twelve(), [essay(5, '一二三四五', 4)])), /上限 4 字/);
+  assert.match(check(`${lesson(twelve())}\n\n  \`\`\`\`quiz 縮排\n${choice(13, 0)}\n\`\`\`\``), /圍欄沒有對上/);
+  assert.match(check(lesson(twelve(), [`${essay(5, '一二三四五')}\n! 詳解`])), /簡答題不能有「!」/);
+  assert.match(check(lesson([`${choice(1, 0)}\n= 答案`])), /選擇題不能有「=」/);
   assert.match(check(lesson(twelve()).replace('## 易錯處', '## 其他')), /缺少「## 易錯處」/);
 });
