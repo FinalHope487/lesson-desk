@@ -29,7 +29,7 @@
 - 2026-12-24 全部 146 篇通過；之前的逐篇驗收全部失效，等 user 驗收公開版。
 - 學測英文：15 篇和各自的練習已改寫成可以查的教材，等 user 驗收公開版。閱讀日程在 `english-lessons/plan.md`，英文考 2027 年 1 月 23 日。
 - 學測混合題（自然第貳部分）：四篇方法、四回練習、115 年整份計時共 9 頁都已上線。常考的八個必修章節後面也接了示範（`exam-notes.js`）。新頁還沒有 `finish-lesson` 的通過紀錄，要在有 Chrome 的電腦補跑。自然考 2027 年 1 月 22 日。
-- 學測國文：國綜第 2、5、12、14、16、20、22～28 單元與國寫 6 單元已寫好，除第 23 單元外都等 user 驗收；第 2、12、16、22 單元的事實還沒依 `docs/sources.md` 逐項查證。接著的順序看 `chinese-lessons/guide.md`。社會等 user 提供資源。
+- 學測國文：國綜第 2、5、12、14、16、20、22～28 單元與國寫 6 單元已寫好，除第 23 單元外都等 user 驗收；第 2、12、16、22 單元已查證，紀錄在 `chinese-lessons/checks/`。接著的順序看 `chinese-lessons/guide.md`。社會等 user 提供資源。
 - 高三選修數學甲 I 與學測自然科（化學 10、生物 8、地球科學 10、物理 9 篇）的批次：由 `status` 查待登記的逐篇驗證，依批次流程核對證據後交付 user 驗收。數學歸納法手冊目標待後續單元核對。化學、生物與地球科學的原版批次紀錄封存在 `.course-batch/worktree-archive/`，不含之後的修正；物理的沒有封存。
 
 ## 停損訊號
@@ -58,7 +58,7 @@
 | `docs/procedures/` | agent | `AGENTS.md`〈程序〉的觸發條件成立時 |
 | `english-lessons/` | agent | 寫或改學測英文教材時：先讀 `writing-guide.md`，順序看 `plan.md`，考試規則與研究依據看 `sources.md`，原稿是 `lesson-*.md`，用 `tools/build-english-lessons.cjs` 產生網站教材 |
 | `docs/sources.md` | agent | 寫、改或審教材裡的事實時：學測範圍與各種資訊的來源 |
-| `chinese-lessons/` | agent | 寫或改學測國文時：先讀 `guide.md`（範圍、順序、語氣、題目格式），用 `tools/build-chinese-lessons.cjs` 產生網站教材 |
+| `chinese-lessons/` | agent | 寫或改學測國文時：先讀 `guide.md`，用 `tools/build-chinese-lessons.cjs` 產生網站教材 |
 | `mixed-lessons/` | agent | 寫或改學測混合題時：先讀 `guide.md`，用 `tools/build-mixed-lessons.cjs` 產生網站教材 |
 | `docs/project-rules.md` | agent | 建檔、建目錄、搬檔或改忽略規則前讀「檔案歸位」，重測用 `tools/repo-cleanup.test.ps1` |
 | `docs/project-rules.md`、`docs/testing.md`、`docs/cold-review.md` | agent | 要跑驗證、審查或委派時 |
